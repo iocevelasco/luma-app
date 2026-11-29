@@ -383,15 +383,15 @@
   },
   "auth": {
     "login": {
-      "title": "Entra en tu cuenta",
-      "subtitle": "Accede con tu correo y contraseña.",
-      "submit": "Entrar",
-      "forgot": "¿Has olvidado tu contraseña?",
+      "title": "Inicia sesión",
+      "subtitle": "Ingresa con tu correo y contraseña.",
+      "submit": "Iniciar sesión",
+      "forgot": "¿Olvidaste tu contraseña?",
       "noAccount": "¿No tienes cuenta?",
       "register": "Crea una",
-      "pendingHint": "¿Te han invitado y todavía no has elegido tu contraseña?",
-      "pendingAction": "Pide un enlace de activación nuevo",
-      "googleHint": "¿Entrabas con Google? Usa el botón de Google: si lo conectaste con un Gmail, tu cuenta puede no tener contraseña.",
+      "pendingHint": "¿Te invitaron y todavía no elegiste tu contraseña?",
+      "pendingAction": "Pide un nuevo enlace de activación",
+      "googleHint": "¿Ingresabas con Google? Usa el botón de Google: si lo conectaste con un Gmail, es posible que tu cuenta no tenga contraseña.",
       "orEmail": "o con tu correo y contraseña"
     },
     "register": {
@@ -399,26 +399,26 @@
       "subtitle": "Completa tus datos para empezar.",
       "submit": "Crear cuenta",
       "hasAccount": "¿Ya tienes cuenta?",
-      "login": "Entra",
-      "confirmPassword": "Repetir contraseña",
+      "login": "Inicia sesión",
+      "confirmPassword": "Repite la contraseña",
       "mismatch": "Las contraseñas no coinciden."
     },
     "forgotPassword": {
       "title": "Recuperar contraseña",
-      "subtitle": "Te hemos enviado un enlace para elegir una nueva.",
+      "subtitle": "Te enviaremos un enlace para que elijas una nueva.",
       "submit": "Enviar enlace",
-      "sent": "Si existe una cuenta con ese correo, te hemos enviado las instrucciones.",
-      "backToLogin": "Volver a entrar"
+      "sent": "Si existe una cuenta con ese correo, te enviamos las instrucciones.",
+      "backToLogin": "Volver a iniciar sesión"
     },
     "resetPassword": {
       "title": "Nueva contraseña",
-      "subtitle": "Elige una contraseña nueva para tu cuenta.",
+      "subtitle": "Elige una nueva contraseña para tu cuenta.",
       "newPassword": "Nueva contraseña",
-      "confirmPassword": "Repetir contraseña",
+      "confirmPassword": "Repite la contraseña",
       "submit": "Guardar contraseña",
-      "done": "Contraseña actualizada. Ya puedes entrar.",
+      "done": "Contraseña actualizada. Ya puedes iniciar sesión.",
       "mismatch": "Las contraseñas no coinciden.",
-      "missingToken": "El enlace no es válido o ha caducado."
+      "missingToken": "El enlace no es válido o ya venció."
     },
     "activate": {
       "title": "Activa tu cuenta",
@@ -427,21 +427,21 @@
     },
     "checkEmail": {
       "title": "Revisa tu correo",
-      "subtitle": "Te hemos enviado un enlace para confirmar tu cuenta.",
+      "subtitle": "Te enviamos un enlace para confirmar tu cuenta.",
       "resend": "Reenviar correo",
-      "resent": "Te hemos reenviado el correo.",
-      "askEmail": "¿No te ha llegado? Escribe tu correo y te enviamos uno nuevo."
+      "resent": "Te reenviamos el correo.",
+      "askEmail": "¿No te llegó? Escribe tu correo y te enviamos uno nuevo."
     },
     "verifyEmail": {
       "verifying": "Confirmando tu cuenta…",
       "success": "¡Cuenta confirmada!",
-      "error": "No hemos podido confirmar tu cuenta. El enlace puede haber caducado.",
-      "goToLogin": "Ir a entrar"
+      "error": "No pudimos confirmar tu cuenta. Es posible que el enlace haya vencido.",
+      "goToLogin": "Ir a iniciar sesión"
     },
     "confirmEmailChange": {
       "verifying": "Confirmando tu nuevo correo…",
       "success": "Correo actualizado.",
-      "error": "No hemos podido confirmar el cambio. El enlace puede haber caducado."
+      "error": "No pudimos confirmar el cambio. Es posible que el enlace haya vencido."
     },
     "account": {
       "title": "Mi cuenta",
@@ -454,9 +454,9 @@
       "emailChangeSent": "Te hemos enviado un correo a la nueva dirección."
     },
     "errors": {
-      "login": "No hemos podido entrar. Revisa tu correo y contraseña.",
-      "register": "No hemos podido crear la cuenta.",
-      "generic": "Algo ha salido mal. Prueba de nuevo."
+      "login": "No pudimos iniciar sesión. Revisa tu correo y contraseña.",
+      "register": "No pudimos crear la cuenta.",
+      "generic": "Algo salió mal. Inténtalo de nuevo."
     },
     "hero": {
       "imageAlt": "Plano de una casa sobre una mesa de dibujo, con una cota marcada en verde. Dice: «¿Cuánto te costó el error? Pensada y hecha por arquitectos.»"
@@ -471,10 +471,10 @@
     "google": {
       "linked": "Google conectado a tu cuenta.",
       "unlinked": "Google desconectado de tu cuenta.",
-      "goToLogin": "Entrar con mi contraseña",
+      "goToLogin": "Iniciar sesión con mi contraseña",
       "signupIntro": "Vas a crear una cuenta nueva con {{email}}.",
       "otherAccountHint": "¿Ya tienes cuenta con otro correo?",
-      "otherAccountAction": "Entra con tu contraseña y conecta Google desde tu cuenta.",
+      "otherAccountAction": "Inicia sesión con tu contraseña y conecta Google desde tu cuenta.",
       "cardTitle": "Google",
       "linkedBody": "Puedes entrar con tu cuenta de Google además de con tu contraseña.",
       "unlinkedBody": "Conecta tu cuenta de Google para entrar sin escribir la contraseña.",

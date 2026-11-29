@@ -15,14 +15,14 @@ test.describe('login', () => {
 
     await expect(page.locator('#email')).toBeVisible();
     await expect(page.locator('#password')).toBeVisible();
-    await expect(page.getByRole('button', { name: /entrar/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /entrar|iniciar sesi[oó]n/i })).toBeVisible();
   });
 
   test('no deja entrar con credenciales inválidas', async ({ page }) => {
     await page.goto(appUrl('/login'));
     await page.locator('#email').fill('no-existe@luma.test');
     await page.locator('#password').fill('contraseña-incorrecta');
-    await page.getByRole('button', { name: /entrar/i }).click();
+    await page.getByRole('button', { name: /entrar|iniciar sesi[oó]n/i }).click();
 
     // Sigue en /login: el error se muestra, la sesión no se abre.
     await expect(page).toHaveURL(/\/login/);
@@ -38,7 +38,7 @@ test.describe('login', () => {
 
   test('llega al registro desde el login', async ({ page }) => {
     await page.goto(appUrl('/login'));
-    await page.getByRole('link', { name: /creá una/i }).click();
+    await page.getByRole('link', { name: /crea una/i }).click();
 
     await expect(page).toHaveURL(/\/register/);
     await expect(page.locator('#name')).toBeVisible();
@@ -48,7 +48,7 @@ test.describe('login', () => {
 test.describe('reset de contraseña', () => {
   test('avisa cuando el enlace no trae token', async ({ page }) => {
     await page.goto(appUrl('/reset-password'));
-    await expect(page.getByText(/es inválido o venció/i)).toBeVisible();
+    await expect(page.getByText(/no es válido o ya venció/i)).toBeVisible();
   });
 
   test('con token muestra el formulario', async ({ page }) => {

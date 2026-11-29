@@ -383,65 +383,65 @@
   },
   "auth": {
     "login": {
-      "title": "Entrá a tu cuenta",
-      "subtitle": "Ingresá con tu correo y contraseña.",
-      "submit": "Entrar",
+      "title": "Inicia sesión",
+      "subtitle": "Ingresa con tu correo y contraseña.",
+      "submit": "Iniciar sesión",
       "forgot": "¿Olvidaste tu contraseña?",
-      "noAccount": "¿No tenés cuenta?",
-      "register": "Creá una",
+      "noAccount": "¿No tienes cuenta?",
+      "register": "Crea una",
       "pendingHint": "¿Te invitaron y todavía no elegiste tu contraseña?",
-      "pendingAction": "Pedí un enlace de activación nuevo",
-      "googleHint": "¿Entrabas con Google? Usá el botón de Google: si lo conectaste con un Gmail, tu cuenta puede no tener contraseña.",
+      "pendingAction": "Pide un nuevo enlace de activación",
+      "googleHint": "¿Ingresabas con Google? Usa el botón de Google: si lo conectaste con un Gmail, es posible que tu cuenta no tenga contraseña.",
       "orEmail": "o con tu correo y contraseña"
     },
     "register": {
       "title": "Crear cuenta",
-      "subtitle": "Completá tus datos para empezar.",
+      "subtitle": "Completa tus datos para empezar.",
       "submit": "Crear cuenta",
-      "hasAccount": "¿Ya tenés cuenta?",
-      "login": "Entrá",
-      "confirmPassword": "Repetir contraseña",
+      "hasAccount": "¿Ya tienes cuenta?",
+      "login": "Inicia sesión",
+      "confirmPassword": "Repite la contraseña",
       "mismatch": "Las contraseñas no coinciden."
     },
     "forgotPassword": {
       "title": "Recuperar contraseña",
-      "subtitle": "Te enviamos un enlace para elegir una nueva.",
+      "subtitle": "Te enviaremos un enlace para que elijas una nueva.",
       "submit": "Enviar enlace",
       "sent": "Si existe una cuenta con ese correo, te enviamos las instrucciones.",
-      "backToLogin": "Volver a entrar"
+      "backToLogin": "Volver a iniciar sesión"
     },
     "resetPassword": {
       "title": "Nueva contraseña",
-      "subtitle": "Elegí una contraseña nueva para tu cuenta.",
+      "subtitle": "Elige una nueva contraseña para tu cuenta.",
       "newPassword": "Nueva contraseña",
-      "confirmPassword": "Repetir contraseña",
+      "confirmPassword": "Repite la contraseña",
       "submit": "Guardar contraseña",
-      "done": "Contraseña actualizada. Ya podés entrar.",
+      "done": "Contraseña actualizada. Ya puedes iniciar sesión.",
       "mismatch": "Las contraseñas no coinciden.",
-      "missingToken": "El enlace es inválido o venció."
+      "missingToken": "El enlace no es válido o ya venció."
     },
     "activate": {
-      "title": "Activá tu cuenta",
-      "subtitle": "Elegí tu contraseña para terminar.",
+      "title": "Activa tu cuenta",
+      "subtitle": "Elige tu contraseña para terminar.",
       "submit": "Activar cuenta"
     },
     "checkEmail": {
-      "title": "Revisá tu correo",
+      "title": "Revisa tu correo",
       "subtitle": "Te enviamos un enlace para confirmar tu cuenta.",
       "resend": "Reenviar correo",
       "resent": "Te reenviamos el correo.",
-      "askEmail": "¿No te llegó? Escribí tu correo y te mandamos uno nuevo."
+      "askEmail": "¿No te llegó? Escribe tu correo y te enviamos uno nuevo."
     },
     "verifyEmail": {
       "verifying": "Confirmando tu cuenta…",
       "success": "¡Cuenta confirmada!",
-      "error": "No pudimos confirmar tu cuenta. El enlace puede haber vencido.",
-      "goToLogin": "Ir a entrar"
+      "error": "No pudimos confirmar tu cuenta. Es posible que el enlace haya vencido.",
+      "goToLogin": "Ir a iniciar sesión"
     },
     "confirmEmailChange": {
       "verifying": "Confirmando tu nuevo correo…",
       "success": "Correo actualizado.",
-      "error": "No pudimos confirmar el cambio. El enlace puede haber vencido."
+      "error": "No pudimos confirmar el cambio. Es posible que el enlace haya vencido."
     },
     "account": {
       "title": "Mi cuenta",
@@ -454,27 +454,27 @@
       "emailChangeSent": "Te enviamos un correo a la nueva dirección."
     },
     "errors": {
-      "login": "No pudimos entrar. Revisá tu correo y contraseña.",
+      "login": "No pudimos iniciar sesión. Revisa tu correo y contraseña.",
       "register": "No pudimos crear la cuenta.",
-      "generic": "Algo salió mal. Probá de nuevo."
+      "generic": "Algo salió mal. Inténtalo de nuevo."
     },
     "hero": {
       "imageAlt": "Plano de una casa sobre una mesa de dibujo, con una cota marcada en verde. Dice: «¿Cuánto te costó el error? Pensada y hecha por arquitectos.»"
     },
     "or": "o",
     "cta": {
-      "manageQuestion": "¿Gestionás una obra?",
-      "manageAction": "Creá una cuenta gratis",
+      "manageQuestion": "¿Gestionas una obra?",
+      "manageAction": "Crea una cuenta gratis",
       "invitedQuestion": "¿Te invitaron a una obra?",
-      "invitedAction": "Revisá tu correo de invitación"
+      "invitedAction": "Revisa tu correo de invitación"
     },
     "google": {
       "linked": "Google conectado a tu cuenta.",
       "unlinked": "Google desconectado de tu cuenta.",
-      "goToLogin": "Entrar con mi contraseña",
+      "goToLogin": "Iniciar sesión con mi contraseña",
       "signupIntro": "Vas a crear una cuenta nueva con {{email}}.",
-      "otherAccountHint": "¿Ya tenés cuenta con otro correo?",
-      "otherAccountAction": "Entrá con tu contraseña y conectá Google desde tu cuenta.",
+      "otherAccountHint": "¿Ya tienes cuenta con otro correo?",
+      "otherAccountAction": "Inicia sesión con tu contraseña y conecta Google desde tu cuenta.",
       "cardTitle": "Google",
       "linkedBody": "Podés entrar con tu cuenta de Google además de con tu contraseña.",
       "unlinkedBody": "Conectá tu cuenta de Google para entrar sin escribir la contraseña.",
@@ -489,8 +489,8 @@
       "noPasswordBody": "Entrás con Google y tu cuenta no tiene contraseña. Te vamos a mandar un enlace al correo para crearla. Al crearla, Google se desconecta y vas a tener que volver a conectarlo.",
       "createPassword": "Crear contraseña",
       "emailNeedsPassword": "Para cambiar el correo necesitás una contraseña. Creala en la tarjeta de contraseña.",
-      "forgotHint": "¿No te acordás la contraseña?",
-      "forgotAction": "Recuperala"
+      "forgotHint": "¿No recuerdas la contraseña?",
+      "forgotAction": "Recupérala"
     },
     "calendarFeed": {
       "title": "Calendario",
