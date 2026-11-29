@@ -48,7 +48,7 @@ async function saveAuthState(browser: Browser, user: E2EUser): Promise<void> {
     await page.waitForLoadState('networkidle');
     await page.locator('#email').fill(user.email);
     await page.locator('#password').fill(user.password);
-    await page.getByRole('button', { name: /entrar|ingresar|login/i }).click();
+    await page.getByRole('button', { name: /entrar|iniciar sesi[oó]n|ingresar|login/i }).click();
     await page.waitForURL((url) => !url.pathname.includes('/login'), { timeout: 30_000 });
     await context.storageState({ path: authFile(user.key) });
   } finally {

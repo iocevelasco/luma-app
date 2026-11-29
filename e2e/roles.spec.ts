@@ -136,7 +136,7 @@ test.describe('cuenta dada de baja', () => {
     await page.goto(appUrl('/login'));
     await page.locator('#email').fill(email);
     await page.locator('#password').fill(password);
-    await page.getByRole('button', { name: /entrar/i }).click();
+    await page.getByRole('button', { name: /entrar|iniciar sesi[oó]n/i }).click();
 
     await expect(page.getByText(/la cuenta está deshabilitada/i)).toBeVisible();
     await expect(page).toHaveURL(/\/login/);
