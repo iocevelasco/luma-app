@@ -18,7 +18,7 @@ export async function loginWith(page: Page, email: string, password: string) {
   await page.goto(appUrl('/login'));
   await page.locator('#email').fill(email);
   await page.locator('#password').fill(password);
-  await page.getByRole('button', { name: /entrar|ingresar|login/i }).click();
+  await page.getByRole('button', { name: /entrar|iniciar sesi[oó]n|ingresar|login/i }).click();
   await page.waitForURL((url) => !url.pathname.includes('/login'), { timeout: 15_000 });
 }
 
