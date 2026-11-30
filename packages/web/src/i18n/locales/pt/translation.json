@@ -205,7 +205,8 @@
       "settingsSaved": "Ajuste salvo",
       "team": "Equipe da obra",
       "memberInvited": "Acesso concedido",
-      "actions": "Mais ações da obra"
+      "actions": "Mais ações da obra",
+      "presentation": "Apresentação"
     },
     "dashboard": {
       "progress": "Avanço geral",
@@ -2990,5 +2991,61 @@
     "hideFromClient": "Ocultar do cliente",
     "shownToClient": "O cliente agora vê esta foto",
     "hiddenFromClient": "O cliente não vê mais esta foto"
+  },
+  "presentation": {
+    "eyebrow": "Situação da obra",
+    "backToPanel": "Voltar ao painel",
+    "error": "Não conseguimos carregar a obra. Tente de novo em instantes.",
+    "latestPhoto": "Última foto · {{date}}",
+    "upcoming": "O que vem a seguir",
+    "noUpcoming": "Não há tarefas pendentes por enquanto.",
+    "seeSchedule": "Ver cronograma",
+    "news": "Novidades",
+    "noNews": "Ainda não há novidades publicadas.",
+    "noTasks": "Ainda não há tarefas no cronograma.",
+    "views": {
+      "inicio": "Início",
+      "avance": "Andamento",
+      "cronograma": "Cronograma",
+      "pagos": "Pagamentos",
+      "documentos": "Documentos"
+    },
+    "stats": {
+      "progress": "Andamento geral",
+      "delivery": "Entrega prevista",
+      "photos": "Fotos do andamento",
+      "paid": "Pago até hoje"
+    },
+    "schedule": {
+      "inProgress": "Em andamento",
+      "next": "Próximas",
+      "done": "Concluídas"
+    },
+    "payments": {
+      "agreed": "Acordado",
+      "paid": "Pago",
+      "pending": "Pendente",
+      "nextDue": "Próximo pagamento: {{concept}}, {{amount}}, em {{date}}.",
+      "schedule": "Parcelas",
+      "paidOf": "{{paid}} de {{total}}",
+      "empty": "Ainda não há parcelas cadastradas."
+    },
+    "documents": {
+      "empty": "Ainda não há documentos.",
+      "open": "Abrir documentos no painel"
+    },
+    "requestable": {
+      "payments": "Pagamentos",
+      "purchases": "Compras",
+      "providers": "Fornecedores"
+    },
+    "request": {
+      "title": "Há mais informações da sua obra",
+      "hint": "{{sections}}: peça a {{manager}} para liberar.",
+      "managerFallback": "o gerente da obra",
+      "action": "Pedir acesso",
+      "subject": "Acesso à obra {{project}}",
+      "body": "Olá, você pode me dar acesso a {{sections}} da obra {{project}} no Luma? Obrigado."
+    }
   }
 }

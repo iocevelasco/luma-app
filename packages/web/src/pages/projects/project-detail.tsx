@@ -4,6 +4,7 @@ import type { Activity, Capability, ClientVisibilityFlag, DocumentCategory } fro
 import {
   ChevronRight,
   Gauge,
+  Presentation,
   Image,
   MoreHorizontal,
   Package,
@@ -64,6 +65,7 @@ import {
   projectLaborPath,
   projectMaterialPath,
   projectMaterialsPath,
+  projectPresentationPath,
   projectProvidersPath,
   projectTeamPath,
 } from '@/lib/routes';
@@ -667,9 +669,18 @@ export function ProjectDetailPage() {
     <PageLayout
       width="full"
       secondaryActions={
-        can('project.delete') ? (
-          <ProjectActionsMenu projectId={project.id} projectName={project.name} />
-        ) : undefined
+        <>
+          {/* La obra en formato presentación: lo que el rol puede ver, en una página clara. */}
+          <Button variant="outline" size="sm" asChild>
+            <Link to={projectPresentationPath(project.id)}>
+              <Presentation className="size-4" />
+              {t('project.detail.presentation')}
+            </Link>
+          </Button>
+          {can('project.delete') && (
+            <ProjectActionsMenu projectId={project.id} projectName={project.name} />
+          )}
+        </>
       }
     >
     <div className="flex flex-col gap-4 xl:grid xl:grid-cols-3 xl:items-start">
