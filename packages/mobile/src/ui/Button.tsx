@@ -39,7 +39,8 @@ export function Button({
         styles.base,
         styles[variant],
         pressed && styles.pressed,
-        inactive && styles.disabled,
+        // Cargando conserva su color (es la acción en curso); deshabilitado se atenúa.
+        loading ? styles.loading : disabled && styles.disabled,
       ]}
     >
       {loading ? (
@@ -79,7 +80,10 @@ const styles = StyleSheet.create({
     opacity: 0.85,
   },
   disabled: {
-    opacity: 0.6,
+    opacity: 0.5,
+  },
+  loading: {
+    opacity: 0.9,
   },
   content: {
     alignItems: 'center',

@@ -6,11 +6,22 @@ import { GoogleLogo } from './GoogleLogo';
 export function GoogleButton({
   onPress,
   loading,
+  disabled,
   label = copy.google.signIn,
 }: {
   onPress: () => void;
   loading?: boolean;
+  disabled?: boolean;
   label?: string;
 }) {
-  return <Button variant="light" icon={<GoogleLogo />} label={label} loading={loading} onPress={onPress} />;
+  return (
+    <Button
+      variant="light"
+      icon={<GoogleLogo />}
+      label={label}
+      loading={loading}
+      disabled={disabled}
+      onPress={onPress}
+    />
+  );
 }

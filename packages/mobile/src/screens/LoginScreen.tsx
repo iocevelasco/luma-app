@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Linking, StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 import { authApi } from '../api/auth';
 import type { ApiContext } from '../api/client';
 import { AuthLayout, GoogleAuthSection } from '../components';
 import { copy } from '../copy/es';
 import { useGoogleAuth } from '../hooks/use-google-auth';
 import { isApiError, messageOf } from '../lib/errors';
+import { openUrl } from '../lib/open-url';
 import { clearRememberedEmail, loadRememberedEmail, saveRememberedEmail } from '../lib/remembered-user';
 import type { Session } from '../lib/session';
 import { forgotPasswordUrl, type WebTarget } from '../lib/urls';
@@ -58,19 +59,28 @@ export function LoginScreen({
 
   useEffect(() => {
     let alive = true;
-    void loadRememberedEmail().then((saved) => {
-      if (!alive || !saved) return;
-      setEmail((current) => current || saved);
-      setRemember(true);
-    });
+    // El llavero puede fallar: sin correo recordado, se escribe a mano.
+    loadRememberedEmail()
+      .then((saved) => {
+        if (!alive || !saved) return;
+        setEmail((current) => current || saved);
+        setRemember(true);
+      })
+      .catch(() => undefined);
     return () => {
       alive = false;
     };
   }, []);
 
   const toggleRemember = (next: boolean) => {
-    if (!next) void clearRememberedEmail();
+    if (!next) void clearRememberedEmail().catch(() => undefined);
     setRemember(next);
+  };
+
+  // Escribir de nuevo borra el aviso de la falla anterior.
+  const edit = (setter: (value: string) => void) => (value: string) => {
+    setter(value);
+    if (error) setError(null);
   };
 
   const submit = async () => {
@@ -82,8 +92,8 @@ export function LoginScreen({
     setError(null);
     try {
       const session = await authApi.login(api, email, password);
-      if (remember) await saveRememberedEmail(email);
-      else await clearRememberedEmail();
+      // Recordar el correo es una comodidad: si falla, la sesión sigue.
+      await (remember ? saveRememberedEmail(email) : clearRememberedEmail()).catch(() => undefined);
 
       const credential = pendingGoogle.current;
       if (credential) {
@@ -104,10 +114,12 @@ export function LoginScreen({
 
   // Una invitada sin activar recibe el mismo 401 que una contraseña mal
   // puesta: la pista va igual para todos (como en la web).
+  const busy = pending || google.pending;
   const unauthorized = isApiError(error) && error.status === 401;
 
   return (
     <AuthLayout
+      target={target}
       footer={
         <>
           <Muted>{copy.cta.manageQuestion}</Muted>
@@ -115,6 +127,7 @@ export function LoginScreen({
             variant="light"
             icon={<UserPlusIcon />}
             label={copy.cta.manageAction}
+            disabled={busy}
             onPress={onRegister}
           />
           <Text style={styles.invited}>
@@ -130,15 +143,16 @@ export function LoginScreen({
         <Title>{copy.login.title}</Title>
       </View>
 
-      <GoogleAuthSection google={google} target={target} />
+      <GoogleAuthSection google={google} target={target} disabled={pending} />
 
       <TextField
         autoCapitalize="none"
         autoComplete="email"
         autoCorrect={false}
+        editable={!busy}
         keyboardType="email-address"
         label={copy.common.email}
-        onChangeText={setEmail}
+        onChangeText={edit(setEmail)}
         onSubmitEditing={() => passwordRef.current?.focus()}
         placeholder={copy.common.emailPlaceholder}
         returnKeyType="next"
@@ -148,9 +162,12 @@ export function LoginScreen({
       <PasswordField
         ref={passwordRef}
         autoComplete="current-password"
+        editable={!busy}
         label={copy.common.password}
-        onChangeText={setPassword}
-        onSubmitEditing={() => void submit()}
+        onChangeText={edit(setPassword)}
+        onSubmitEditing={() => {
+          if (!busy) void submit();
+        }}
         placeholder="••••••••"
         returnKeyType="go"
         textContentType="password"
@@ -158,11 +175,11 @@ export function LoginScreen({
       />
 
       <View style={styles.forgot}>
-        <TextLink onPress={() => void Linking.openURL(forgotPasswordUrl(target))}>
+        <TextLink onPress={() => void openUrl(forgotPasswordUrl(target))}>
           {copy.login.forgot}
         </TextLink>
       </View>
-      <Checkbox checked={remember} onChange={toggleRemember} label={copy.login.remember} />
+      <Checkbox checked={remember} disabled={busy} onChange={toggleRemember} label={copy.login.remember} />
 
       {linkPending && !error ? <FormNotice>{copy.login.googleLinkPending}</FormNotice> : null}
 
@@ -181,7 +198,12 @@ export function LoginScreen({
         </View>
       ) : null}
 
-      <Button label={copy.login.submit} loading={pending} onPress={() => void submit()} />
+      <Button
+        label={copy.login.submit}
+        loading={pending}
+        disabled={google.pending}
+        onPress={() => void submit()}
+      />
     </AuthLayout>
   );
 }

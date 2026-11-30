@@ -43,8 +43,13 @@ export function RegisterScreen({
   const passwordRef = useRef<FieldHandle>(null);
   const confirmRef = useRef<FieldHandle>(null);
 
-  const set = (key: keyof typeof values) => (text: string) =>
+  const busy = pending || google.pending;
+
+  // Escribir de nuevo borra el aviso de la falla anterior.
+  const set = (key: keyof typeof values) => (text: string) => {
     setValues((current) => ({ ...current, [key]: text }));
+    if (error) setError(null);
+  };
 
   const submit = async () => {
     const issue = registerIssue(values, acceptedTerms);
@@ -71,6 +76,7 @@ export function RegisterScreen({
 
   return (
     <AuthLayout
+      target={target}
       footer={
         <Text style={styles.footer}>
           {copy.register.hasAccount}{' '}
@@ -83,10 +89,11 @@ export function RegisterScreen({
       <Title>{copy.register.title}</Title>
       <Subtitle>{copy.register.subtitle}</Subtitle>
 
-      <GoogleAuthSection google={google} target={target} />
+      <GoogleAuthSection google={google} target={target} disabled={pending} />
 
       <TextField
         autoComplete="name"
+        editable={!busy}
         label={copy.common.name}
         onChangeText={set('name')}
         onSubmitEditing={() => emailRef.current?.focus()}
@@ -101,6 +108,7 @@ export function RegisterScreen({
         autoComplete="email"
         autoCorrect={false}
         keyboardType="email-address"
+        editable={!busy}
         label={copy.common.email}
         onChangeText={set('email')}
         onSubmitEditing={() => passwordRef.current?.focus()}
@@ -112,6 +120,7 @@ export function RegisterScreen({
       <PasswordField
         ref={passwordRef}
         autoComplete="new-password"
+        editable={!busy}
         label={copy.common.password}
         onChangeText={set('password')}
         onSubmitEditing={() => confirmRef.current?.focus()}
@@ -122,18 +131,35 @@ export function RegisterScreen({
       <PasswordField
         ref={confirmRef}
         autoComplete="new-password"
+        editable={!busy}
         label={copy.register.confirmPassword}
         onChangeText={set('confirm')}
+        onSubmitEditing={() => {
+          if (!busy) void submit();
+        }}
         returnKeyType="done"
         textContentType="newPassword"
         value={values.confirm}
       />
 
-      <TermsCheckbox target={target} checked={acceptedTerms} onChange={setAcceptedTerms} />
+      <TermsCheckbox
+        target={target}
+        checked={acceptedTerms}
+        disabled={busy}
+        onChange={(next) => {
+          setAcceptedTerms(next);
+          if (next && error === copy.terms.required) setError(null);
+        }}
+      />
 
       {error ? <FormError>{error}</FormError> : null}
       <View>
-        <Button label={copy.register.submit} loading={pending} onPress={() => void submit()} />
+        <Button
+          label={copy.register.submit}
+          loading={pending}
+          disabled={google.pending}
+          onPress={() => void submit()}
+        />
       </View>
     </AuthLayout>
   );

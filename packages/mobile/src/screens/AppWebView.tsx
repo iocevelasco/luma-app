@@ -16,7 +16,9 @@ import {
   type Session,
 } from '../lib/session';
 import { useTopInset } from '../lib/safe-top';
+import { copy } from '../copy/es';
 import { colors } from '../theme';
+import { Button } from '../ui';
 import { appEntryUrl, isLoginUrl, type WebTarget } from '../lib/urls';
 
 export function AppWebView({
@@ -33,6 +35,7 @@ export function AppWebView({
   const canGoBack = useRef(false);
   const [ready, setReady] = useState(false);
   const [cookieError, setCookieError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const topInset = useTopInset();
 
   useEffect(() => {
@@ -47,7 +50,7 @@ export function AppWebView({
     return () => {
       cancelled = true;
     };
-  }, [session.refreshToken, target.origin]);
+  }, [session.refreshToken, target.origin, attempt]);
 
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -80,6 +83,14 @@ export function AppWebView({
       <View style={styles.centered}>
         <StatusBar style="light" />
         <Text style={styles.error}>{cookieError}</Text>
+        <Button
+          variant="light"
+          label={copy.common.retry}
+          onPress={() => {
+            setCookieError(null);
+            setAttempt((current) => current + 1);
+          }}
+        />
       </View>
     );
   }

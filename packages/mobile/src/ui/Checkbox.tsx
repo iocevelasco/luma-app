@@ -8,20 +8,23 @@ export function Checkbox({
   onChange,
   label,
   accessibilityLabel,
+  disabled = false,
 }: {
   checked: boolean;
   onChange: (next: boolean) => void;
   /** Texto o nodos (un enlace adentro, por ejemplo). */
   label: ReactNode;
   accessibilityLabel?: string;
+  disabled?: boolean;
 }) {
   return (
     <Pressable
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="checkbox"
-      accessibilityState={{ checked }}
+      accessibilityState={{ checked, disabled }}
+      disabled={disabled}
       onPress={() => onChange(!checked)}
-      style={styles.row}
+      style={[styles.row, disabled && styles.disabled]}
     >
       <View style={[styles.box, checked && styles.boxOn]}>{checked ? <CheckIcon /> : null}</View>
       {typeof label === 'string' ? <Text style={styles.label}>{label}</Text> : <View style={styles.custom}>{label}</View>}
@@ -30,6 +33,9 @@ export function Checkbox({
 }
 
 const styles = StyleSheet.create({
+  disabled: {
+    opacity: 0.6,
+  },
   row: {
     alignItems: 'center',
     flexDirection: 'row',

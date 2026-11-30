@@ -5,3 +5,4 @@ export { GoogleAuthSection } from './auth/GoogleAuthSection';
 export { GoogleButton } from './auth/GoogleButton';
 export { TermsCheckbox } from './auth/TermsCheckbox';
 export { ResendEmailForm } from './auth/ResendEmailForm';
+export { LegalFooter } from './auth/LegalFooter';

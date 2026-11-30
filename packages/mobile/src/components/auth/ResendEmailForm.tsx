@@ -46,7 +46,12 @@ export function ResendEmailForm({ api, knownEmail }: { api: ApiContext; knownEma
             autoCorrect={false}
             keyboardType="email-address"
             label={copy.common.email}
-            onChangeText={setTyped}
+            editable={!pending}
+            onChangeText={(text) => {
+              setTyped(text);
+              setSent(false);
+              setError(null);
+            }}
             placeholder={copy.common.emailPlaceholder}
             textContentType="emailAddress"
             value={typed}

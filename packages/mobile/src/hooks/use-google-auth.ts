@@ -30,6 +30,8 @@ export function signupEmail(error: unknown): string | null {
 }
 
 export interface GoogleAuth {
+  /** Todavía no se sabe si hay Google: el botón se reserva cargando. */
+  checking: boolean;
   enabled: boolean;
   pending: boolean;
   error: string | null;
@@ -55,8 +57,9 @@ export function useGoogleAuth(
     onLinkRequired?: (credential: string) => void;
   },
 ): GoogleAuth {
-  const config = usePublicConfig(api);
-  const clientId = config?.googleLogin?.clientId ?? null;
+  const publicConfig = usePublicConfig(api);
+  const clientId = publicConfig.config?.googleLogin?.clientId ?? null;
+  const nativeAvailable = isGoogleSignInAvailable();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [signup, setSignup] = useState<{ email: string; credential: string } | null>(null);
@@ -109,7 +112,8 @@ export function useGoogleAuth(
   }, [api, onSession, signup]);
 
   return {
-    enabled: Boolean(clientId) && isGoogleSignInAvailable(),
+    checking: nativeAvailable && publicConfig.status === 'loading',
+    enabled: nativeAvailable && Boolean(clientId),
     pending,
     error,
     signup: signup ? { email: signup.email } : null,

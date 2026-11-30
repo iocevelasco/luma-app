@@ -4,6 +4,11 @@
  * que se traduce: ninguna pantalla escribe un texto suelto.
  */
 export const copy = {
+  brand: {
+    tagline: 'Tu app de gestión de obras',
+    rights: (year: number) => `© ${year} Luma Gestión de Obra. Todos los derechos reservados.`,
+    legal: 'Términos y Privacidad',
+  },
   common: {
     email: 'Correo electrónico',
     password: 'Contraseña',
@@ -16,6 +21,9 @@ export const copy = {
     hidePassword: 'Ocultar contraseña',
     noConnection: 'No hay conexión con Luma.',
     unexpected: 'Algo salió mal. Vuelve a intentarlo.',
+    linkFailed: 'No pudimos abrir el enlace. Revisa tu conexión y vuelve a intentarlo.',
+    retry: 'Reintentar',
+    loading: 'Cargando…',
   },
   login: {
     title: 'Inicia sesión',

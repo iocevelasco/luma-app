@@ -20,7 +20,7 @@ export const TextField = forwardRef<FieldHandle, FieldProps>(function TextField(
       <TextInput
         ref={ref}
         placeholderTextColor={colors.muted}
-        style={styles.input}
+        style={[styles.input, input.editable === false && styles.readOnly]}
         {...input}
       />
     </View>
@@ -43,7 +43,7 @@ export const PasswordField = forwardRef<FieldHandle, FieldProps>(function Passwo
           autoCorrect={false}
           placeholderTextColor={colors.muted}
           secureTextEntry={!visible}
-          style={[styles.input, styles.passwordInput]}
+          style={[styles.input, styles.passwordInput, input.editable === false && styles.readOnly]}
           {...input}
         />
         <Pressable
@@ -78,6 +78,9 @@ const styles = StyleSheet.create({
     fontSize: font.body,
     paddingHorizontal: 14,
     paddingVertical: 12,
+  },
+  readOnly: {
+    opacity: 0.6,
   },
   passwordWrap: {
     justifyContent: 'center',

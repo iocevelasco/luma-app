@@ -35,6 +35,7 @@ export function InvitedScreen({
 
   return (
     <AuthLayout
+      target={target}
       footer={
         <Button
           variant="ghost"

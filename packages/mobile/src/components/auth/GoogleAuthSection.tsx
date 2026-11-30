@@ -16,16 +16,33 @@ export function GoogleAuthSection({
   google,
   target,
   dividerLabel = copy.login.orEmail,
+  disabled = false,
 }: {
   google: GoogleAuth;
   target: WebTarget;
   dividerLabel?: string;
+  /** Mientras otro envío de la pantalla está en curso. */
+  disabled?: boolean;
 }) {
+  // Mientras se lee la configuración, el botón ocupa su lugar cargando: así
+  // el formulario no salta cuando aparece.
+  if (google.checking) {
+    return (
+      <View>
+        <GoogleButton loading disabled onPress={() => undefined} />
+        <Divider label={dividerLabel} />
+      </View>
+    );
+  }
   if (!google.enabled) return null;
 
   return (
     <View>
-      <GoogleButton loading={google.pending && !google.signup} onPress={() => void google.start()} />
+      <GoogleButton
+        loading={google.pending && !google.signup}
+        disabled={disabled || Boolean(google.signup)}
+        onPress={() => void google.start()}
+      />
       {google.error && !google.signup ? (
         <View style={styles.error}>
           <FormError>{google.error}</FormError>

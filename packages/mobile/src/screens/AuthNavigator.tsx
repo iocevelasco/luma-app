@@ -39,7 +39,9 @@ export function AuthNavigator({
 
   const onSession = useCallback(
     async (session: Session) => {
-      await saveSession(session);
+      // Si el llavero falla, la persona entra igual: sólo tendrá que volver
+      // a iniciar sesión la próxima vez que abra la app.
+      await saveSession(session).catch(() => undefined);
       onLoggedIn(session);
     },
     [onLoggedIn],
@@ -59,7 +61,7 @@ export function AuthNavigator({
     case 'invited':
       return <InvitedScreen {...shared} onLogin={toLogin} />;
     case 'checkEmail':
-      return <CheckEmailScreen api={config} email={route.email} onLogin={toLogin} />;
+      return <CheckEmailScreen api={config} target={config.target} email={route.email} onLogin={toLogin} />;
     default:
       return (
         <LoginScreen

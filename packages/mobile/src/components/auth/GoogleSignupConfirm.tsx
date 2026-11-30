@@ -30,7 +30,7 @@ export function GoogleSignupConfirm({
     <View style={styles.box}>
       <Muted>{copy.google.signupIntro(email)}</Muted>
       <View style={styles.gap} />
-      <TermsCheckbox target={target} checked={accepted} onChange={(next) => {
+      <TermsCheckbox target={target} checked={accepted} disabled={pending} onChange={(next) => {
         setAccepted(next);
         if (next) setMissing(false);
       }} />
@@ -40,7 +40,7 @@ export function GoogleSignupConfirm({
         loading={pending}
         onPress={() => (accepted ? onConfirm() : setMissing(true))}
       />
-      <Button variant="ghost" label={copy.google.cancel} onPress={onCancel} />
+      <Button variant="ghost" label={copy.google.cancel} disabled={pending} onPress={onCancel} />
     </View>
   );
 }

@@ -1,5 +1,6 @@
-import { Linking, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { copy } from '../../copy/es';
+import { openUrl } from '../../lib/open-url';
 import { legalUrl, type WebTarget } from '../../lib/urls';
 import { colors, font } from '../../theme';
 import { Checkbox } from '../../ui';
@@ -9,22 +10,25 @@ export function TermsCheckbox({
   target,
   checked,
   onChange,
+  disabled,
 }: {
   target: WebTarget;
   checked: boolean;
   onChange: (next: boolean) => void;
+  disabled?: boolean;
 }) {
   return (
     <Checkbox
       accessibilityLabel={`${copy.terms.accept}${copy.terms.link}`}
       checked={checked}
+      disabled={disabled}
       onChange={onChange}
       label={
         <Text style={styles.text}>
           {copy.terms.accept}
           <Text
             accessibilityRole="link"
-            onPress={() => void Linking.openURL(legalUrl(target))}
+            onPress={() => void openUrl(legalUrl(target))}
             style={styles.link}
           >
             {copy.terms.link}
