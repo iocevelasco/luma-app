@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { View } from 'react-native';
 import { authApi } from '../../api/auth';
 import type { ApiContext } from '../../api/client';
 import { copy } from '../../copy/es';
 import { messageOf } from '../../lib/errors';
 import { isEmail } from '../../lib/validation';
+import { spacing } from '../../theme';
 import { Button, FormError, FormNotice, Muted, TextField } from '../../ui';
 
 /**
@@ -35,7 +37,9 @@ export function ResendEmailForm({ api, knownEmail }: { api: ApiContext; knownEma
     <>
       {knownEmail ? null : (
         <>
-          <Muted>{copy.invited.askEmail}</Muted>
+          <View style={{ marginBottom: spacing.md }}>
+            <Muted>{copy.invited.askEmail}</Muted>
+          </View>
           <TextField
             autoCapitalize="none"
             autoComplete="email"

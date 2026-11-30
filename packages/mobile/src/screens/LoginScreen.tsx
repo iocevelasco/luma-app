@@ -157,12 +157,12 @@ export function LoginScreen({
         value={password}
       />
 
-      <View style={styles.row}>
-        <Checkbox checked={remember} onChange={toggleRemember} label={copy.login.remember} />
+      <View style={styles.forgot}>
         <TextLink onPress={() => void Linking.openURL(forgotPasswordUrl(target))}>
           {copy.login.forgot}
         </TextLink>
       </View>
+      <Checkbox checked={remember} onChange={toggleRemember} label={copy.login.remember} />
 
       {linkPending && !error ? <FormNotice>{copy.login.googleLinkPending}</FormNotice> : null}
 
@@ -190,12 +190,11 @@ const styles = StyleSheet.create({
   title: {
     marginBottom: spacing.lg,
   },
-  row: {
-    alignItems: 'flex-start',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    columnGap: spacing.md,
+  // Como en la web: el enlace bajo la contraseña, alineado a la derecha.
+  forgot: {
+    alignSelf: 'flex-end',
+    marginBottom: spacing.md,
+    marginTop: -spacing.sm,
   },
   errors: {
     marginBottom: spacing.sm,
