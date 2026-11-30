@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { spacing } from '../../theme';
-import { Card, Screen } from '../../ui';
+import { Screen } from '../../ui';
 import { LumaLogo } from '../LumaLogo';
 
 /**
- * El marco de las pantallas sin sesión: logo arriba, la tarjeta del formulario
- * y, debajo, lo que no es el formulario (crear cuenta, invitación).
+ * El marco de las pantallas sin sesión: logo arriba, el formulario directo
+ * sobre el fondo (en el teléfono una tarjeta le roba ancho y aire) y, debajo,
+ * lo que no es el formulario (crear cuenta, invitación).
  */
 export function AuthLayout({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   return (
@@ -14,7 +15,7 @@ export function AuthLayout({ children, footer }: { children: ReactNode; footer?:
       <View style={styles.logo}>
         <LumaLogo width={148} />
       </View>
-      <Card>{children}</Card>
+      <View>{children}</View>
       {footer ? <View style={styles.footer}>{footer}</View> : null}
     </Screen>
   );
@@ -23,11 +24,11 @@ export function AuthLayout({ children, footer }: { children: ReactNode; footer?:
 const styles = StyleSheet.create({
   logo: {
     alignItems: 'center',
-    marginBottom: spacing.xl,
-    marginTop: spacing.md,
+    marginBottom: spacing.xl + spacing.sm,
+    marginTop: spacing.lg,
   },
   footer: {
     gap: spacing.md,
-    marginTop: spacing.lg,
+    marginTop: spacing.xl,
   },
 });

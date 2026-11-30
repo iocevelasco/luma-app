@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
   },
   box: {
     alignItems: 'center',
-    backgroundColor: colors.background,
+    backgroundColor: colors.card,
     borderColor: colors.border,
     borderRadius: radius.checkbox,
     borderWidth: 1,

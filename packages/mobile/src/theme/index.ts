@@ -4,6 +4,7 @@
  */
 export const colors = {
   background: '#101010',
+  /** Superficie un tono arriba del canvas: campos y casillas. */
   card: '#1a1a1a',
   text: '#f2f2f2',
   muted: '#a3a3a3',
