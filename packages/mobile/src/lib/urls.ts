@@ -22,8 +22,13 @@ export function joinPath(base: string, path: string): string {
   return !base || base === '/' ? suffix : `${base}${suffix}`;
 }
 
+/** La API vive siempre en el origen, en `/api`, aunque la SPA esté bajo `/app`. */
+export function apiUrl(target: WebTarget, path: string): string {
+  return `${target.origin}/api${path.startsWith('/') ? path : `/${path}`}`;
+}
+
 export function loginUrl(target: WebTarget): string {
-  return `${target.origin}/api/auth/login`;
+  return apiUrl(target, '/auth/login');
 }
 
 export function appEntryUrl(target: WebTarget): string {
@@ -32,6 +37,10 @@ export function appEntryUrl(target: WebTarget): string {
 
 export function forgotPasswordUrl(target: WebTarget): string {
   return `${target.origin}${joinPath(target.base, '/forgot-password')}`;
+}
+
+export function legalUrl(target: WebTarget): string {
+  return `${target.origin}${joinPath(target.base, '/legal')}`;
 }
 
 /** La web llegó a su login: la sesión de la página terminó. */

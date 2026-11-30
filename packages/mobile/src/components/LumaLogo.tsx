@@ -3,8 +3,8 @@ import {
   LUMA_ISOTYPE_PATH,
   LUMA_LOGO_VIEWBOX,
   LUMA_WORDMARK_PATHS,
-} from '../../../shared/brand/luma-logo';
-import { colors } from './theme';
+} from '../../../../shared/brand/luma-logo';
+import { colors } from '../theme';
 
 const [, , viewWidth, viewHeight] = LUMA_LOGO_VIEWBOX.split(' ').map(Number);
 

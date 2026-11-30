@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { appEntryUrl, forgotPasswordUrl, isLoginUrl, loginUrl, resolveWebTarget } from './urls';
+import {
+  apiUrl,
+  appEntryUrl,
+  forgotPasswordUrl,
+  isLoginUrl,
+  legalUrl,
+  loginUrl,
+  resolveWebTarget,
+} from './urls';
 
 describe('destino de la web', () => {
   it('en local la API y la SPA comparten el origen pelado', () => {
@@ -16,6 +24,8 @@ describe('destino de la web', () => {
     expect(target).toEqual({ origin: 'https://luma.example', base: '/app' });
     expect(loginUrl(target)).toBe('https://luma.example/api/auth/login');
     expect(appEntryUrl(target)).toBe('https://luma.example/app/admin');
+    expect(apiUrl(target, '/auth/google')).toBe('https://luma.example/api/auth/google');
+    expect(legalUrl(target)).toBe('https://luma.example/app/legal');
     expect(isLoginUrl('https://luma.example/app/login?from=/admin', target)).toBe(true);
     expect(isLoginUrl('https://luma.example/login', target)).toBe(false);
   });

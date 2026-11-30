@@ -7,17 +7,17 @@ import WebView, { type WebViewNavigation } from 'react-native-webview';
  * El `.d.ts` de la librería declara `class WebView<P = undefined>`.
  * `WebViewProps & undefined` es `never`, así que el genérico hay que pasarlo.
  */
-import { clearRefreshCookie, plantRefreshCookie } from './cookies';
+import { clearRefreshCookie, plantRefreshCookie } from '../lib/cookies';
 import {
   clearStoredSession,
   isSessionEndedMessage,
   sessionBootstrapScript,
   sessionClearScript,
   type Session,
-} from './session';
-import { useTopInset } from './safe-top';
-import { colors } from './theme';
-import { appEntryUrl, isLoginUrl, type WebTarget } from './urls';
+} from '../lib/session';
+import { useTopInset } from '../lib/safe-top';
+import { colors } from '../theme';
+import { appEntryUrl, isLoginUrl, type WebTarget } from '../lib/urls';
 
 export function AppWebView({
   target,
