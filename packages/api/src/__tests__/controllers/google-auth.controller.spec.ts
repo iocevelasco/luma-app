@@ -92,10 +92,14 @@ function googleSays(identity: Partial<{ sub: string; email: string; name: string
   });
 }
 
-async function callGoogle(body: Record<string, unknown> = { credential: 'cred' }) {
+async function callGoogle(
+  body: Record<string, unknown> = { credential: 'cred' },
+  headers: Record<string, string> = {},
+) {
   const res = mockRes();
   const next = vi.fn() as unknown as NextFunction;
-  await googleAuth({ body, ip: '1', get: () => '' } as never, res, next);
+  const get = (name: string) => headers[name.toLowerCase()] ?? '';
+  await googleAuth({ body, ip: '1', get } as never, res, next);
   const error = vi.mocked(next).mock.calls[0]?.[0] as { code?: string; details?: unknown } | undefined;
   return { res, error };
 }
@@ -107,6 +111,29 @@ beforeEach(() => {
 });
 
 describe('POST /api/auth/google', () => {
+  it('desde la app móvil devuelve también el refresh token', async () => {
+    process.env.MOBILE_CLIENT_KEY = 'clave-de-la-app';
+    googleSays();
+    findOneReturns(aUser({ googleSub: 'google-sub-1', password: PASSWORD_HASH }));
+
+    const { res, error } = await callGoogle({ credential: 'cred' }, { 'x-luma-client-key': 'clave-de-la-app' });
+    delete process.env.MOBILE_CLIENT_KEY;
+
+    expect(error).toBeUndefined();
+    expect(vi.mocked(res.json).mock.calls[0]![0].data.refreshToken).toBe('refresh');
+  });
+
+  it('desde la web el refresh token sólo va en la cookie', async () => {
+    process.env.MOBILE_CLIENT_KEY = 'clave-de-la-app';
+    googleSays();
+    findOneReturns(aUser({ googleSub: 'google-sub-1', password: PASSWORD_HASH }));
+
+    const { res } = await callGoogle();
+    delete process.env.MOBILE_CLIENT_KEY;
+
+    expect(vi.mocked(res.json).mock.calls[0]![0].data.refreshToken).toBeUndefined();
+  });
+
   it('con una cuenta ya conectada a ese sub, abre sesión', async () => {
     googleSays();
     findOneReturns(aUser({ googleSub: 'google-sub-1', password: PASSWORD_HASH }));

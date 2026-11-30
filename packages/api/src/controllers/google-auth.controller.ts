@@ -28,6 +28,7 @@ import {
   notFound,
   wrongPassword,
 } from '../utils/errors.js';
+import { sessionOptionsFor } from '../utils/mobile-client.js';
 import { randomToken } from './auth.controller.js';
 
 /**
@@ -156,7 +157,12 @@ async function linkByAuthoritativeEmail(
  * Una sola escritura, condicionada a que el token siga vigente, sin Google y
  * sin enlace en mano.
  */
-async function activateWithLink(res: Response, token: string, identity: GoogleIdentity) {
+async function activateWithLink(
+  req: Request,
+  res: Response,
+  token: string,
+  identity: GoogleIdentity,
+) {
   const user = await User.findOne({
     emailVerificationToken: token,
     emailVerificationTokenExpires: { $gt: new Date() },
@@ -202,7 +208,7 @@ async function activateWithLink(res: Response, token: string, identity: GoogleId
   if (hadPassword) forgetTokenVersion(String(activated._id));
 
   notifyLinkChanged(activated, identity.email, true, hadPassword);
-  return res.json({ success: true, data: issueSession(res, activated) });
+  return res.json({ success: true, data: issueSession(res, activated, sessionOptionsFor(req)) });
 }
 
 /**
@@ -220,14 +226,14 @@ export async function googleAuth(req: Request, res: Response, next: NextFunction
 
     // Desde `/activate`: activa la invitada del enlace, no la del correo de Google.
     if (activationToken) {
-      return await activateWithLink(res, activationToken, identity);
+      return await activateWithLink(req, res, activationToken, identity);
     }
 
     // 1. Ya conectada: la identidad es el `sub`, el correo puede haber cambiado.
     const linked = await User.findOne({ googleSub: identity.sub }).select(AUTH_USER_FIELDS);
     if (linked) {
       assertCanUseGoogle(linked);
-      return res.json({ success: true, data: issueSession(res, linked) });
+      return res.json({ success: true, data: issueSession(res, linked, sessionOptionsFor(req)) });
     }
 
     // Sólo contra `email`, nunca contra `pendingEmail`.
@@ -250,7 +256,7 @@ export async function googleAuth(req: Request, res: Response, next: NextFunction
       const result = await linkByAuthoritativeEmail(existing, identity);
       if (result) {
         notifyLinkChanged(result.user, identity.email, true, result.passwordRemoved);
-        return res.json({ success: true, data: issueSession(res, result.user) });
+        return res.json({ success: true, data: issueSession(res, result.user, sessionOptionsFor(req)) });
       }
       // Otro pedido la unió en el medio: un `googleSub` nunca se pisa.
       throw googleLinkRequired('otherGoogle');
@@ -313,7 +319,7 @@ async function signUpWithGoogle(req: Request, res: Response, identity: GoogleIde
   }
 
   const created = (await User.findById(user._id).select(AUTH_USER_FIELDS)) ?? user;
-  return res.status(201).json({ success: true, data: issueSession(res, created) });
+  return res.status(201).json({ success: true, data: issueSession(res, created, sessionOptionsFor(req)) });
 }
 
 /**

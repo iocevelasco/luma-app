@@ -20,6 +20,7 @@ import { JWTService } from '../services/jwt.service.js';
 import { termsAcceptanceFields } from '../services/terms.service.js';
 import { notFound, passwordNotSet, termsRequired, wrongPassword } from '../utils/errors.js';
 import { verifyRecaptchaFromRequest } from '../services/recaptcha.service.js';
+import { isMobileClient } from '../utils/mobile-client.js';
 import { isAccountActivated } from '../services/activation.service.js';
 import { createAccount } from '../services/signup.service.js';
 import {
@@ -49,9 +50,12 @@ export async function login(req: Request, res: Response) {
       return res.status(400).json({ success: false, error: 'Credenciales inválidas' });
     }
 
-    const recaptcha = await verifyRecaptchaFromRequest(req, 'login');
-    if (!recaptcha.success) {
-      return res.status(400).json({ success: false, error: 'Verificación de seguridad fallida' });
+    const mobile = isMobileClient(req);
+    if (!mobile) {
+      const recaptcha = await verifyRecaptchaFromRequest(req, 'login');
+      if (!recaptcha.success) {
+        return res.status(400).json({ success: false, error: 'Verificación de seguridad fallida' });
+      }
     }
 
     const { email, password } = parsed.data;
@@ -69,7 +73,10 @@ export async function login(req: Request, res: Response) {
       return res.status(403).json({ success: false, error: 'La cuenta está deshabilitada' });
     }
 
-    return res.json({ success: true, data: issueSession(res, user) });
+    return res.json({
+      success: true,
+      data: issueSession(res, user, mobile ? { exposeRefreshToken: true } : undefined),
+    });
   } catch (error) {
     console.error('❌ [AUTH] login:', error);
     return res.status(500).json({ success: false, error: errMsg(error) });
@@ -85,9 +92,12 @@ export async function register(req: Request, res: Response) {
         .json({ success: false, error: 'Datos inválidos', details: parsed.error.issues });
     }
 
-    const recaptcha = await verifyRecaptchaFromRequest(req, 'register');
-    if (!recaptcha.success) {
-      return res.status(400).json({ success: false, error: 'Verificación de seguridad fallida' });
+    // La app nativa se identifica con su clave, igual que en el login.
+    if (!isMobileClient(req)) {
+      const recaptcha = await verifyRecaptchaFromRequest(req, 'register');
+      if (!recaptcha.success) {
+        return res.status(400).json({ success: false, error: 'Verificación de seguridad fallida' });
+      }
     }
 
     const { email, password, name } = parsed.data;
