@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ProjectDeletionSummary } from '@luma/shared';
-import { AlertCircle, Copy, Trash2 } from 'lucide-react';
+import { AlertCircle, Copy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/lib/toast';
 import {
@@ -12,7 +12,6 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useDeleteProject, useProjectDeletionSummary } from '@/hooks/projects/use-project-queries';
@@ -186,40 +185,3 @@ function DeletionSummary({ summary }: { summary: ProjectDeletionSummary }) {
   );
 }
 
-/**
- * La zona de abajo de la ficha: lo único irreversible a medias de la obra, lejos
- * de los ajustes del día a día para que no se toque de paso.
- */
-export function DeleteProjectSection({
-  projectId,
-  projectName,
-}: {
-  projectId: string;
-  projectName: string;
-}) {
-  const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-
-  return (
-    <Card className="border-destructive/40">
-      <CardHeader>
-        <CardTitle className="text-base">{t('project.delete.sectionTitle')}</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-wrap items-center justify-between gap-4">
-        <p className="min-w-0 flex-1 basis-64 text-sm text-muted-foreground">
-          {t('project.delete.sectionHint')}
-        </p>
-        <Button variant="outline" className="h-9 shrink-0" onClick={() => setOpen(true)}>
-          <Trash2 className="size-4" />
-          {t('project.delete.action')}
-        </Button>
-      </CardContent>
-      <DeleteProjectDialog
-        projectId={projectId}
-        projectName={projectName}
-        open={open}
-        onOpenChange={setOpen}
-      />
-    </Card>
-  );
-}

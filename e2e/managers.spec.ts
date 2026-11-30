@@ -102,9 +102,11 @@ test.describe('Gerentes de la obra', () => {
     }) => {
       const projectUrl = await openSharedProject(page);
 
-      // Eliminar la obra es de quien la creó.
+      // Eliminar la obra es de quien la creó: vive en el menú "…" del Resumen, y
+      // sin nada más que ofrecer el menú ni aparece.
       await expect(page.getByRole('heading', { name: E2E_PROJECT_NAME }).first()).toBeVisible();
-      await expect(page.getByRole('button', { name: /eliminar obra/i })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: /más acciones de la obra/i })).toHaveCount(0);
+      await expect(page.getByRole('menuitem', { name: /eliminar obra/i })).toHaveCount(0);
 
       await page.goto(`${projectUrl}/equipo`);
       // Sí suma gente: la acción principal está.
@@ -135,7 +137,9 @@ test.describe('Gerentes de la obra', () => {
 
       // Control positivo: sin esto, el "no ve Eliminar" de arriba pasaría aunque
       // el botón hubiera cambiado de nombre.
-      await expect(page.getByRole('button', { name: /eliminar obra/i })).toBeVisible();
+      await page.getByRole('button', { name: /más acciones de la obra/i }).click();
+      await expect(page.getByRole('menuitem', { name: /eliminar obra/i })).toBeVisible();
+      await page.keyboard.press('Escape');
 
       await page.goto(`${projectUrl}/equipo`);
       const managers = page.locator('section').filter({

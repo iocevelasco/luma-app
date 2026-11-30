@@ -54,6 +54,13 @@ describe('grilla de capacidades por obra', () => {
       expect(canInProject('supervisor', 'activity.evidence.write')).toBe(true);
     });
 
+    it('elige qué fotos de avance ve el cliente, igual que gerente y profesionales', () => {
+      for (const role of ['gerente', 'supervisor', 'arquitecto', 'ingeniero', 'disenador'] as const) {
+        expect(canInProject(role, 'activity.evidence.publish')).toBe(true);
+      }
+      expect(canInProject('contador', 'activity.evidence.publish')).toBe(false);
+    });
+
     it('suma personal a su obra pero no administra el roster', () => {
       expect(canInProject('supervisor', 'crew.create')).toBe(true);
       expect(canInProject('supervisor', 'crew.manage')).toBe(false);
@@ -84,6 +91,7 @@ describe('grilla de capacidades por obra', () => {
         'activity.report',
         'activity.review',
         'activity.evidence.write',
+        'activity.evidence.publish',
         'material.write',
         'milestone.report',
         'milestone.publish',

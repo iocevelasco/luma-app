@@ -8,7 +8,7 @@ import type { Request, Response } from 'express';
  * mocking que `labor.controller.spec.ts`.
  */
 vi.mock('../../models/Activity.js', () => ({
-  Activity: { findOne: vi.fn() },
+  Activity: { findOne: vi.fn(), find: vi.fn() },
 }));
 vi.mock('../../services/storage.service.js', () => ({
   StorageNotConfiguredError: class StorageNotConfiguredError extends Error {},
@@ -20,7 +20,7 @@ vi.mock('../../services/storage.service.js', () => ({
 const { Activity } = await import('../../models/Activity.js');
 const { uploadEvidencePhoto, deleteEvidencePhoto, signEvidencePhotoUrl, StorageNotConfiguredError } =
   await import('../../services/storage.service.js');
-const { uploadActivityEvidence, deleteActivityEvidence } = await import(
+const { uploadActivityEvidence, deleteActivityEvidence, updateActivityEvidenceVisibility, listActivities } = await import(
   '../../controllers/activity.controller.js'
 );
 
@@ -36,6 +36,7 @@ interface FakeEvidenceItem {
   key: string;
   uploadedBy: string;
   uploadedAt: Date;
+  visibleToClient?: boolean;
   deleteOne: () => void;
 }
 
@@ -200,5 +201,86 @@ describe('deleteActivityEvidence', () => {
     expect(deleteEvidencePhoto).toHaveBeenCalledWith('evidence/project-1/activity-1/photo-1.jpg');
     expect(activity.save).toHaveBeenCalled();
     expect(res.status).not.toHaveBeenCalledWith(404);
+  });
+});
+
+function photo(id: string, visibleToClient?: boolean): FakeEvidenceItem {
+  return {
+    _id: id,
+    key: `evidence/${id}.jpg`,
+    uploadedBy: 'user-1',
+    uploadedAt: new Date(),
+    visibleToClient,
+    deleteOne: vi.fn(),
+  };
+}
+
+describe('fotos visibles al cliente', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(signEvidencePhotoUrl).mockResolvedValue('https://signed.example/foto.jpg');
+  });
+
+  it('quien no puede publicar recibe sólo las visibles (y las viejas sin campo cuentan como visibles)', async () => {
+    const activity = fakeActivity([photo('vieja'), photo('oculta', false), photo('visible', true)]);
+    vi.mocked(Activity.find).mockReturnValue({ sort: vi.fn().mockResolvedValue([activity]) } as never);
+    const req = mockReq({ query: {}, can: () => false });
+    const res = mockRes();
+
+    await listActivities(req, res);
+
+    const dto = vi.mocked(res.json).mock.calls[0][0].data.activities[0];
+    expect(dto.evidence.map((e: { id: string }) => e.id)).toEqual(['vieja', 'visible']);
+    expect(signEvidencePhotoUrl).toHaveBeenCalledTimes(2);
+  });
+
+  it('quien puede publicar recibe todas, con su marca', async () => {
+    const activity = fakeActivity([photo('oculta', false), photo('visible')]);
+    vi.mocked(Activity.find).mockReturnValue({ sort: vi.fn().mockResolvedValue([activity]) } as never);
+    const req = mockReq({ query: {}, can: (c: string) => c === 'activity.evidence.publish' });
+    const res = mockRes();
+
+    await listActivities(req, res);
+
+    const dto = vi.mocked(res.json).mock.calls[0][0].data.activities[0];
+    expect(dto.evidence).toMatchObject([
+      { id: 'oculta', visibleToClient: false },
+      { id: 'visible', visibleToClient: true },
+    ]);
+  });
+
+  it('oculta una foto al cliente', async () => {
+    const activity = fakeActivity([photo('photo-1')]);
+    vi.mocked(Activity.findOne).mockResolvedValue(activity as never);
+    const req = mockReq({
+      params: { activityId: 'activity-1', evidenceId: 'photo-1' },
+      body: { visibleToClient: false },
+      can: () => true,
+    });
+    const res = mockRes();
+
+    await updateActivityEvidenceVisibility(req, res);
+
+    expect(activity.evidence[0].visibleToClient).toBe(false);
+    expect(activity.save).toHaveBeenCalled();
+  });
+
+  it('lanza 404 si la foto no es de esa tarea', async () => {
+    vi.mocked(Activity.findOne).mockResolvedValue(fakeActivity() as never);
+    const req = mockReq({
+      params: { activityId: 'activity-1', evidenceId: 'otra' },
+      body: { visibleToClient: false },
+    });
+
+    await expect(updateActivityEvidenceVisibility(req, mockRes())).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
+  });
+
+  it('lanza 400 sin el booleano', async () => {
+    const req = mockReq({ params: { activityId: 'activity-1', evidenceId: 'photo-1' }, body: {} });
+    await expect(updateActivityEvidenceVisibility(req, mockRes())).rejects.toMatchObject({
+      code: 'VALIDATION',
+    });
   });
 });

@@ -77,4 +77,17 @@ export const activitiesApi = {
     unwrap<ActivityResponse>(
       apiClient.delete(`/api/projects/${projectId}/activities/${activityId}/evidence/${evidenceId}`),
     ),
+
+  setEvidenceVisibility: (
+    projectId: string,
+    activityId: string,
+    evidenceId: string,
+    visibleToClient: boolean,
+  ) =>
+    unwrap<ActivityResponse>(
+      apiClient.patch(
+        `/api/projects/${projectId}/activities/${activityId}/evidence/${evidenceId}`,
+        { visibleToClient },
+      ),
+    ),
 };

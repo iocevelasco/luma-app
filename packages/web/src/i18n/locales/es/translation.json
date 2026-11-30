@@ -204,7 +204,8 @@
       "expensesVisibleToClientHint": "Si lo activás, el cliente ve en Gastos lo que salió de la obra y sus comprobantes. Con pagos y gastos a la vista puede calcular tu margen; el resumen con la utilidad y la nómina no los ve nunca.",
       "settingsSaved": "Ajuste guardado",
       "team": "Equipo de la obra",
-      "memberInvited": "Acceso otorgado"
+      "memberInvited": "Acceso otorgado",
+      "actions": "Más acciones de la obra"
     },
     "dashboard": {
       "progress": "Avance general",
@@ -291,8 +292,6 @@
       "activationHint": "Quien todavía no tiene cuenta recibe un correo para activarla y elegir su contraseña. Hasta que lo haga, figura igual en la lista."
     },
     "delete": {
-      "sectionTitle": "Eliminar esta obra",
-      "sectionHint": "Se esconde para todo el equipo y queda 90 días en la papelera, donde la podés restaurar.",
       "action": "Eliminar obra",
       "dialogTitle": "¿Eliminar «{{name}}»?",
       "summaryIntro": "Se va con la obra:",
@@ -2974,5 +2973,22 @@
       "saved": "Planilla guardada en tu Google Drive.",
       "open": "Abrir"
     }
+  },
+  "gallery": {
+    "title": "Avance en fotos",
+    "open": "Ver en grande: {{name}}",
+    "previous": "Foto anterior",
+    "next": "Foto siguiente",
+    "position": "{{current}} de {{total}}",
+    "viewTask": "Ver tareas",
+    "emptyTeam": "Todavía no hay fotos. Subilas desde cada tarea en Trabajo y aparecen acá.",
+    "emptyClient": "Todavía no hay fotos del avance.",
+    "hiddenBadge": "Oculta al cliente",
+    "hiddenCount_one": "{{count}} foto oculta al cliente",
+    "hiddenCount_other": "{{count}} fotos ocultas al cliente",
+    "showToClient": "Mostrar al cliente",
+    "hideFromClient": "Ocultar al cliente",
+    "shownToClient": "El cliente ya ve esta foto",
+    "hiddenFromClient": "El cliente ya no ve esta foto"
   }
 }

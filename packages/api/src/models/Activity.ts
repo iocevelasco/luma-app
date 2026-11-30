@@ -24,6 +24,12 @@ export interface IActivityEvidence {
   key: string;
   uploadedBy: mongoose.Types.ObjectId;
   uploadedAt: Date;
+  /**
+   * Si el cliente la ve (`activity.evidence.publish` decide). Visible por
+   * default: las fotos anteriores a este campo no lo tienen y se leen como
+   * `true` — el cliente ya las veía.
+   */
+  visibleToClient?: boolean;
 }
 
 /** Ciclo vigente de revisión: quién reportó y qué resolvió el supervisor. */
@@ -65,6 +71,7 @@ const activityEvidenceSchema = new Schema<IActivityEvidence>({
   key: { type: String, required: true },
   uploadedBy: { type: Schema.Types.ObjectId, ref: 'User', required: true },
   uploadedAt: { type: Date, required: true, default: Date.now },
+  visibleToClient: { type: Boolean, default: true },
 });
 
 const activityReviewSchema = new Schema<IActivityReview>(
