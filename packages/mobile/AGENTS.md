@@ -37,7 +37,7 @@ This app is a shell, not Expo Router. `App.tsx` shows the native auth screens (`
 | `hooks/` | State + side effects shared by screens (`use-google-auth`, `use-public-config`). |
 | `api/` | Talks to the API: `client.ts` unwraps `{ success, data }` and throws `ApiError` with its `code`. Screens never call `fetch`. |
 | `lib/` | Pure helpers and storage (config, urls, session, cookies, validation, native Google wrapper). Tests live next to them (`*.test.ts`). |
-| `theme/` | Colors, radii, spacing, font sizes. No raw colors elsewhere. |
+| `theme/` | Names the shared tokens (`/shared/brand/tokens.ts`, same values as the web) for the screens, plus spacing and font sizes. Change a color in `tokens.ts` (and the web's `index.css`, a test checks they match), never here. No raw colors elsewhere. |
 | `copy/` | Every visible string. Screens never inline text. |
 
 Native modules that Expo Go lacks (cookie manager, Google Sign-In) are loaded only if `TurboModuleRegistry.get(...)` finds them, so the app still opens in Expo Go.

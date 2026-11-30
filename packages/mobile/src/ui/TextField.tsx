@@ -70,8 +70,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   input: {
-    backgroundColor: colors.card,
-    borderColor: colors.border,
+    backgroundColor: colors.field,
+    borderColor: colors.input,
     borderRadius: radius.control,
     borderWidth: 1,
     color: colors.text,
