@@ -200,6 +200,9 @@ importers:
       '@preeternal/react-native-cookie-manager':
         specifier: ^7.0.0
         version: 7.0.0(react-native@0.88.1)(react@19.3.0)
+      '@react-native-google-signin/google-signin':
+        specifier: ^17.0.0
+        version: 17.0.0(expo@58.0.26)(react-native@0.88.1)(react@19.3.0)
       expo:
         specifier: ~58.0.26
         version: 58.0.26(@babel/core@7.29.7)(@expo/dom-webview@58.0.2)(react-native-webview@14.0.1)(react-native@0.88.1)(react@19.3.0)(typescript@6.0.3)
@@ -4713,6 +4716,21 @@ packages:
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
       react-promise-suspense: 0.3.4
+    dev: false
+
+  /@react-native-google-signin/google-signin@17.0.0(expo@58.0.26)(react-native@0.88.1)(react@19.3.0):
+    resolution: {integrity: sha512-FAnq5tkoq01np7jCzGjBYK1QPS61hJxjLJHJyJjQN3gaTwAZiGll18Xn3nygITMsZ/WoJ0jmskuHSG/oknUskQ==}
+    peerDependencies:
+      expo: '>=52.0.40'
+      react: '*'
+      react-native: '*'
+    peerDependenciesMeta:
+      expo:
+        optional: true
+    dependencies:
+      expo: 58.0.26(@babel/core@7.29.7)(@expo/dom-webview@58.0.2)(react-native-webview@14.0.1)(react-native@0.88.1)(react@19.3.0)(typescript@6.0.3)
+      react: 19.3.0
+      react-native: 0.88.1(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0)
     dev: false
 
   /@react-native/asset-utils@0.88.1:

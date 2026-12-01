@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { AppWebView } from './src/AppWebView';
-import { isMobileConfig, readConfig } from './src/config';
-import { LoginScreen } from './src/LoginScreen';
-import type { Session } from './src/session';
+import { isMobileConfig, readConfig } from './src/lib/config';
+import type { Session } from './src/lib/session';
+import { AppWebView } from './src/screens/AppWebView';
+import { AuthNavigator } from './src/screens/AuthNavigator';
 import { colors } from './src/theme';
 
 export default function App() {
@@ -21,7 +21,7 @@ export default function App() {
       </View>
     );
   } else if (!session) {
-    body = <LoginScreen config={config} onLoggedIn={setSession} />;
+    body = <AuthNavigator config={config} onLoggedIn={setSession} />;
   } else {
     body = (
       <AppWebView

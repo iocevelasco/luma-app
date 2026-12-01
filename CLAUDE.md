@@ -18,7 +18,7 @@ parece nuevo suele ser un campo o un estado de un modelo que ya está.
 | `packages/web` | Vite 6 + React 19 + Tailwind v4 + HeroUI v3 (migrando desde shadcn/ui, ADR-003) |
 | `packages/landing` | Vite + React + i18next, estática, servida por nginx |
 | `packages/shared` | Tipos + schemas Zod que comparten API y web |
-| `shared/` (raíz) | Archivos que usan varios paquetes sin build ni dependencias (hoy los trazos del logo). Alias `@shared/*` en web y landing; los dos Dockerfiles la copian. No es un paquete de pnpm ni se confunde con `packages/shared` |
+| `shared/` (raíz) | Archivos que usan varios paquetes sin build ni dependencias (los trazos del logo y los tokens de diseño, `brand/tokens.ts`). Alias `@shared/*` en web y landing; los dos Dockerfiles la copian. No es un paquete de pnpm ni se confunde con `packages/shared` |
 
 Los scripts están en el `package.json` raíz. `packages/shared` se buildea
 **primero** en todos: `api` y `web` lo importan por nombre contra su `dist`.
@@ -240,6 +240,10 @@ chrome del panel es oscuro y el área de contenido, clara (`.surface-light`). Si
 
 - **Tailwind v4**: no hay `tailwind.config.js`; los tokens viven en
   `packages/web/src/index.css` y `packages/landing/src/index.css`.
+- **Web y app móvil comparten los valores** de `shared/brand/tokens.ts` (paletas
+  oscura y clara, radios). La app los importa; `index.css` los repite porque
+  Tailwind lee CSS, y `design-tokens.spec.ts` falla si no coinciden. Un color se
+  cambia en los dos archivos, nunca en `packages/mobile/src/theme`.
 - Clases siempre con `cn()` de `@/lib/utils`.
 - **`components/ui/`** son adaptadores: shadcn por dentro, HeroUI v3 cada vez más
   (qué migró y qué sigue: `docs/design/heroui-componentes.md`, decisión en

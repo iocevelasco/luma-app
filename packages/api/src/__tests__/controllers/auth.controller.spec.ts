@@ -10,7 +10,11 @@ import { LEGAL_VERSION } from '@luma/shared';
  * entrar nunca.
  */
 vi.mock('../../models/User.js', () => ({
-  User: { findOne: vi.fn(), updateOne: vi.fn(async () => ({ matchedCount: 1 })) },
+  User: {
+    findOne: vi.fn(),
+    exists: vi.fn(),
+    updateOne: vi.fn(async () => ({ matchedCount: 1 })),
+  },
 }));
 vi.mock('../../services/email.service.js', () => ({
   EmailService: {
@@ -29,6 +33,7 @@ vi.mock('../../services/session.service.js', () => ({
 vi.mock('../../services/organization.service.js', () => ({ createPersonalOrganization: vi.fn() }));
 vi.mock('../../services/subscription.service.js', () => ({ startTrialFor: vi.fn() }));
 vi.mock('../../services/recaptcha.service.js', () => ({ verifyRecaptchaFromRequest: vi.fn() }));
+vi.mock('../../services/signup.service.js', () => ({ createAccount: vi.fn() }));
 vi.mock('bcryptjs', async (importOriginal) => {
   const actual = await importOriginal<typeof import('bcryptjs')>();
   return { default: { ...actual.default, compare: vi.fn(actual.default.compare) } };
@@ -37,7 +42,8 @@ vi.mock('bcryptjs', async (importOriginal) => {
 const { User } = await import('../../models/User.js');
 const { EmailService } = await import('../../services/email.service.js');
 const { verifyRecaptchaFromRequest } = await import('../../services/recaptcha.service.js');
-const { login, resendVerification, setPassword, resetPassword, verifyEmail } = await import(
+const { createAccount } = await import('../../services/signup.service.js');
+const { login, register, resendVerification, setPassword, resetPassword, verifyEmail } = await import(
   '../../controllers/auth.controller.js'
 );
 
@@ -412,3 +418,50 @@ describe('login de la app móvil', () => {
   });
 });
 
+describe('registro desde la app móvil', () => {
+  const CLIENT_KEY = 'clave-de-la-app';
+
+  function registerReq(clientKey?: string) {
+    return {
+      body: {
+        email: 'ana@estudio.com',
+        password: 'secreta123',
+        name: 'Ana Pérez',
+        acceptedTerms: true,
+      },
+      get: (name: string) => (name.toLowerCase() === 'x-luma-client-key' ? clientKey : undefined),
+    };
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    process.env.MOBILE_CLIENT_KEY = CLIENT_KEY;
+    vi.mocked(User.exists).mockResolvedValue(null as never);
+    vi.mocked(createAccount).mockResolvedValue({
+      _id: 'user-2',
+      email: 'ana@estudio.com',
+      name: 'Ana Pérez',
+      role: 'user',
+    } as never);
+    vi.mocked(verifyRecaptchaFromRequest).mockResolvedValue({ success: false, error: 'falta' });
+  });
+
+  it('con la clave correcta crea la cuenta sin reCAPTCHA', async () => {
+    const res = mockRes();
+
+    await register(registerReq(CLIENT_KEY) as never, res);
+
+    expect(verifyRecaptchaFromRequest).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(201);
+  });
+
+  it('sin la clave sigue exigiendo reCAPTCHA', async () => {
+    const res = mockRes();
+
+    await register(registerReq() as never, res);
+
+    expect(verifyRecaptchaFromRequest).toHaveBeenCalledWith(expect.anything(), 'register');
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(createAccount).not.toHaveBeenCalled();
+  });
+});
