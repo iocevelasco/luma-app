@@ -44,8 +44,8 @@ const styles = StyleSheet.create({
   },
   box: {
     alignItems: 'center',
-    backgroundColor: colors.card,
-    borderColor: colors.border,
+    backgroundColor: colors.field,
+    borderColor: colors.input,
     borderRadius: radius.checkbox,
     borderWidth: 1,
     height: 20,
