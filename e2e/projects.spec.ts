@@ -69,7 +69,7 @@ test.describe('empresa, obra e invitación del cliente', () => {
       location: 'CABA',
       start: '2026-09-01',
       end: '2026-10-15',
-      currency: 'ARS',
+      currency: 'USD',
     });
     await expect(page).toHaveURL(/\/admin\/proyectos\/[a-f0-9]+$/);
     // El paso «¡Tu obra está lista!» repite el nombre: se mira el título de la obra.
