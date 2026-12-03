@@ -48,7 +48,7 @@ async function startProject(
     location: 'CABA',
     start: start,
     end: '2027-12-15',
-    currency: 'ARS',
+    currency: 'USD',
   });
   await expect(page).toHaveURL(/\/admin\/proyectos\/[a-f0-9]+$/);
   return page.url();

@@ -46,7 +46,7 @@ test.describe('directorio de proveedores', () => {
       location: 'CABA',
       start: '2026-09-01',
       end: '2026-12-15',
-      currency: 'ARS',
+      currency: 'USD',
     });
     await expect(page).toHaveURL(/\/admin\/proyectos\/[a-f0-9]+$/);
     const projectDetailUrl = page.url();
@@ -185,7 +185,7 @@ test.describe('directorio de proveedores', () => {
       location: 'CABA',
       start: '2026-09-01',
       end: '2026-12-15',
-      currency: 'ARS',
+      currency: 'USD',
     });
     await expect(page).toHaveURL(/\/admin\/proyectos\/[a-f0-9]+$/);
 
@@ -288,7 +288,7 @@ test.describe('directorio de proveedores', () => {
         location: 'CABA',
         start: '2026-09-01',
         end: '2026-12-15',
-        currency: 'ARS',
+        currency: 'USD',
       });
       await expect(page).toHaveURL(/\/admin\/proyectos\/[a-f0-9]+$/);
     }
@@ -373,7 +373,7 @@ test.describe('directorio de proveedores', () => {
       location: 'CABA',
       start: '2026-09-01',
       end: '2026-12-15',
-      currency: 'ARS',
+      currency: 'USD',
     });
     await expect(page).toHaveURL(/\/admin\/proyectos\/[a-f0-9]+$/);
 
