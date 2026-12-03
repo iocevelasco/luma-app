@@ -54,6 +54,12 @@ export interface ActivityEvidencePhoto {
   url: string;
   uploadedBy: string;
   uploadedAt: string;
+  /**
+   * Si el cliente la ve. Lo decide quien tiene `activity.evidence.publish`;
+   * la API ya filtra las ocultas para quien no lo tiene, así que el cliente
+   * sólo recibe fotos con `true`. Visible por default.
+   */
+  visibleToClient: boolean;
 }
 
 export interface Activity {

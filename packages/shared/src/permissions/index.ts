@@ -149,6 +149,10 @@ export type Capability =
   | 'activity.report'
   | 'activity.review'
   | 'activity.evidence.write'
+  // Elegir qué fotos de avance ve el cliente. Distinto de subirlas: una foto
+  // de obra sin contexto puede restar confianza, así que mostrarla afuera es
+  // una decisión aparte. Quien no la tiene sólo recibe las fotos marcadas.
+  | 'activity.evidence.publish'
   // Materiales y herramientas
   | 'material.read'
   | 'material.write'
@@ -208,6 +212,7 @@ const SUPERVISOR_CAPABILITIES = [
     'activity.create',
     'activity.report',
     'activity.evidence.write',
+    'activity.evidence.publish',
     'material.read',
     'material.write',
     'material.cost.read',
@@ -301,6 +306,7 @@ export const PROJECT_CAPABILITIES: Record<ProjectRole, readonly Capability[]> = 
     'activity.report',
     'activity.review',
     'activity.evidence.write',
+    'activity.evidence.publish',
     'material.read',
     'material.write',
     'material.cost.read',

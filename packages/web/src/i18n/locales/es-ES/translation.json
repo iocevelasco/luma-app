@@ -204,7 +204,9 @@
       "expensesVisibleToClientHint": "Si lo activas, el cliente ve en Gastos lo que salió de la obra y sus justificantes. Con pagos y gastos a la vista puede calcular tu margen; el resumen con la utilidad y la nómina no los ve nunca.",
       "settingsSaved": "Ajuste guardado",
       "team": "Equipo de la obra",
-      "memberInvited": "Acceso otorgado"
+      "memberInvited": "Acceso otorgado",
+      "actions": "Más acciones de la obra",
+      "presentation": "Presentación"
     },
     "dashboard": {
       "progress": "Avance general",
@@ -291,8 +293,6 @@
       "activationHint": "Quien todavía no tiene cuenta recibe un correo para activarla y elegir su contraseña. Hasta que lo haga, figura igual en la lista."
     },
     "delete": {
-      "sectionTitle": "Eliminar esta obra",
-      "sectionHint": "Se oculta para todo el equipo y se queda 90 días en la papelera, donde puedes restaurarla.",
       "action": "Eliminar obra",
       "dialogTitle": "¿Eliminar «{{name}}»?",
       "summaryIntro": "Se va con la obra:",
@@ -2973,6 +2973,79 @@
       "folderTitle": "Elige la carpeta de Drive donde guardar la hoja",
       "saved": "Hoja de cálculo guardada en tu Google Drive.",
       "open": "Abrir"
+    }
+  },
+  "gallery": {
+    "title": "Avance en fotos",
+    "open": "Ver en grande: {{name}}",
+    "previous": "Foto anterior",
+    "next": "Foto siguiente",
+    "position": "{{current}} de {{total}}",
+    "viewTask": "Ver tareas",
+    "emptyTeam": "Todavía no hay fotos. Súbelas desde cada tarea en Trabajo y aparecen aquí.",
+    "emptyClient": "Todavía no hay fotos del avance.",
+    "hiddenBadge": "Oculta al cliente",
+    "hiddenCount_one": "{{count}} foto oculta al cliente",
+    "hiddenCount_other": "{{count}} fotos ocultas al cliente",
+    "showToClient": "Mostrar al cliente",
+    "hideFromClient": "Ocultar al cliente",
+    "shownToClient": "El cliente ya ve esta foto",
+    "hiddenFromClient": "El cliente ya no ve esta foto"
+  },
+  "presentation": {
+    "eyebrow": "Estado de la obra",
+    "backToPanel": "Volver al panel",
+    "error": "No pudimos cargar la obra. Prueba de nuevo en un momento.",
+    "latestPhoto": "Última foto · {{date}}",
+    "upcoming": "Lo que viene",
+    "noUpcoming": "No hay tareas pendientes por ahora.",
+    "seeSchedule": "Ver cronograma",
+    "news": "Novedades",
+    "noNews": "Todavía no hay novedades publicadas.",
+    "noTasks": "Todavía no hay tareas en el cronograma.",
+    "views": {
+      "inicio": "Inicio",
+      "avance": "Avance",
+      "cronograma": "Cronograma",
+      "pagos": "Pagos",
+      "documentos": "Documentos"
+    },
+    "stats": {
+      "progress": "Avance general",
+      "delivery": "Entrega estimada",
+      "photos": "Fotos del avance",
+      "paid": "Pagado hasta hoy"
+    },
+    "schedule": {
+      "inProgress": "En curso",
+      "next": "Próximas",
+      "done": "Terminadas"
+    },
+    "payments": {
+      "agreed": "Acordado",
+      "paid": "Pagado",
+      "pending": "Pendiente",
+      "nextDue": "Próximo pago: {{concept}}, {{amount}}, el {{date}}.",
+      "schedule": "Cuotas",
+      "paidOf": "{{paid}} de {{total}}",
+      "empty": "Todavía no hay cuotas cargadas."
+    },
+    "documents": {
+      "empty": "Todavía no hay documentos.",
+      "open": "Abrir documentos en el panel"
+    },
+    "requestable": {
+      "payments": "Pagos",
+      "purchases": "Compras",
+      "providers": "Proveedores"
+    },
+    "request": {
+      "title": "Hay más información de tu obra",
+      "hint": "{{sections}}: pídeselo a {{manager}} y te lo puede abrir.",
+      "managerFallback": "el jefe de obra",
+      "action": "Pedir acceso",
+      "subject": "Acceso a la obra {{project}}",
+      "body": "Hola, ¿me puedes dar acceso a {{sections}} de la obra {{project}} en Luma? Gracias."
     }
   }
 }

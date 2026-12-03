@@ -9,6 +9,7 @@ import {
   createActivitySchema,
   rejectActivitySchema,
   updateActivitySchema,
+  updateEvidenceVisibilitySchema,
   type Activity as ActivityDTO,
   type ActivityEvidencePhoto,
   type ActivityStatus,
@@ -29,6 +30,7 @@ import {
   signEvidencePhotoUrl,
   uploadEvidencePhoto,
 } from '../services/storage.service.js';
+import { badRequest, notFound } from '../utils/errors.js';
 
 const EVIDENCE_MIME_TO_EXTENSION: Record<string, string> = {
   'image/jpeg': '.jpg',
@@ -44,10 +46,18 @@ function errMsg(error: unknown): string {
  * Firma cada `key` de evidencia al vuelo — nunca se guarda ni se cachea la
  * URL, sólo el `key` interno. Una foto sin storage configurado (`null`)
  * simplemente se omite en vez de romper toda la respuesta.
+ *
+ * Quien no puede elegir qué fotos ve el cliente (`activity.evidence.publish`)
+ * recibe sólo las visibles: el filtro va acá, en la única salida de la tarea,
+ * para que ninguna pantalla —Trabajo, el carrusel— lo tenga que repetir. La
+ * oculta ni se firma.
  */
-async function toActivityDTO(activity: IActivity): Promise<ActivityDTO> {
+async function toActivityDTO(activity: IActivity, req: Request): Promise<ActivityDTO> {
+  const seesHidden = req.can?.('activity.evidence.publish') === true;
   const signedEvidence = await Promise.all(
     activity.evidence.map(async (photo): Promise<ActivityEvidencePhoto | null> => {
+      const visibleToClient = photo.visibleToClient !== false;
+      if (!visibleToClient && !seesHidden) return null;
       const url = await signEvidencePhotoUrl(photo.key);
       if (!url) return null;
       return {
@@ -55,6 +65,7 @@ async function toActivityDTO(activity: IActivity): Promise<ActivityDTO> {
         url,
         uploadedBy: String(photo.uploadedBy),
         uploadedAt: photo.uploadedAt.toISOString(),
+        visibleToClient,
       };
     }),
   );
@@ -104,7 +115,7 @@ export async function listActivities(req: Request, res: Response) {
 
     return res.json({
       success: true,
-      data: { activities: await Promise.all(activities.map(toActivityDTO)) },
+      data: { activities: await Promise.all(activities.map((activity) => toActivityDTO(activity, req))) },
     });
   } catch (error) {
     console.error('❌ [ACTIVITY] listActivities:', error);
@@ -169,7 +180,7 @@ export async function createActivity(req: Request, res: Response) {
 
     return res
       .status(201)
-      .json({ success: true, data: { activity: await toActivityDTO(activity) } });
+      .json({ success: true, data: { activity: await toActivityDTO(activity, req) } });
   } catch (error) {
     console.error('❌ [ACTIVITY] createActivity:', error);
     return res.status(500).json({ success: false, error: errMsg(error) });
@@ -310,7 +321,7 @@ export async function updateActivity(req: Request, res: Response) {
       await notifyForStatusChange(project, activity, parsed.data.status, req.user.sub);
     }
 
-    return res.json({ success: true, data: { activity: await toActivityDTO(activity) } });
+    return res.json({ success: true, data: { activity: await toActivityDTO(activity, req) } });
   } catch (error) {
     console.error('❌ [ACTIVITY] updateActivity:', error);
     return res.status(500).json({ success: false, error: errMsg(error) });
@@ -358,7 +369,7 @@ export async function rejectActivity(req: Request, res: Response) {
     activity.set('review.rejectionReason', parsed.data.reason);
     await activity.save();
 
-    return res.json({ success: true, data: { activity: await toActivityDTO(activity) } });
+    return res.json({ success: true, data: { activity: await toActivityDTO(activity, req) } });
   } catch (error) {
     console.error('❌ [ACTIVITY] rejectActivity:', error);
     return res.status(500).json({ success: false, error: errMsg(error) });
@@ -433,7 +444,7 @@ export async function uploadActivityEvidence(req: Request, res: Response) {
 
     return res
       .status(201)
-      .json({ success: true, data: { activity: await toActivityDTO(activity) } });
+      .json({ success: true, data: { activity: await toActivityDTO(activity, req) } });
   } catch (error) {
     if (error instanceof StorageNotConfiguredError) {
       return res.status(503).json({
@@ -464,11 +475,32 @@ export async function deleteActivityEvidence(req: Request, res: Response) {
     photo.deleteOne();
     await activity.save();
 
-    return res.json({ success: true, data: { activity: await toActivityDTO(activity) } });
+    return res.json({ success: true, data: { activity: await toActivityDTO(activity, req) } });
   } catch (error) {
     console.error('❌ [ACTIVITY] deleteActivityEvidence:', error);
     return res.status(500).json({ success: false, error: errMsg(error) });
   }
+}
+
+/**
+ * Requiere `requireProjectAccess` + `requireCapability('activity.evidence.publish')`.
+ * Muestra u oculta una foto al cliente; la foto sigue en la obra para el equipo.
+ */
+export async function updateActivityEvidenceVisibility(req: Request, res: Response) {
+  const parsed = updateEvidenceVisibilitySchema.safeParse(req.body);
+  if (!parsed.success) throw badRequest('Indica si el cliente ve la foto.', parsed.error.flatten());
+
+  const project = req.project as IProject;
+  const activity = await Activity.findOne({ _id: req.params.activityId, project: project._id });
+  if (!activity) throw notFound('No encontramos esa tarea.');
+
+  const photo = activity.evidence.id(req.params.evidenceId);
+  if (!photo) throw notFound('No encontramos esa foto.');
+
+  photo.visibleToClient = parsed.data.visibleToClient;
+  await activity.save();
+
+  return res.json({ success: true, data: { activity: await toActivityDTO(activity, req) } });
 }
 
 /**

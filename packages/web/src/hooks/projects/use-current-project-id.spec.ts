@@ -20,7 +20,16 @@ describe('patrones de ruta con :projectId', () => {
   it('pone el detalle último: es prefijo de todas las demás', () => {
     // Si `/admin/proyectos/:projectId` fuera primero, matchPath lo resolvería
     // antes de llegar a `/admin/proyectos/:projectId/equipo`.
-    expect(PROJECT_PATTERNS.at(-1)).toBe(ROUTES.PROJECT_DETAIL);
+    // `/obra/:projectId` (la presentación) no cuelga del detalle y puede ir
+    // después: lo que importa es que el detalle quede atrás de sus subrutas.
+    const detail = PROJECT_PATTERNS.indexOf(ROUTES.PROJECT_DETAIL);
+    const subroutes = PROJECT_PATTERNS.filter(
+      (pattern) => pattern !== ROUTES.PROJECT_DETAIL && pattern.startsWith(ROUTES.PROJECT_DETAIL),
+    );
+    expect(subroutes.length).toBeGreaterThan(0);
+    for (const subroute of subroutes) {
+      expect(PROJECT_PATTERNS.indexOf(subroute)).toBeLessThan(detail);
+    }
   });
 
   it('cubre las pantallas que se agregaron después de la v1', () => {

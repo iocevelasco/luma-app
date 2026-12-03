@@ -19,8 +19,10 @@ import {
   unassignCrewFromActivity,
   unassignProvider,
   updateActivity,
+  updateActivityEvidenceVisibility,
   uploadActivityEvidence,
 } from '../controllers/index.js';
+import { wrapAsync } from '../utils/errors.js';
 
 /**
  * Memoria, no disco: el archivo va directo al storage S3-compatible en el
@@ -70,6 +72,11 @@ activityRouter.post(
   upload.single('photo'),
   handleUploadError,
   uploadActivityEvidence,
+);
+activityRouter.patch(
+  '/:activityId/evidence/:evidenceId',
+  requireCapability('activity.evidence.publish'),
+  wrapAsync(updateActivityEvidenceVisibility),
 );
 activityRouter.delete(
   '/:activityId/evidence/:evidenceId',

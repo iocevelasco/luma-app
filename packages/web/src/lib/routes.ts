@@ -64,6 +64,11 @@ export const ROUTES = {
   PROJECT_EXPENSES: '/admin/proyectos/:projectId/gastos',
   PROJECT_BUDGET: '/admin/proyectos/:projectId/presupuesto',
   PROJECT_ADVISOR: '/admin/proyectos/:projectId/consultor-ia',
+  /**
+   * La obra presentada al cliente: página clara, aparte del panel. Pide sesión
+   * y muestra sólo lo que el rol puede leer; no es un enlace público.
+   */
+  PROJECT_PRESENTATION: '/obra/:projectId',
 
   NOT_FOUND: '*',
 } as const;
@@ -73,6 +78,11 @@ export type RoutePath = (typeof ROUTES)[keyof typeof ROUTES];
 /** `ROUTES.PROJECT_DETAIL` con el `:projectId` resuelto, para armar links. */
 export function projectDetailPath(projectId: string): string {
   return ROUTES.PROJECT_DETAIL.replace(':projectId', projectId);
+}
+
+/** `ROUTES.PROJECT_PRESENTATION` con el `:projectId` resuelto. */
+export function projectPresentationPath(projectId: string): string {
+  return ROUTES.PROJECT_PRESENTATION.replace(':projectId', projectId);
 }
 
 /** Las vistas de Actividades que se abren por link: sin vista, el Cronograma. */

@@ -56,6 +56,7 @@ export const LIVE_WRITE_EFFECTS: Partial<Record<Capability, readonly LiveResourc
   'activity.report': ['activities'],
   'activity.review': ['activities'],
   'activity.evidence.write': ['activities'],
+  'activity.evidence.publish': ['activities'],
   'material.write': ['materials'],
   'material.invoice.write': ['materials'],
 };
