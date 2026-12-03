@@ -63,6 +63,11 @@ const ProjectNewPage = lazy(() =>
 const ProjectDetailPage = lazy(() =>
   import('./pages/projects/project-detail').then((m) => ({ default: m.ProjectDetailPage })),
 );
+const ProjectPresentationPage = lazy(() =>
+  import('./pages/projects/project-presentation').then((m) => ({
+    default: m.ProjectPresentationPage,
+  })),
+);
 const ProjectActivitiesPage = lazy(() =>
   import('./pages/projects/project-activities').then((m) => ({
     default: m.ProjectActivitiesPage,
@@ -288,6 +293,15 @@ export function AppRoutes() {
             element={<LazyRoute><ProjectAdvisorPage /></LazyRoute>}
           />
         </Route>
+
+        {/*
+          La obra presentada al cliente: con sesión pero sin el chrome del
+          panel. Página clara propia (ver `project-presentation.tsx`).
+        */}
+        <Route
+          path={ROUTES.PROJECT_PRESENTATION}
+          element={<LazyRoute><ProjectPresentationPage /></LazyRoute>}
+        />
 
         {/*
           Administración global de la plataforma. Aparte del panel: su propio

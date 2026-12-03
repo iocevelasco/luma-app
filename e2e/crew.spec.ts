@@ -34,7 +34,7 @@ test.describe('personal fijo y tareas', () => {
       location: 'CABA',
       start: '2026-09-01',
       end: '2026-12-15',
-      currency: 'ARS',
+      currency: 'USD',
     });
     await expect(page).toHaveURL(/\/admin\/proyectos\/[a-f0-9]+$/);
 

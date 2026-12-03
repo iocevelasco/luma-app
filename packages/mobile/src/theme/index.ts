@@ -1,31 +1,39 @@
+import { LUMA_DARK, LUMA_LIGHT, LUMA_RADIUS } from '../../../../shared/brand/tokens';
+
 /**
- * Los mismos tonos del panel (DESIGN.md): canvas #101010 y un único verde
- * #00d992. Todo color, radio y espacio de la app sale de acá.
+ * El tema de la app sale de los tokens compartidos con la web
+ * (`/shared/brand/tokens.ts`): un color se cambia ahí, una sola vez. Acá sólo
+ * se les pone el nombre que usan las pantallas. La app vive en el canvas
+ * oscuro; lo claro (Google, crear cuenta) toma la paleta clara.
  */
 export const colors = {
-  background: '#101010',
-  /** Superficie un tono arriba del canvas: campos y casillas. */
-  card: '#1a1a1a',
-  text: '#f2f2f2',
-  muted: '#a3a3a3',
-  primary: '#00d992',
-  onPrimary: '#101010',
-  border: '#2a2a2a',
-  danger: '#e8455a',
+  background: LUMA_DARK.background,
+  /** Superficie un tono arriba del canvas. */
+  card: LUMA_DARK.card,
+  /** Relleno de campos y casillas. */
+  field: LUMA_DARK.field,
+  text: LUMA_DARK.foreground,
+  muted: LUMA_DARK.mutedForeground,
+  primary: LUMA_DARK.primary,
+  onPrimary: LUMA_DARK.primaryForeground,
+  border: LUMA_DARK.border,
+  input: LUMA_DARK.input,
+  danger: LUMA_DARK.destructive,
   /** Superficie clara: el botón de Google y el de crear cuenta, como en la web. */
-  light: '#ffffff',
-  onLight: '#1f1f1f',
-  lightBorder: '#dadce0',
+  light: LUMA_LIGHT.card,
+  onLight: LUMA_LIGHT.foreground,
+  lightBorder: LUMA_LIGHT.border,
 };
 
 export const radius = {
-  /** Botones, campos. */
-  control: 10,
-  /** Tarjetas: un escalón arriba de sus hijos. */
-  card: 16,
-  checkbox: 6,
+  /** Botones y campos (`rounded-md` en la web). */
+  control: LUMA_RADIUS.md,
+  /** Tarjetas (`rounded-3xl`). */
+  card: LUMA_RADIUS['3xl'],
+  checkbox: LUMA_RADIUS.xs,
 };
 
+/** Espacios y tamaños propios de la app: React Native no usa la escala de Tailwind. */
 export const spacing = {
   xs: 4,
   sm: 8,

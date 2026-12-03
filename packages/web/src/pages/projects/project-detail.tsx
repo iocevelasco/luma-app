@@ -4,12 +4,15 @@ import type { Activity, Capability, ClientVisibilityFlag, DocumentCategory } fro
 import {
   ChevronRight,
   Gauge,
+  Presentation,
   Image,
+  MoreHorizontal,
   Package,
   PackageCheck,
   Ruler,
   ShoppingCart,
   Target,
+  Trash2,
   UserPlus,
   Users,
   Wallet,
@@ -23,7 +26,14 @@ import { AddCrewDrawer } from '@/components/crew/add-crew-drawer';
 import { fromDayKey, toDayKey } from '@/lib/day-key';
 import { Can } from '@/components/permissions/can';
 import { PageLayout } from '@/components/layout/page-layout';
-import { DeleteProjectSection } from '@/components/projects/delete-project-dialog';
+import { DeleteProjectDialog } from '@/components/projects/delete-project-dialog';
+import { ProjectGalleryCard } from '@/components/projects/project-gallery-card';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { ProjectLocation } from '@/components/projects/project-location';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -55,6 +65,7 @@ import {
   projectLaborPath,
   projectMaterialPath,
   projectMaterialsPath,
+  projectPresentationPath,
   projectProvidersPath,
   projectTeamPath,
 } from '@/lib/routes';
@@ -588,6 +599,40 @@ function BudgetSummaryCard({ projectId, currency }: { projectId: string; currenc
   );
 }
 
+/**
+ * Lo destructivo de la obra, en el menú "…" de la pantalla y no en una tarjeta:
+ * eliminar la obra no es algo con lo que uno tenga que cruzarse cada vez que
+ * entra a ver cómo viene. Sólo el dueño (`project.delete`).
+ */
+function ProjectActionsMenu({ projectId, projectName }: { projectId: string; projectName: string }) {
+  const { t } = useTranslation();
+  const [deleting, setDeleting] = useState(false);
+
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline" size="icon" aria-label={t('project.detail.actions')}>
+            <MoreHorizontal className="size-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)}>
+            <Trash2 />
+            {t('project.delete.action')}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <DeleteProjectDialog
+        projectId={projectId}
+        projectName={projectName}
+        open={deleting}
+        onOpenChange={setDeleting}
+      />
+    </>
+  );
+}
+
 export function ProjectDetailPage() {
   const { t } = useTranslation();
   const { projectId } = useParams<{ projectId: string }>();
@@ -617,11 +662,77 @@ export function ProjectDetailPage() {
      * Es el orden que pidió el cliente: cómo viene la obra (avance), lo que
      * se muestra al cliente (renders y planos), las tareas de la semana, la
      * plata, las compras y con quién se trabaja; y recién al final la
-     * ficha y el equipo. Al dashboard se entra a ver el estado, no a releer la
-     * descripción —qué obra es ya lo dice el breadcrumb—.
+     * ficha. Al dashboard se entra a ver el estado, no a releer la
+     * descripción —qué obra es ya lo dice el breadcrumb—. Las fotos y el
+     * equipo van aparte, en la columna derecha fija.
      */
-    <PageLayout width="full">
-    <div className="columns-1 gap-4 lg:columns-2 xl:columns-3 [&>*]:mb-4 [&>*]:break-inside-avoid">
+    <PageLayout
+      width="full"
+      secondaryActions={
+        <>
+          {/* La obra en formato presentación: lo que el rol puede ver, en una página clara. */}
+          <Button variant="outline" size="sm" asChild>
+            <Link to={projectPresentationPath(project.id)}>
+              <Presentation className="size-4" />
+              {t('project.detail.presentation')}
+            </Link>
+          </Button>
+          {can('project.delete') && (
+            <ProjectActionsMenu projectId={project.id} projectName={project.name} />
+          )}
+        </>
+      }
+    >
+    <div className="flex flex-col gap-4 xl:grid xl:grid-cols-3 xl:items-start">
+      {/*
+        La columna derecha es fija y no entra en el masonry: el avance en
+        fotos y el equipo tienen que estar siempre arriba a la derecha, y con
+        columnas CSS el lugar de cada tarjeta depende de la altura de las
+        anteriores. En mobile va primero: las fotos son lo que más dice de
+        cómo viene la obra.
+      */}
+      <aside className="flex flex-col gap-4 xl:col-start-3 xl:row-start-1">
+        {can('activity.read') && (
+          <ProjectGalleryCard
+            projectId={project.id}
+            canPublish={can('activity.evidence.publish')}
+            customSpecialties={project.customSpecialties}
+          />
+        )}
+        {/* El equipo, resumido. Dar y sacar accesos vive en su propia pantalla:
+            es una tarea con su propio momento, no algo con lo que uno se
+            tropieza mientras mira cómo viene la obra. */}
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <CardIcon icon={Users} />
+              <CardTitle className="text-base">{t('project.detail.team')}</CardTitle>
+            </div>
+            <Can I="project.invite">
+              <Button variant="ghost" size="sm" asChild>
+                <Link to={projectTeamPath(project.id)}>{t('project.team.manage')}</Link>
+              </Button>
+            </Can>
+          </CardHeader>
+          <CardContent>
+            <ul className="flex max-h-56 flex-col gap-2 overflow-y-auto">
+              {members.map((member) => (
+                <li key={member.id} className="flex items-center justify-between gap-2 text-sm">
+                  <div className="flex min-w-0 flex-col">
+                    <span className="font-medium">{member.name}</span>
+                    <span className="truncate text-xs text-muted-foreground">{member.email}</span>
+                  </div>
+                  <Badge className="shrink-0">
+                    {t(`project.role.${member.role}`)}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      </aside>
+
+    <div className="columns-1 gap-4 lg:columns-2 xl:col-span-2 xl:col-start-1 xl:row-start-1 [&>*]:mb-4 [&>*]:break-inside-avoid">
       {/* Cómo viene la obra. */}
       <ProgressCard projectId={project.id} />
 
@@ -710,43 +821,7 @@ export function ProjectDetailPage() {
 
           </CardContent>
         </Card>
-
-
-      {/* El equipo, resumido. Dar y sacar accesos vive en su propia pantalla:
-          es una tarea con su propio momento, no algo con lo que uno se
-          tropieza mientras mira cómo viene la obra. */}
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <CardIcon icon={Users} />
-            <CardTitle className="text-base">{t('project.detail.team')}</CardTitle>
-          </div>
-          <Can I="project.invite">
-            <Button variant="ghost" size="sm" asChild>
-              <Link to={projectTeamPath(project.id)}>{t('project.team.manage')}</Link>
-            </Button>
-          </Can>
-        </CardHeader>
-        <CardContent>
-          <ul className="flex max-h-56 flex-col gap-2 overflow-y-auto">
-            {members.map((member) => (
-              <li key={member.id} className="flex items-center justify-between gap-2 text-sm">
-                <div className="flex min-w-0 flex-col">
-                  <span className="font-medium">{member.name}</span>
-                  <span className="truncate text-xs text-muted-foreground">{member.email}</span>
-                </div>
-                <Badge className="shrink-0">
-                  {t(`project.role.${member.role}`)}
-                </Badge>
-              </li>
-            ))}
-          </ul>
-        </CardContent>
-      </Card>
-
-      <Can I="project.delete">
-        <DeleteProjectSection projectId={project.id} projectName={project.name} />
-      </Can>
+    </div>
     </div>
     </PageLayout>
   );

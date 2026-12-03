@@ -256,3 +256,29 @@ export function useDeleteActivityEvidence(projectId: string, activityId: string)
     onError: (error) => toast.error(errorMessage(error, t)),
   });
 }
+
+/**
+ * Mostrar u ocultar una foto de avance al cliente. Recibe la tarea en cada
+ * llamada porque el carrusel del Resumen junta fotos de todas las tareas.
+ */
+export function useSetEvidenceVisibility(projectId: string) {
+  const queryClient = useQueryClient();
+  const { t } = useTranslation();
+
+  return useMutation({
+    mutationFn: (input: { activityId: string; evidenceId: string; visibleToClient: boolean }) =>
+      activitiesApi.setEvidenceVisibility(
+        projectId,
+        input.activityId,
+        input.evidenceId,
+        input.visibleToClient,
+      ),
+    onSuccess: (_data, input) => {
+      void queryClient.invalidateQueries({ queryKey: [QueryKeys.activities, projectId] });
+      toast.success(
+        t(input.visibleToClient ? 'gallery.shownToClient' : 'gallery.hiddenFromClient'),
+      );
+    },
+    onError: (error) => toast.error(errorMessage(error, t)),
+  });
+}

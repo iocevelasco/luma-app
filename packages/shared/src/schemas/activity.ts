@@ -118,3 +118,10 @@ export const updateActivitySchema = z
 export type CreateActivityInput = z.infer<typeof createActivitySchema>;
 export type UpdateActivityInput = z.infer<typeof updateActivitySchema>;
 export type RejectActivityInput = z.infer<typeof rejectActivitySchema>;
+
+/** Mostrar u ocultar al cliente una foto de avance (`activity.evidence.publish`). */
+export const updateEvidenceVisibilitySchema = z.object({
+  visibleToClient: z.boolean(),
+});
+
+export type UpdateEvidenceVisibilityInput = z.infer<typeof updateEvidenceVisibilitySchema>;
