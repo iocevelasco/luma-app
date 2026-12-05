@@ -1,10 +1,12 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Headset } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useLocation } from 'react-router-dom';
 import { ROUTES } from '@/lib/routes';
 import { useCurrentProjectId } from '@/hooks/projects/use-current-project-id';
 import { useProject } from '@/hooks/projects/use-project-queries';
 import { cn } from '@/lib/utils';
+import { supportWhatsAppUrl } from '@/lib/support';
+import { SupportRailItem } from './support-rail-item';
 import { NavRailItem, RAIL_WIDTH } from './nav-rail-item';
 import {
   isProjectSectionActive,
@@ -76,6 +78,7 @@ export function ProjectSidebar() {
           />
         );
       })}
+      <SupportRailItem />
     </nav>
   );
 }
@@ -127,6 +130,16 @@ export function ProjectNavScroller() {
           </NavLink>
         );
       })}
+      <a
+        href={supportWhatsAppUrl(t('support.whatsapp.message'))}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-testid="support-whatsapp-mobile"
+        className="flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-primary transition-colors hover:bg-secondary"
+      >
+        <Headset className="size-4" />
+        {t('support.whatsapp.rail')}
+      </a>
     </nav>
   );
 }

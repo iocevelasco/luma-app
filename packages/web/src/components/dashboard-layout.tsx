@@ -173,7 +173,7 @@ export function DashboardLayout() {
           </div>
         )}
       </div>
-      <LiveChat />
+      <LiveChat insideProject={insideProject} />
       <OnboardingTour />
     </TooltipProvider>
     </RouterProvider>
