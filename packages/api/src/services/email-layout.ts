@@ -29,6 +29,10 @@ export interface EmailBrand {
 }
 
 export interface EmailLayoutOptions {
+  /** Márgenes y rellenos más chicos: aprovecha el ancho en el celular. */
+  compact?: boolean;
+  /** Logo blanco (PNG) para la franja negra de arriba, en lugar del nombre. Sólo http/https. */
+  headerLogoUrl?: string;
   /** Imagen destacada arriba del título (campañas). Sólo http/https. */
   heroImageUrl?: string;
   /** Encabezado principal, y también el `<title>`. */
@@ -140,6 +144,10 @@ export function renderEmailLayout(opts: EmailLayoutOptions): string {
     ? `<div style="display: none; max-height: 0; overflow: hidden; mso-hide: all;">${escapeHtml(preheader)}&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>`
     : '';
 
+  const headerLogo = /^cid:[\w-]+$/.test(opts.headerLogoUrl ?? '') ? (opts.headerLogoUrl as string) : safeUrl(opts.headerLogoUrl);
+  const pad = opts.compact
+    ? { outer: '16px 8px', header: '14px 18px', card: '24px 18px', footer: '16px 12px 0' }
+    : { outer: '32px 16px', header: '18px 32px', card: '32px', footer: '20px 32px 0' };
   const heroUrl = safeUrl(heroImageUrl);
   const heroBlock = heroUrl
     ? `<img src="${escapeHtml(heroUrl)}" alt="" width="536" style="display: block; width: 100%; max-width: 536px; height: auto; border-radius: 12px; margin: 0 0 24px;">`
@@ -178,12 +186,12 @@ export function renderEmailLayout(opts: EmailLayoutOptions): string {
 
   const fallbackBlock =
     showFallbackLink && ctaUrl
-      ? `<p style="margin: 0; font-size: 12px; line-height: 1.5; color: ${C.subtle};">¿El botón no funciona? Copiá este enlace en tu navegador:<br>
+      ? `<p style="margin: 0; font-size: 12px; line-height: 1.5; color: ${C.subtle};">¿El botón no funciona? Copia este enlace en tu navegador:<br>
            <a href="${ctaUrl}" style="color: ${C.muted}; word-break: break-all;">${escapeHtml(ctaUrl)}</a></p>`
       : '';
 
   const unsubBlock = unsubUrl
-    ? `<br>¿No querés recibir más estos avisos? <a href="${unsubUrl}" style="color: ${C.subtle};">Darte de baja</a>.`
+    ? `<br>¿No quieres recibir más estos avisos? <a href="${unsubUrl}" style="color: ${C.subtle};">Darte de baja</a>.`
     : '';
 
   return `<!DOCTYPE html>
@@ -199,15 +207,19 @@ export function renderEmailLayout(opts: EmailLayoutOptions): string {
     ${preheaderBlock}
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background: ${C.canvas};">
       <tr>
-        <td align="center" style="padding: 32px 16px;">
+        <td align="center" style="padding: ${pad.outer};">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width: ${MAX_WIDTH_PX}px;">
             <tr>
-              <td style="background: ${C.header}; border-radius: 16px 16px 0 0; padding: 18px 32px; border-bottom: 3px solid ${color};">
-                <span style="font-family: ${FONT}; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: #ffffff;">${senderName}</span>
+              <td align="${headerLogo ? 'center' : 'left'}" style="background: ${C.header}; border-radius: 16px 16px 0 0; padding: ${pad.header}; border-bottom: 3px solid ${color};">
+                ${
+                  headerLogo
+                    ? `<img src="${escapeHtml(headerLogo)}" alt="${senderName}" height="40" style="display: block; height: 40px; width: auto; border: 0; margin: 0 auto;">`
+                    : `<span style="font-family: ${FONT}; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: #ffffff;">${senderName}</span>`
+                }
               </td>
             </tr>
             <tr>
-              <td style="background: ${C.card}; border: 1px solid ${C.border}; border-top: 0; border-radius: 0 0 16px 16px; padding: 32px;">
+              <td style="background: ${C.card}; border: 1px solid ${C.border}; border-top: 0; border-radius: 0 0 16px 16px; padding: ${pad.card};">
                 ${logoBlock}
                 ${heroBlock}
                 <h1 style="margin: 0 0 20px; font-family: ${FONT}; font-size: 24px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; color: ${C.text};">${escapeHtml(heading)}</h1>
@@ -219,7 +231,7 @@ export function renderEmailLayout(opts: EmailLayoutOptions): string {
               </td>
             </tr>
             <tr>
-              <td style="padding: 20px 32px 0; text-align: center; font-family: ${FONT}; font-size: 12px; line-height: 1.5; color: ${C.subtle};">
+              <td style="padding: ${pad.footer}; text-align: center; font-family: ${FONT}; font-size: 12px; line-height: 1.5; color: ${C.subtle};">
                 Este correo lo envió ${escapeHtml(appName)} automáticamente. No respondas a este mensaje.${unsubBlock}
               </td>
             </tr>

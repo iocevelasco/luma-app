@@ -25,6 +25,8 @@ type ResendEmail = {
   html: string;
   text: string;
   headers?: Record<string, string>;
+  /** Imágenes incrustadas: el HTML las pide con `src="cid:<content_id>"`. `content` va en base64. */
+  attachments?: { filename: string; content: string; content_id?: string; content_type?: string }[];
 };
 
 type ResendClient = {
@@ -865,6 +867,18 @@ export interface CampaignEmail {
   body: string;
   imageUrl?: string | null;
   unsubscribeUrl: string;
+  /**
+   * HTML ya armado y de confianza (lo escribe el equipo, no un usuario) que
+   * reemplaza al cuerpo de texto. Lo usan los scripts de campaña con diseño
+   * propio; el módulo de campañas no lo pasa.
+   */
+  bodyHtml?: string;
+  cta?: { label: string; url: string };
+  /** Logo blanco (PNG) para la franja negra de arriba. */
+  headerLogoUrl?: string;
+  compact?: boolean;
+  /** Imágenes que viajan dentro del mensaje (no dependen de una URL pública). */
+  attachments?: ResendEmail['attachments'];
 }
 
 /** Un párrafo por línea en blanco; un salto simple es un `<br>`. Siempre escapado. */
@@ -888,10 +902,14 @@ export async function sendCampaignEmail(c: CampaignEmail): Promise<boolean> {
         heroImageUrl: c.imageUrl ?? undefined,
         heading: c.title,
         preheader: c.body.slice(0, 110),
-        bodyHtml: campaignBodyHtml(c.body),
+        bodyHtml: c.bodyHtml ?? campaignBodyHtml(c.body),
+        cta: c.cta,
+        headerLogoUrl: c.headerLogoUrl,
+        compact: c.compact,
         unsubscribeUrl: c.unsubscribeUrl,
       }),
       text: `${c.title}\n\n${c.body}\n\nPara no recibir más comunicados: ${c.unsubscribeUrl}`,
+      attachments: c.attachments,
       headers: {
         'List-Unsubscribe': `<${c.unsubscribeUrl}>`,
         'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',

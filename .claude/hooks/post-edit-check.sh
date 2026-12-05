@@ -201,6 +201,17 @@ case "$REL" in
     ;;
 esac
 
+# ── 13. Correos: castellano venezolano, sin voseo ───────────────────────────
+# Los correos a clientes van en tuteo venezolano ("mira", "puedes"), nunca en
+# voseo argentino ("mirá", "podés"). Ver docs/MAIL-CAMPAING.md. Lista corta y
+# explícita: una heurística amplia da falsos positivos con las palabras agudas.
+case "$REL" in
+  packages/api/src/services/email*.ts|packages/api/src/scripts/trial-comeback*.json|packages/api/src/scripts/lib/comeback-email.ts|packages/api/src/scripts/email-preview.ts)
+    VOSEO=$(grep -n -i -E "(^|[^[:alpha:]])(mirá|elegí|entrá|usá|llevá|vinculá|adjuntá|retomá|copiá|podés|tenés|querés|sabés|respondé|escribí|olvidate|ingresá|hacé|fijate|avisame|contanos|sumá|revisá|descargá|activá|confirmá|restablecé|escribinos)([^[:alpha:]]|$)" "$FILE" || true)
+    [ -n "$VOSEO" ] && add "Voseo en un correo — los correos a clientes van en castellano venezolano con tuteo (mira, puedes, entra). Ver docs/MAIL-CAMPAING.md:"$'\n'"$(lines "$VOSEO")"
+    ;;
+esac
+
 if [ -n "$FINDINGS" ]; then
   printf 'Revisión automática de %s:\n\n%s' "$REL" "$FINDINGS" >&2
   exit 2

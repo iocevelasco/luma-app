@@ -163,6 +163,15 @@ Todos salen de `EmailService` con la plantilla única de `email-layout.ts` (guí
 quien llama no necesita saber si salió, no lo espera (`void`). Texto de la base
 siempre con `escapeHtml()`. Un correo nuevo se suma a `src/scripts/email-preview.ts`.
 
+**Campañas y correos a clientes** (reactivación, novedades): las normas completas
+están en `docs/MAIL-CAMPAING.md` y se cumplen siempre. Las que más se rompen:
+castellano **venezolano con tuteo**, nunca voseo; sólo novedades ya en producción
+y nada que sea falso para parte de la lista (cuentas vencidas, sin obras);
+imágenes **incrustadas (`cid:`)** en PNG/JPG; botón y logo centrados y `compact`;
+badge de tienda sólo si la app está publicada; y el orden vista previa →
+simulacro → prueba a quien envía → **OK explícito** → masivo. No se pide ni se
+imprime ninguna clave.
+
 ## Suscripción
 
 Lo que paga el dueño de una Empresa por usar Luma. **No se cruza nunca con los
