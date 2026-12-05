@@ -43,6 +43,18 @@ describe('EmailService.sendAccountActivationEmail', () => {
     expect(send).toHaveBeenCalledWith(expect.objectContaining({ to: 'ana@x.com' }));
   });
 
+  it('no pierde mails cuando salen varios a la vez con el cliente sin inicializar', async () => {
+    send.mockResolvedValue({ data: { id: 'mail-n' }, error: null });
+    const service = await loadService('re_key');
+
+    const results = await Promise.all(
+      ['a', 'b', 'c', 'd', 'e'].map((n) => service.sendAccountActivationEmail(`${n}@x.com`, 'tok', n)),
+    );
+
+    expect(results).toEqual([true, true, true, true, true]);
+    expect(send).toHaveBeenCalledTimes(5);
+  });
+
   it('devuelve false cuando Resend rechaza el mail sin lanzar', async () => {
     send.mockResolvedValue({ data: null, error: { name: 'validation_error', message: 'only to yourself' } });
     const service = await loadService('re_key');
