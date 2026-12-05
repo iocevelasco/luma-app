@@ -33,13 +33,15 @@ type ResendClient = {
   emails: { send: (options: ResendEmail) => Promise<unknown> };
 };
 
-let resendClient: ResendClient | null = null;
-let resendInitialized = false;
+/**
+ * Se guarda la PROMESA de la inicialización, no un indicador: con un `boolean`,
+ * varios mails a la vez (una tanda de campaña) hacían que sólo el primero
+ * esperara el `import('resend')` y los demás vieran el cliente todavía en
+ * `null` y se perdieran con "sin enviar".
+ */
+let resendClientPromise: Promise<ResendClient | null> | null = null;
 
-async function getResendClient(): Promise<ResendClient | null> {
-  if (resendInitialized) return resendClient;
-  resendInitialized = true;
-
+async function initResendClient(): Promise<ResendClient | null> {
   if (!EMAIL_CONFIG.RESEND_API_KEY) {
     console.warn('⚠️  [EMAIL] Sin RESEND_API_KEY: los mails quedan deshabilitados.');
     return null;
@@ -47,13 +49,18 @@ async function getResendClient(): Promise<ResendClient | null> {
 
   try {
     const { Resend } = await import('resend');
-    resendClient = new Resend(EMAIL_CONFIG.RESEND_API_KEY) as unknown as ResendClient;
+    const client = new Resend(EMAIL_CONFIG.RESEND_API_KEY) as unknown as ResendClient;
     console.log('✅ [EMAIL] Cliente de Resend inicializado');
-    return resendClient;
+    return client;
   } catch {
     console.warn('⚠️  [EMAIL] El paquete `resend` no está disponible.');
     return null;
   }
+}
+
+function getResendClient(): Promise<ResendClient | null> {
+  resendClientPromise ??= initResendClient();
+  return resendClientPromise;
 }
 
 const FROM_EMAIL = EMAIL_CONFIG.FROM;
