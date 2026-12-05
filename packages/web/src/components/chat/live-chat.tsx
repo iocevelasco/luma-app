@@ -6,6 +6,7 @@ import { useOpenChatSession } from '@/hooks/chat/use-chat-queries';
 import { createChatStore } from '@/lib/chat/chat-store';
 import { NEXUSBOT_URL } from '@/lib/chat/config';
 import { createNexusTransport } from '@/lib/chat/nexus-transport';
+import { cn } from '@/lib/utils';
 import { useAuth } from '@/providers/auth-provider';
 import type { ChatWelcome } from './chat-conversation';
 import { ChatPanel } from './chat-panel';
@@ -29,7 +30,7 @@ const STARTERS = [
  * Sin adjuntos: NexusBot sólo recibe texto. Cuando acepte imágenes, es un
  * cambio de `capabilities` acá y nada más.
  */
-export function LiveChat() {
+export function LiveChat({ insideProject = false }: { insideProject?: boolean }) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
@@ -61,11 +62,18 @@ export function LiveChat() {
 
   return (
     <>
-      {/* Esquina inferior derecha. En mobile sube un escalón: ahí el grupo de acciones de la pantalla (`PageLayout`) puede ocupar todo el ancho. */}
-      <span className="fixed end-4 bottom-[calc(5rem+2.25rem+0.75rem+env(safe-area-inset-bottom))] z-40 md:end-8 md:bottom-8">
+      {/* Esquina inferior derecha. En mobile va chico y en la misma línea que el grupo de acciones de la pantalla (`PageLayout`): mismo `bottom`, con o sin barra inferior. */}
+      <span
+        className={cn(
+          'fixed end-4 z-40 md:end-8 md:bottom-8',
+          insideProject
+            ? 'bottom-[calc(1rem+env(safe-area-inset-bottom))]'
+            : 'bottom-[calc(5rem+env(safe-area-inset-bottom))]',
+        )}
+      >
         {/* El aro se anima una sola vez al cargar la vista, para avisar que hay ayuda. */}
         <span aria-hidden className="ai-attention-ring pointer-events-none absolute inset-0 rounded-md bg-primary" />
-        <Button type="button" size="icon-lg" aria-label={t('secureChat.openLive')} onClick={() => setOpen(true)} className="relative">
+        <Button type="button" size="icon" aria-label={t('secureChat.openLive')} onClick={() => setOpen(true)} className="relative md:size-12">
           <Sparkles aria-hidden className="ai-attention-sparkle fill-current" />
         </Button>
       </span>

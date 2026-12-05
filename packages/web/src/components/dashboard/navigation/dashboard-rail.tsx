@@ -2,6 +2,7 @@ import { useMatch } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { DASHBOARD_DESTINATIONS, type DashboardDestination } from './dashboard-destinations';
 import { cn } from '@/lib/utils';
+import { SupportRailItem } from './support-rail-item';
 import { NavRailItem, RAIL_WIDTH } from './nav-rail-item';
 
 function DashboardRailItem({ labelKey, to, icon, testId, prefix }: DashboardDestination) {
@@ -36,6 +37,7 @@ export function DashboardRail() {
       {DASHBOARD_DESTINATIONS.map((destination) => (
         <DashboardRailItem key={destination.to} {...destination} />
       ))}
+      <SupportRailItem />
     </nav>
   );
 }
