@@ -1,13 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BackHandler } from 'react-native';
+import { BackHandler, View } from 'react-native';
 import type { MobileConfig } from '../lib/config';
+import { loadWelcomeSeen, saveWelcomeSeen } from '../lib/welcome-seen';
+import { colors } from '../theme';
 import { saveSession, type Session } from '../lib/session';
 import { CheckEmailScreen } from './CheckEmailScreen';
 import { InvitedScreen } from './InvitedScreen';
 import { LoginScreen } from './LoginScreen';
 import { RegisterScreen } from './RegisterScreen';
+import { WelcomeScreen } from './WelcomeScreen';
 
 type AuthRoute =
+  | { name: 'welcome' }
   | { name: 'login' }
   | { name: 'register' }
   | { name: 'invited' }
@@ -26,10 +30,30 @@ export function AuthNavigator({
   onLoggedIn: (session: Session) => void;
 }) {
   const [route, setRoute] = useState<AuthRoute>({ name: 'login' });
+  // `null` mientras se lee el llavero: un fondo liso, sin parpadear el login.
+  const [welcomeSeen, setWelcomeSeen] = useState<boolean | null>(null);
   const toLogin = useCallback(() => setRoute({ name: 'login' }), []);
 
   useEffect(() => {
-    if (route.name === 'login') return;
+    let alive = true;
+    void loadWelcomeSeen().then((seen) => {
+      if (!alive) return;
+      if (!seen) setRoute({ name: 'welcome' });
+      setWelcomeSeen(seen);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // Salir de la bienvenida la deja marcada como vista para siempre.
+  const leaveWelcome = useCallback((next: AuthRoute) => {
+    void saveWelcomeSeen();
+    setRoute(next);
+  }, []);
+
+  useEffect(() => {
+    if (route.name === 'login' || route.name === 'welcome') return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       toLogin();
       return true;
@@ -49,7 +73,18 @@ export function AuthNavigator({
 
   const shared = { api: config, target: config.target, onSession };
 
+  if (welcomeSeen === null) {
+    return <View style={{ backgroundColor: colors.background, flex: 1 }} />;
+  }
+
   switch (route.name) {
+    case 'welcome':
+      return (
+        <WelcomeScreen
+          onRegister={() => leaveWelcome({ name: 'register' })}
+          onLogin={() => leaveWelcome({ name: 'login' })}
+        />
+      );
     case 'register':
       return (
         <RegisterScreen
