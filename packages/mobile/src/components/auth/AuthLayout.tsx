@@ -41,8 +41,8 @@ const styles = StyleSheet.create({
   brand: {
     alignItems: 'center',
     gap: spacing.md - 4,
-    marginBottom: spacing.xl + spacing.sm,
-    marginTop: spacing.lg,
+    marginBottom: spacing.lg,
+    marginTop: spacing.md,
   },
   tagline: {
     color: colors.muted,
@@ -51,10 +51,10 @@ const styles = StyleSheet.create({
   },
   footer: {
     gap: spacing.md,
-    marginTop: spacing.xl,
+    marginTop: spacing.lg,
   },
   spacer: {
     flexGrow: 1,
-    minHeight: spacing.xl,
+    minHeight: 0,
   },
 });
