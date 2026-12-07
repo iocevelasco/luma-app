@@ -210,7 +210,7 @@ export function LoginScreen({
 
 const styles = StyleSheet.create({
   title: {
-    marginBottom: spacing.lg,
+    marginBottom: spacing.md,
   },
   // Como en la web: el enlace bajo la contraseña, alineado a la derecha.
   forgot: {

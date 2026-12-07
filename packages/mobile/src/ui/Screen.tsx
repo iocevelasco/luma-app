@@ -25,7 +25,7 @@ export function Screen({ children }: { children: ReactNode }) {
       <ScrollView
         contentContainerStyle={[
           styles.content,
-          { paddingTop: top + spacing.md, paddingBottom: bottom + spacing.lg },
+          { paddingTop: top + spacing.sm, paddingBottom: bottom + spacing.md },
         ]}
         keyboardShouldPersistTaps="handled"
         bounces={false}

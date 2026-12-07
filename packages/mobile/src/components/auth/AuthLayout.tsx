@@ -55,6 +55,6 @@ const styles = StyleSheet.create({
   },
   spacer: {
     flexGrow: 1,
-    minHeight: spacing.md,
+    minHeight: 0,
   },
 });
