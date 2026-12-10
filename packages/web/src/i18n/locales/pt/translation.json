@@ -2599,7 +2599,8 @@
       "terms": "Termos de uso",
       "privacy": "Política de Privacidade",
       "cancellation": "Baixa do serviço",
-      "back": "Voltar"
+      "back": "Voltar",
+      "cookies": "Preferências de cookies"
     },
     "page": {
       "title": "Termos e Política de Privacidade",
@@ -2622,7 +2623,8 @@
             "Dados da sua obra: atividades, materiais, orçamentos, recebimentos, gastos, comprovantes, fotos, documentos e as pessoas que participam. São seus: nós os guardamos para que você possa usá-los.",
             "Dados de pagamento da assinatura: banco, referência e documento de quem paga, quando você escolhe pagar em bolívares. Se pagar com cartão, os dados do cartão são processados pela Stripe e não passam pelos nossos servidores.",
             "Dados técnicos da aceitação: quando você aceita estes Termos, guardamos a versão, a data e a hora, o seu endereço IP e o navegador usado. Servem como comprovante de que a aceitação ocorreu.",
-            "Dados de terceiros que você carrega: se adicionar pessoal da equipe, fornecedores ou clientes, você é responsável por ter a autorização deles para isso."
+            "Dados de terceiros que você carrega: se adicionar pessoal da equipe, fornecedores ou clientes, você é responsável por ter a autorização deles para isso.",
+            "Cookies: usamos os indispensáveis para manter sua sessão. Os de medição (Google Analytics) só se você aceitar; você pode mudar sua escolha quando quiser em «Preferências de cookies», no rodapé do site."
           ]
         },
         {
@@ -2645,7 +2647,7 @@
           "title": "5. Com quem os compartilhamos",
           "paragraphs": [
             "Com as pessoas da sua obra, conforme o papel de cada uma (gerente, supervisor, cliente): cada pessoa vê apenas o que o seu papel permite, e uma obra nunca fica visível para quem não foi convidado.",
-            "Com fornecedores que nos ajudam a operar o serviço, e apenas o necessário para a função deles: a hospedagem dos servidores, o envio de e-mails (Resend), a cobrança com cartão (Stripe), a verificação contra abusos no cadastro (Google reCAPTCHA), o Google quando você escolhe entrar com sua conta Google, o Google Maps quando você busca o endereço de uma obra ou abre o mapa dela (recebe o que você digita e seu endereço IP), o armazenamento de arquivos, o Google Drive quando você escolhe importar ou salvar arquivos com ele e, se você usar o Consultor IA, o fornecedor do modelo de inteligência artificial (Anthropic), para quem enviamos o necessário para responder à sua consulta.",
+            "Com fornecedores que nos ajudam a operar o serviço, e apenas o necessário para a função deles: a hospedagem dos servidores, o envio de e-mails (Resend), a cobrança com cartão (Stripe), a verificação contra abusos no cadastro (Google reCAPTCHA), a medição agregada de visitas ao site e ao app (Google Analytics, só se você aceitar no aviso de cookies: recebe a página que você visita, seu endereço IP e dados do seu navegador, nunca seu nome, seu e-mail nem dados das suas obras), o Google quando você escolhe entrar com sua conta Google, o Google Maps quando você busca o endereço de uma obra ou abre o mapa dela (recebe o que você digita e seu endereço IP), o armazenamento de arquivos, o Google Drive quando você escolhe importar ou salvar arquivos com ele e, se você usar o Consultor IA, o fornecedor do modelo de inteligência artificial (Anthropic), para quem enviamos o necessário para responder à sua consulta.",
             "Se você ativa o calendário, quem tiver o link, e o serviço de calendário onde você o adicionar, vê os nomes das suas obras, atividades e reuniões, e as datas de vencimento das parcelas, sem valores.",
             "Com autoridades competentes, somente quando uma ordem ou norma válida nos exigir."
           ]
@@ -3055,5 +3057,12 @@
       "subject": "Acesso à obra {{project}}",
       "body": "Olá, você pode me dar acesso a {{sections}} da obra {{project}} no Luma? Obrigado."
     }
+  },
+  "analyticsConsent": {
+    "message": "Usamos cookies de medição (Google Analytics) para saber quais partes do Luma são usadas e melhorá-las. Eles nunca recebem seu nome, seu e-mail nem dados das suas obras.",
+    "accept": "Aceitar",
+    "reject": "Recusar",
+    "policy": "Política de Privacidade",
+    "label": "Aviso de cookies"
   }
 }
