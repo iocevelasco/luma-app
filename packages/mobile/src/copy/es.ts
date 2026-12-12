@@ -9,6 +9,17 @@ export const copy = {
     rights: (year: number) => `© ${year} Luma Gestión de Obra. Todos los derechos reservados.`,
     legal: 'Términos y Privacidad',
   },
+  welcome: {
+    title: 'Tus obras, en orden y en tu bolsillo',
+    subtitle: 'Luma junta en un solo lugar lo que pasa en cada obra.',
+    points: [
+      'Avance, cronograma y tareas al día',
+      'Gastos y cobros con su comprobante',
+      'Tu equipo y tu cliente, en la misma obra',
+    ],
+    start: 'Crear una cuenta gratis',
+    haveAccount: 'Ya tengo una cuenta',
+  },
   common: {
     email: 'Correo electrónico',
     password: 'Contraseña',

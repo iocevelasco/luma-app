@@ -86,3 +86,9 @@ activas y con el correo confirmado, y nunca a quien hizo la acción.
 3. Devuelve `boolean` y nunca lanza. Quien lo llama no lo espera si no
    necesita saber si salió (`void EmailService.…`).
 4. Sumarlo a `src/scripts/email-preview.ts` y a la tabla de arriba.
+
+---
+
+## 5. Campañas y correos comerciales
+
+Las normas (idioma venezolano con tuteo, imágenes `cid:`, diseño, audiencia y orden de envío) viven en [`MAIL-CAMPAING.md`](MAIL-CAMPAING.md).

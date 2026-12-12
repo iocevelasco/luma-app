@@ -46,6 +46,14 @@
     "showPassword": "Mostrar contraseña",
     "hidePassword": "Ocultar contraseña"
   },
+  "support": {
+    "whatsapp": {
+      "rail": "Soporte",
+      "hint": "Soporte por WhatsApp: te ayudamos con lo que necesites.",
+      "label": "Escríbenos por WhatsApp",
+      "message": "Hola, necesito ayuda con Luma."
+    }
+  },
   "layout": {
     "projects": "Obras",
     "openMenu": "Abrir menú",
