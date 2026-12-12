@@ -2,6 +2,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Logo } from '../components/Logo';
 import { LOGIN_URL } from '../lib/app-url';
 import { landingHref, legalRoute } from '../lib/paths';
+import { isAnalyticsEnabled, reopenAnalyticsConsent } from '@shared/analytics/ga';
 
 const STUDIO_URL = 'https://www.instagram.com/ido.arquitectura/';
 
@@ -47,6 +48,15 @@ export function Footer() {
           <a href={landingHref('baja-servicio')} className="nav-label text-sm text-muted-foreground hover:text-foreground">
             {t('footer.cancellation')}
           </a>
+          {isAnalyticsEnabled() && (
+            <button
+              type="button"
+              onClick={reopenAnalyticsConsent}
+              className="nav-label text-sm text-muted-foreground hover:text-foreground"
+            >
+              {t('footer.cookies')}
+            </button>
+          )}
           <a href={LOGIN_URL} className="nav-label text-sm text-muted-foreground hover:text-foreground">
             {t('nav.login')}
           </a>

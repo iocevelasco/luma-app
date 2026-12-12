@@ -26,6 +26,9 @@ COPY packages/landing ./packages/landing
 
 ARG VITE_APP_URL=http://localhost:5173
 ENV VITE_APP_URL=$VITE_APP_URL
+# Id de Google Analytics 4 (`G-…`), el mismo que la app. Vacío: sin GA ni aviso.
+ARG VITE_GA_MEASUREMENT_ID
+ENV VITE_GA_MEASUREMENT_ID=$VITE_GA_MEASUREMENT_ID
 
 RUN pnpm --filter @luma/landing build
 

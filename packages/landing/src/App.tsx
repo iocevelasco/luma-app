@@ -16,6 +16,7 @@ import { Security } from './sections/Security';
 import { Team } from './sections/Team';
 import { Testimonials } from './sections/Testimonials';
 import { WhatsAppButton } from './components/WhatsAppButton';
+import { CookieBanner } from './components/CookieBanner';
 import { Contact } from './sections/Contact';
 import { legalRoute } from './lib/paths';
 import { CancellationPage } from './pages/CancellationPage';
@@ -50,6 +51,7 @@ export default function App() {
       <>
         <LegalDocument kind="terms" />
         <Footer />
+        <CookieBanner />
       </>
     );
   }
@@ -58,6 +60,7 @@ export default function App() {
       <>
         <LegalDocument kind="privacy" />
         <Footer />
+        <CookieBanner />
       </>
     );
   }
@@ -66,6 +69,7 @@ export default function App() {
       <>
         <CancellationPage />
         <Footer />
+        <CookieBanner />
       </>
     );
   }
@@ -101,6 +105,7 @@ export default function App() {
       <div className="brand-stripe" aria-hidden="true" />
       <Footer />
       <WhatsAppButton />
+      <CookieBanner />
     </>
   );
 }
