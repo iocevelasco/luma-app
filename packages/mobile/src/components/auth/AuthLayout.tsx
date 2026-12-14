@@ -29,17 +29,16 @@ export function AuthLayout({
   return (
     <Screen>
       <View style={styles.brand}>
-        <LumaLogo width={148} />
+        <LumaLogo width={112} />
         <Text style={styles.tagline}>{copy.brand.tagline}</Text>
       </View>
       <View>{children}</View>
       {footer ? <View style={styles.footer}>{footer}</View> : null}
       {/* Empuja el aviso al fondo cuando la pantalla es más alta que el contenido. */}
       <View style={styles.spacer} />
-      <LegalFooter target={target} />
       {/* `runtimeVersion` sigue a `version`: un update OTA sólo llega al binario
           de la misma versión, así que ésta es la instalada. */}
-      {showVersion ? <Text style={styles.version}>{`${copy.brand.version} ${app.expo.version}`}</Text> : null}
+      <LegalFooter target={target} version={showVersion ? app.expo.version : undefined} />
     </Screen>
   );
 }
@@ -59,12 +58,6 @@ const styles = StyleSheet.create({
   footer: {
     gap: spacing.md,
     marginTop: spacing.lg,
-  },
-  version: {
-    color: colors.muted,
-    fontSize: font.small,
-    textAlign: 'center',
-    marginTop: spacing.sm,
   },
   spacer: {
     flexGrow: 1,

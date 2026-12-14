@@ -6,10 +6,9 @@ import { AuthLayout, GoogleAuthSection } from '../components';
 import { copy } from '../copy/es';
 import { useGoogleAuth } from '../hooks/use-google-auth';
 import { isApiError, messageOf } from '../lib/errors';
-import { openUrl } from '../lib/open-url';
 import { clearRememberedEmail, loadRememberedEmail, saveRememberedEmail } from '../lib/remembered-user';
 import type { Session } from '../lib/session';
-import { forgotPasswordUrl, type WebTarget } from '../lib/urls';
+import type { WebTarget } from '../lib/urls';
 import { colors, font, spacing } from '../theme';
 import {
   Button,
@@ -17,11 +16,9 @@ import {
   FormError,
   type FieldHandle,
   FormNotice,
-  Muted,
   PasswordField,
   TextField,
   TextLink,
-  Title,
   UserPlusIcon,
 } from '../ui';
 
@@ -31,12 +28,14 @@ export function LoginScreen({
   onSession,
   onRegister,
   onInvited,
+  onForgot,
 }: {
   api: ApiContext;
   target: WebTarget;
   onSession: (session: Session) => Promise<void>;
   onRegister: () => void;
   onInvited: () => void;
+  onForgot: (email: string) => void;
 }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -123,7 +122,6 @@ export function LoginScreen({
       target={target}
       footer={
         <>
-          <Muted>{copy.cta.manageQuestion}</Muted>
           <Button
             variant="light"
             icon={<UserPlusIcon />}
@@ -140,10 +138,6 @@ export function LoginScreen({
         </>
       }
     >
-      <View style={styles.title}>
-        <Title>{copy.login.title}</Title>
-      </View>
-
       <GoogleAuthSection google={google} target={target} disabled={pending} />
 
       <TextField
@@ -176,9 +170,7 @@ export function LoginScreen({
       />
 
       <View style={styles.forgot}>
-        <TextLink onPress={() => void openUrl(forgotPasswordUrl(target))}>
-          {copy.login.forgot}
-        </TextLink>
+        <TextLink onPress={() => onForgot(email.trim())}>{copy.login.forgot}</TextLink>
       </View>
       <Checkbox checked={remember} disabled={busy} onChange={toggleRemember} label={copy.login.remember} />
 
@@ -210,9 +202,6 @@ export function LoginScreen({
 }
 
 const styles = StyleSheet.create({
-  title: {
-    marginBottom: spacing.md,
-  },
   // Como en la web: el enlace bajo la contraseña, alineado a la derecha.
   forgot: {
     alignSelf: 'flex-end',

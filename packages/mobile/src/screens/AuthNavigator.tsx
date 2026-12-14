@@ -5,6 +5,7 @@ import { loadWelcomeSeen, saveWelcomeSeen } from '../lib/welcome-seen';
 import { colors } from '../theme';
 import { saveSession, type Session } from '../lib/session';
 import { CheckEmailScreen } from './CheckEmailScreen';
+import { ForgotPasswordScreen } from './ForgotPasswordScreen';
 import { InvitedScreen } from './InvitedScreen';
 import { LoginScreen } from './LoginScreen';
 import { RegisterScreen } from './RegisterScreen';
@@ -15,6 +16,7 @@ type AuthRoute =
   | { name: 'login' }
   | { name: 'register' }
   | { name: 'invited' }
+  | { name: 'forgot'; email: string }
   | { name: 'checkEmail'; email: string };
 
 /**
@@ -95,6 +97,8 @@ export function AuthNavigator({
       );
     case 'invited':
       return <InvitedScreen {...shared} onLogin={toLogin} />;
+    case 'forgot':
+      return <ForgotPasswordScreen api={config} target={config.target} initialEmail={route.email} onLogin={toLogin} />;
     case 'checkEmail':
       return <CheckEmailScreen api={config} target={config.target} email={route.email} onLogin={toLogin} />;
     default:
@@ -103,6 +107,7 @@ export function AuthNavigator({
           {...shared}
           onRegister={() => setRoute({ name: 'register' })}
           onInvited={() => setRoute({ name: 'invited' })}
+          onForgot={(email) => setRoute({ name: 'forgot', email })}
         />
       );
   }
