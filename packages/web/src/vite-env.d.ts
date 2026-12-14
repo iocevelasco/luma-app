@@ -8,6 +8,8 @@ interface ImportMetaEnv {
   readonly VITE_LEGAL_CONTACT_EMAIL?: string;
   /** Origen de NexusBot. Vacío en local: queda en localhost:3000. */
   readonly VITE_NEXUSBOT_URL?: string;
+  /** Id de GA4 (`G-…`). Vacío: no se carga Analytics ni se muestra el aviso. */
+  readonly VITE_GA_MEASUREMENT_ID?: string;
 }
 
 interface ImportMeta {

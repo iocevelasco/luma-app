@@ -1,0 +1,8 @@
+# La landing y sus páginas legales se indexan. La app (/app) pide sesión: no
+# tiene nada público que rastrear. /api tampoco.
+User-agent: *
+Allow: /
+Disallow: /app/
+Disallow: /api/
+
+Sitemap: https://luma-app.site/sitemap.xml

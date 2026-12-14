@@ -47,7 +47,7 @@ export function LegalFrame({
   const { t } = useTranslation();
 
   useEffect(() => {
-    document.title = `${title} · Luma`;
+    document.title = `${title} | Luma`; // Igual que el prerender (`lib/seo.ts`).
   }, [title]);
 
   return (

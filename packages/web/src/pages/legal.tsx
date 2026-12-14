@@ -1,6 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { isAnalyticsEnabled, reopenAnalyticsConsent } from '@shared/analytics/ga';
 import { AppLogo } from '@/components/app-logo';
 import { landingLegalUrl, type LandingLegalPage } from '@/lib/landing-url';
 import { ROUTES } from '@/lib/routes';
@@ -49,6 +50,17 @@ export function LegalPage() {
               </a>
             </li>
           ))}
+          {isAnalyticsEnabled() && (
+            <li>
+              <button
+                type="button"
+                onClick={reopenAnalyticsConsent}
+                className="text-base text-brand underline underline-offset-4"
+              >
+                {t('legal.hub.cookies')}
+              </button>
+            </li>
+          )}
         </ul>
       </div>
     </div>

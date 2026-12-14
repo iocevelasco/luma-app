@@ -157,6 +157,8 @@ app.use(
               'https://apis.google.com/_/scs/',
               // Maps JavaScript (ADR-005 §2): el cargador y sus módulos.
               'https://maps.googleapis.com/',
+              // Google Analytics 4 (`shared/analytics/ga.ts`): sólo gtag.js.
+              'https://www.googletagmanager.com/gtag/js',
             ],
             // El botón de Google (ADR-005 §1) trae su hoja de estilos.
             styleSrc: [
@@ -176,6 +178,9 @@ app.use(
               // Logos y atribución que dibuja Maps JavaScript.
               'https://maps.gstatic.com',
               'https://maps.googleapis.com',
+              // Google Analytics 4: el píxel de respaldo de las mediciones.
+              'https://*.google-analytics.com',
+              'https://*.googletagmanager.com',
             ],
             frameSrc: [
               "'self'",
@@ -204,6 +209,10 @@ app.use(
               // Places (New) y con su propio host.
               'https://places.googleapis.com',
               'https://maps.googleapis.com',
+              // Google Analytics 4: adónde manda gtag.js cada medición.
+              'https://*.google-analytics.com',
+              'https://*.analytics.google.com',
+              'https://*.googletagmanager.com',
               ...(chatOrigin ? [chatOrigin] : []),
             ],
             objectSrc: ["'none'"],
@@ -296,6 +305,17 @@ if (isProduction) {
       target: SERVER_CONFIG.LANDING_URL,
       changeOrigin: true,
       pathRewrite: { '^': '/legal' },
+    }),
+  );
+
+  // Archivos para rastreadores y asistentes de IA. Viven en la landing
+  // (`packages/landing/public`, `llms.txt` lo genera su prerender) y tienen que
+  // estar en la raíz del dominio. Montado sin path: la URL llega entera.
+  app.use(
+    createProxyMiddleware({
+      target: SERVER_CONFIG.LANDING_URL,
+      changeOrigin: true,
+      pathFilter: ['/robots.txt', '/sitemap.xml', '/llms.txt'],
     }),
   );
 

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Una <url> por cada página con HTML propio (`PAGES` en src/lib/seo.ts).
+  `scripts/prerender.mjs` falla si una página no está acá.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://luma-app.site/home</loc>
+    <lastmod>2026-12-13</lastmod>
+    <image:image>
+      <image:loc>https://luma-app.site/home/og-image.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://luma-app.site/legal/terminos</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://luma-app.site/legal/privacidad</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://luma-app.site/legal/baja-servicio</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+</urlset>

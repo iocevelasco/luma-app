@@ -16,7 +16,7 @@ parece nuevo suele ser un campo o un estado de un modelo que ya está.
 |---|---|
 | `packages/api` | Node + Express 4 + Mongoose 8 + TypeScript ESM |
 | `packages/web` | Vite 6 + React 19 + Tailwind v4 + HeroUI v3 (migrando desde shadcn/ui, ADR-003) |
-| `packages/landing` | Vite + React + i18next, estática, servida por nginx |
+| `packages/landing` | Vite + React + i18next, prerenderizada en el build (SEO: `docs/SEO.md`) y servida por nginx |
 | `packages/shared` | Tipos + schemas Zod que comparten API y web |
 | `shared/` (raíz) | Archivos que usan varios paquetes sin build ni dependencias (los trazos del logo y los tokens de diseño, `brand/tokens.ts`). Alias `@shared/*` en web y landing; los dos Dockerfiles la copian. No es un paquete de pnpm ni se confunde con `packages/shared` |
 
@@ -388,6 +388,11 @@ Este archivo es el contexto; `.claude/` es lo que lo hace ejecutable.
   `pre-push-check.sh` lo frena hacia main, master o stage. **Flujo: rama de
   feature + PR a `stage` (despliega la demo) y PR de `stage` a `main` (despliega
   producción)**; detalle en `docs/DEPLOY.md`.
+  **Antes de cada `git push`, mirá el PR de la rama**
+  (`gh pr list --head <rama> --state all`): si ya se mergeó, lo que subas no llega
+  a ningún lado. En ese caso cortá una rama nueva desde `origin/stage`, llevá ahí
+  los commits que falten y **abrí un PR nuevo sin preguntar** (abrirlo, no
+  mergearlo).
 - **Hooks**: `post-edit-check.sh` corre tras cada Edit/Write (paridad i18n, colores
   crudos, radios fuera de escala, CTA a escuadra, strings inline, `components/ui/`
   editado, `shared` sin rebuildear, credenciales de E2E a mano).

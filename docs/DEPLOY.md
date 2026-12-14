@@ -127,7 +127,11 @@ feat/…  ──PR──▶  stage  ──PR──▶  main
 
 Build args (las `VITE_*` se hornean en el bundle, no se leen en runtime):
 `VITE_RECAPTCHA_SITE_KEY` en `app`, `VITE_APP_URL` en `landing`
-(`https://<DOMINIO>/app`).
+(`https://<DOMINIO>/app`), y `VITE_GA_MEASUREMENT_ID` (`G-…`) **en las dos**,
+con el mismo valor: landing y app comparten dominio, propiedad de Google
+Analytics 4 y elección de cookies (`shared/analytics/ga.ts`). Sin ella no se
+carga GA ni aparece el aviso de cookies. Marcala como *build variable* en
+Coolify y redeployá: cambiarla sin rebuild no hace nada.
 
 ## Primer arranque
 

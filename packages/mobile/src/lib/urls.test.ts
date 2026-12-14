@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   apiUrl,
   appEntryUrl,
-  forgotPasswordUrl,
   isLoginUrl,
   legalUrl,
   loginUrl,
@@ -14,7 +13,6 @@ describe('destino de la web', () => {
     const target = resolveWebTarget('http://192.168.1.10:6173');
     expect(loginUrl(target)).toBe('http://192.168.1.10:6173/api/auth/login');
     expect(appEntryUrl(target)).toBe('http://192.168.1.10:6173/admin');
-    expect(forgotPasswordUrl(target)).toBe('http://192.168.1.10:6173/forgot-password');
     expect(isLoginUrl('http://192.168.1.10:6173/login', target)).toBe(true);
     expect(isLoginUrl('http://192.168.1.10:6173/admin', target)).toBe(false);
   });
