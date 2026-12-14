@@ -4,6 +4,10 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import './i18n/config';
 import './index.css';
+import { initAnalytics } from '@shared/analytics/ga';
+
+// La SPA manda cada vista desde el router (`AnalyticsPageViews`), no GA solo.
+initAnalytics(import.meta.env.VITE_GA_MEASUREMENT_ID, { sendPageView: false });
 
 // El `basename` sale de BASE_URL: en producción la SPA se monta bajo /app, y
 // sin esto todas las rutas del router quedarían fuera de ese subpath.

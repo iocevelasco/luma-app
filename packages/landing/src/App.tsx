@@ -16,8 +16,9 @@ import { Security } from './sections/Security';
 import { Team } from './sections/Team';
 import { Testimonials } from './sections/Testimonials';
 import { WhatsAppButton } from './components/WhatsAppButton';
+import { CookieBanner } from './components/CookieBanner';
 import { Contact } from './sections/Contact';
-import { legalRoute } from './lib/paths';
+import type { PageRoute } from './lib/seo';
 import { CancellationPage } from './pages/CancellationPage';
 import { LegalDocument } from './pages/LegalDocument';
 
@@ -43,13 +44,18 @@ function Band({ light, children }: { light: boolean; children: ReactNode }) {
   return <div className={light ? 'surface-light bg-background' : 'bg-card'}>{children}</div>;
 }
 
-export default function App() {
-  const legal = legalRoute(window.location.pathname);
+/**
+ * La ruta entra por prop: en el prerender (`entry-server.tsx`) no hay
+ * `window`, y el HTML del servidor y el del cliente tienen que coincidir.
+ */
+export default function App({ route }: { route: PageRoute }) {
+  const legal = route === 'home' ? null : route;
   if (legal === 'terminos') {
     return (
       <>
         <LegalDocument kind="terms" />
-        <Footer />
+        <Footer onHome={legal === null} />
+        <CookieBanner />
       </>
     );
   }
@@ -57,7 +63,8 @@ export default function App() {
     return (
       <>
         <LegalDocument kind="privacy" />
-        <Footer />
+        <Footer onHome={legal === null} />
+        <CookieBanner />
       </>
     );
   }
@@ -65,7 +72,8 @@ export default function App() {
     return (
       <>
         <CancellationPage />
-        <Footer />
+        <Footer onHome={legal === null} />
+        <CookieBanner />
       </>
     );
   }
@@ -99,8 +107,9 @@ export default function App() {
         ))}
       </main>
       <div className="brand-stripe" aria-hidden="true" />
-      <Footer />
+      <Footer onHome={legal === null} />
       <WhatsAppButton />
+      <CookieBanner />
     </>
   );
 }

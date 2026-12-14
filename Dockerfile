@@ -32,6 +32,9 @@ ENV VITE_RECAPTCHA_SITE_KEY=$VITE_RECAPTCHA_SITE_KEY
 # Origen público de NexusBot (script del widget y api-url). Vacío en local.
 ARG VITE_NEXUSBOT_URL
 ENV VITE_NEXUSBOT_URL=$VITE_NEXUSBOT_URL
+# Id de Google Analytics 4 (`G-…`). Vacío: la SPA no carga GA ni muestra el aviso.
+ARG VITE_GA_MEASUREMENT_ID
+ENV VITE_GA_MEASUREMENT_ID=$VITE_GA_MEASUREMENT_ID
 
 RUN pnpm --filter @luma/shared build
 RUN pnpm --filter @luma/web build
