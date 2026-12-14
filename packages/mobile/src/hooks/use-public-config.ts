@@ -10,8 +10,6 @@ export type PublicConfigState =
 
 /** Se pide una vez por apertura de la app: es configuración del entorno. */
 let cached: Promise<PublicConfig | null> | null = null;
-/** TEMPORAL (diagnóstico del botón de Google): por qué falló la lectura. */
-export let publicConfigError: string | null = null;
 
 /**
  * La configuración pública de la API (`/api/public/config`). Si falla, nunca
@@ -22,8 +20,7 @@ export function usePublicConfig(api: ApiContext): PublicConfigState {
   useEffect(() => {
     let alive = true;
     if (!cached) {
-      cached = authApi.publicConfig(api).catch((cause: unknown) => {
-        publicConfigError = cause instanceof Error ? cause.message : String(cause);
+      cached = authApi.publicConfig(api).catch(() => {
         cached = null;
         return null;
       });
