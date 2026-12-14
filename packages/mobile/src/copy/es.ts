@@ -8,6 +8,7 @@ export const copy = {
     tagline: 'Tu app de gestión de obras',
     rights: (year: number) => `© ${year} Luma Gestión de Obra. Todos los derechos reservados.`,
     legal: 'Términos y Privacidad',
+    version: 'Versión',
   },
   welcome: {
     title: 'Tus obras, en orden y en tu bolsillo',

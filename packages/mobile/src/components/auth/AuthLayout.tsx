@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import app from '../../../app.json';
 import { copy } from '../../copy/es';
 import type { WebTarget } from '../../lib/urls';
 import { colors, font, spacing } from '../../theme';
@@ -17,10 +18,13 @@ export function AuthLayout({
   target,
   children,
   footer,
+  showVersion = false,
 }: {
   target: WebTarget;
   children: ReactNode;
   footer?: ReactNode;
+  /** Muestra la versión instalada bajo el aviso legal. */
+  showVersion?: boolean;
 }) {
   return (
     <Screen>
@@ -33,6 +37,9 @@ export function AuthLayout({
       {/* Empuja el aviso al fondo cuando la pantalla es más alta que el contenido. */}
       <View style={styles.spacer} />
       <LegalFooter target={target} />
+      {/* `runtimeVersion` sigue a `version`: un update OTA sólo llega al binario
+          de la misma versión, así que ésta es la instalada. */}
+      {showVersion ? <Text style={styles.version}>{`${copy.brand.version} ${app.expo.version}`}</Text> : null}
     </Screen>
   );
 }
@@ -52,6 +59,12 @@ const styles = StyleSheet.create({
   footer: {
     gap: spacing.md,
     marginTop: spacing.lg,
+  },
+  version: {
+    color: colors.muted,
+    fontSize: font.small,
+    textAlign: 'center',
+    marginTop: spacing.sm,
   },
   spacer: {
     flexGrow: 1,

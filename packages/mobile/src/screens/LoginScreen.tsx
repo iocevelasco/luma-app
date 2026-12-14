@@ -119,6 +119,7 @@ export function LoginScreen({
 
   return (
     <AuthLayout
+      showVersion
       target={target}
       footer={
         <>
