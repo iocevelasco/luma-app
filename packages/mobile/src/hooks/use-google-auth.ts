@@ -5,7 +5,7 @@ import { copy } from '../copy/es';
 import { isApiError, messageOf } from '../lib/errors';
 import { isGoogleSignInAvailable, requestGoogleIdToken } from '../lib/google-signin';
 import type { Session } from '../lib/session';
-import { usePublicConfig } from './use-public-config';
+import { publicConfigError, usePublicConfig } from './use-public-config';
 
 type LinkReason = 'password' | 'invited' | 'otherGoogle';
 
@@ -33,6 +33,8 @@ export interface GoogleAuth {
   /** Todavía no se sabe si hay Google: el botón se reserva cargando. */
   checking: boolean;
   enabled: boolean;
+  /** TEMPORAL: estado de las dos condiciones del botón. */
+  diagnostic: string;
   pending: boolean;
   error: string | null;
   signup: { email: string } | null;
@@ -114,6 +116,15 @@ export function useGoogleAuth(
   return {
     checking: nativeAvailable && publicConfig.status === 'loading',
     enabled: nativeAvailable && Boolean(clientId),
+    // TEMPORAL: quitar cuando se sepa por qué falta el botón.
+    diagnostic: [
+      `módulo: ${nativeAvailable ? 'sí' : 'no'}`,
+      `config: ${publicConfig.status}`,
+      `client id: ${clientId ? 'sí' : 'no'}`,
+      publicConfigError && `error: ${publicConfigError}`,
+    ]
+      .filter(Boolean)
+      .join(' · '),
     pending,
     error,
     signup: signup ? { email: signup.email } : null,

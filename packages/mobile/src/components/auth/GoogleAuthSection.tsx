@@ -3,7 +3,7 @@ import { copy } from '../../copy/es';
 import type { GoogleAuth } from '../../hooks/use-google-auth';
 import type { WebTarget } from '../../lib/urls';
 import { spacing } from '../../theme';
-import { Divider, FormError } from '../../ui';
+import { Divider, FormError, Muted } from '../../ui';
 import { GoogleButton } from './GoogleButton';
 import { GoogleSignupConfirm } from './GoogleSignupConfirm';
 
@@ -34,7 +34,8 @@ export function GoogleAuthSection({
       </View>
     );
   }
-  if (!google.enabled) return null;
+  // TEMPORAL: en lugar de no dibujar nada, decir qué condición falla.
+  if (!google.enabled) return <Muted>{`Google [${target.origin}] ${google.diagnostic}`}</Muted>;
 
   return (
     <View>
