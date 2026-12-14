@@ -63,6 +63,9 @@ export const authApi = {
       accessToken,
     }),
 
+  forgotPassword: (api: ApiContext, email: string) =>
+    request<unknown>(api, '/auth/forgot-password', { body: { email: email.trim() } }),
+
   resendVerification: (api: ApiContext, email: string) =>
     request<unknown>(api, '/auth/resend-verification', { body: { email: email.trim() } }),
 };

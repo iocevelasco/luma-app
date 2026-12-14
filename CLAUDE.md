@@ -388,6 +388,11 @@ Este archivo es el contexto; `.claude/` es lo que lo hace ejecutable.
   `pre-push-check.sh` lo frena hacia main, master o stage. **Flujo: rama de
   feature + PR a `stage` (despliega la demo) y PR de `stage` a `main` (despliega
   producción)**; detalle en `docs/DEPLOY.md`.
+  **Antes de cada `git push`, mirá el PR de la rama**
+  (`gh pr list --head <rama> --state all`): si ya se mergeó, lo que subas no llega
+  a ningún lado. En ese caso cortá una rama nueva desde `origin/stage`, llevá ahí
+  los commits que falten y **abrí un PR nuevo sin preguntar** (abrirlo, no
+  mergearlo).
 - **Hooks**: `post-edit-check.sh` corre tras cada Edit/Write (paridad i18n, colores
   crudos, radios fuera de escala, CTA a escuadra, strings inline, `components/ui/`
   editado, `shared` sin rebuildear, credenciales de E2E a mano).
