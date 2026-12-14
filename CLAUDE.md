@@ -16,7 +16,7 @@ parece nuevo suele ser un campo o un estado de un modelo que ya está.
 |---|---|
 | `packages/api` | Node + Express 4 + Mongoose 8 + TypeScript ESM |
 | `packages/web` | Vite 6 + React 19 + Tailwind v4 + HeroUI v3 (migrando desde shadcn/ui, ADR-003) |
-| `packages/landing` | Vite + React + i18next, estática, servida por nginx |
+| `packages/landing` | Vite + React + i18next, prerenderizada en el build (SEO: `docs/SEO.md`) y servida por nginx |
 | `packages/shared` | Tipos + schemas Zod que comparten API y web |
 | `shared/` (raíz) | Archivos que usan varios paquetes sin build ni dependencias (los trazos del logo y los tokens de diseño, `brand/tokens.ts`). Alias `@shared/*` en web y landing; los dos Dockerfiles la copian. No es un paquete de pnpm ni se confunde con `packages/shared` |
 

@@ -442,5 +442,12 @@
     "reject": "Rechazar",
     "policy": "Política de Privacidad",
     "label": "Aviso de cookies"
+  },
+  "seo": {
+    "home": {
+      "title": "Software de gestión de obras de construcción | Luma",
+      "description": "Cronograma, presupuesto, cobros y gastos de tu obra en un solo lugar. Gerente, supervisor, contador y cliente: cada uno ve lo suyo. Prueba 30 días gratis."
+    },
+    "imageAlt": "Luma Gestión de Obra: cronograma, presupuesto, cobros y gastos de tu obra en un solo lugar"
   }
 }

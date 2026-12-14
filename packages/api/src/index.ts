@@ -308,6 +308,17 @@ if (isProduction) {
     }),
   );
 
+  // Archivos para rastreadores y asistentes de IA. Viven en la landing
+  // (`packages/landing/public`, `llms.txt` lo genera su prerender) y tienen que
+  // estar en la raíz del dominio. Montado sin path: la URL llega entera.
+  app.use(
+    createProxyMiddleware({
+      target: SERVER_CONFIG.LANDING_URL,
+      changeOrigin: true,
+      pathFilter: ['/robots.txt', '/sitemap.xml', '/llms.txt'],
+    }),
+  );
+
   app.get('/', (_req, res) => res.redirect(301, '/home'));
 
   // El `public/` puede quedar en distintos lugares según desde dónde se arranque.

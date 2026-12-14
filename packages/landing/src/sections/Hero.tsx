@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import heroVideo from '../assets/video/hero-banner.mp4';
 import architectImg from '../assets/images/team-status-gantt.webp';
@@ -26,14 +26,18 @@ const PROGRESS = 64;
  */
 export function Hero() {
   const { t } = useTranslation();
-  // El video arranca solo salvo que el sistema pida menos movimiento.
-  const [autoPlay] = useState(
-    () =>
-      !(
-        typeof window.matchMedia === 'function' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      ),
-  );
+  // El video arranca solo salvo que el sistema pida menos movimiento. Se
+  // decide al montar, no en el render: el HTML prerenderizado no sabe qué pide
+  // el sistema de quien lo abre.
+  const videoRef = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const reduce =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
+    // `play()` devuelve una promesa que falla si el navegador no deja: queda el póster.
+    void videoRef.current?.play()?.catch(() => undefined);
+  }, []);
   const activities = t('hero.mock.activities', { returnObjects: true }) as {
     name: string;
     state: string;
@@ -46,7 +50,7 @@ export function Hero() {
           className="absolute inset-0 -z-20 h-full w-full object-cover"
           src={heroVideo}
           poster={obra744}
-          autoPlay={autoPlay}
+          ref={videoRef}
           muted
           loop
           playsInline

@@ -17,10 +17,12 @@ import { cn } from '../lib/utils';
  */
 export function CookieBanner() {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(() => isAnalyticsEnabled() && readAnalyticsConsent() === null);
+  // Cerrado en el primer render: el HTML prerenderizado no lo trae.
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const sync = () => setOpen(isAnalyticsEnabled() && readAnalyticsConsent() === null);
+    sync();
     window.addEventListener(ANALYTICS_CONSENT_EVENT, sync);
     return () => window.removeEventListener(ANALYTICS_CONSENT_EVENT, sync);
   }, []);
