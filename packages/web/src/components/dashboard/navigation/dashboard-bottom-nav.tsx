@@ -1,5 +1,7 @@
+import { Headset } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { supportWhatsAppUrl } from '@/lib/support';
 import { cn } from '@/lib/utils';
 import { DASHBOARD_DESTINATIONS } from './dashboard-destinations';
 
@@ -32,6 +34,16 @@ export function DashboardBottomNav() {
           {t(`layout.${labelKey}`)}
         </NavLink>
       ))}
+      <a
+        href={supportWhatsAppUrl(t('support.whatsapp.message'))}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-testid="support-whatsapp-mobile"
+        className="flex flex-1 flex-col items-center gap-1 py-2 text-xs text-primary transition-colors"
+      >
+        <Headset className="size-5" />
+        {t('support.whatsapp.rail')}
+      </a>
     </nav>
   );
 }

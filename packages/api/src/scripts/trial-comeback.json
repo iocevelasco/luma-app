@@ -1,0 +1,32 @@
+{
+  "subject": "Tu obra te está esperando: mira lo nuevo en Luma",
+  "preheader": "Inventario, compras más rápidas y entrar con Google.",
+  "intro": "Hace un tiempo creaste tu cuenta en Luma y desde entonces han cambiado varias cosas. Estas son las que más se notan en el día a día de una obra.",
+  "features": [
+    {
+      "title": "Inventario de obra",
+      "body": "Lleva la cuenta de lo que queda en el patio, quién se llevó qué y cuánto se perdió, con un kardex que no se puede borrar."
+    },
+    {
+      "title": "Compras más rápidas",
+      "body": "Elige varios materiales a la vez, vincula cada uno a un proveedor de tu directorio y adjunta la factura de la compra."
+    },
+    {
+      "title": "Entra con Google",
+      "body": "Usa tu cuenta de Gmail y olvídate de otra contraseña."
+    }
+  ],
+  "outro": "Tu cuenta te está esperando. Entra cuando quieras y retoma tu obra. Si tienes dudas, escríbenos a hola@luma-app.site.",
+  "cta": {
+    "label": "Volver a Luma",
+    "url": "https://luma-app.site/app/login"
+  },
+  "logoUrl": "https://luma-app.site/brand/luma-logo-email.png",
+  "app": {
+    "title": "Luma también es app",
+    "text": "Muy pronto también estaremos en la App Store para iPhone. Mientras tanto, puedes instalarla desde el navegador.",
+    "playUrl": "https://play.google.com/store/apps/details?id=com.erdesarrollo.luma",
+    "imageUrl": "https://luma-app.site/brand/obra-cliente-celular-email.jpg",
+    "imageAlt": "Celular mostrando la presentación de una obra para el cliente en Luma"
+  }
+}

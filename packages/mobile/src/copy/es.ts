@@ -6,11 +6,23 @@
 export const copy = {
   brand: {
     tagline: 'Tu app de gestión de obras',
-    rights: (year: number) => `© ${year} Luma Gestión de Obra. Todos los derechos reservados.`,
+    rights: (year: number) => `© ${year} Luma. Todos los derechos reservados.`,
     legal: 'Términos y Privacidad',
+    version: 'Versión',
+  },
+  welcome: {
+    title: 'Tus obras, en orden y en tu bolsillo',
+    subtitle: 'Luma junta en un solo lugar lo que pasa en cada obra.',
+    points: [
+      'Avance, cronograma y tareas al día',
+      'Gastos y cobros con su comprobante',
+      'Tu equipo y tu cliente, en la misma obra',
+    ],
+    start: 'Crear una cuenta gratis',
+    haveAccount: 'Ya tengo una cuenta',
   },
   common: {
-    email: 'Correo electrónico',
+    email: 'Email',
     password: 'Contraseña',
     name: 'Nombre',
     emailPlaceholder: 'ana@estudio.com',
@@ -41,8 +53,14 @@ export const copy = {
     googleLinked: 'Google quedó conectado a tu cuenta.',
     googleLinkFailed: 'Iniciaste sesión, pero no pudimos conectar Google. Conéctalo desde tu cuenta.',
   },
+  forgot: {
+    title: 'Recuperar contraseña',
+    subtitle: 'Te enviaremos un enlace para que elijas una nueva.',
+    submit: 'Enviar enlace',
+    sent: 'Si existe una cuenta con ese correo, te enviamos las instrucciones.',
+    backToLogin: 'Volver a iniciar sesión',
+  },
   cta: {
-    manageQuestion: '¿Gestionas una obra?',
     manageAction: 'Crea una cuenta gratis',
     invitedQuestion: '¿Te invitaron a una obra?',
     invitedAction: 'Revisa tu correo de invitación',

@@ -25,19 +25,23 @@ type ResendEmail = {
   html: string;
   text: string;
   headers?: Record<string, string>;
+  /** Imágenes incrustadas: el HTML las pide con `src="cid:<content_id>"`. `content` va en base64. */
+  attachments?: { filename: string; content: string; content_id?: string; content_type?: string }[];
 };
 
 type ResendClient = {
   emails: { send: (options: ResendEmail) => Promise<unknown> };
 };
 
-let resendClient: ResendClient | null = null;
-let resendInitialized = false;
+/**
+ * Se guarda la PROMESA de la inicialización, no un indicador: con un `boolean`,
+ * varios mails a la vez (una tanda de campaña) hacían que sólo el primero
+ * esperara el `import('resend')` y los demás vieran el cliente todavía en
+ * `null` y se perdieran con "sin enviar".
+ */
+let resendClientPromise: Promise<ResendClient | null> | null = null;
 
-async function getResendClient(): Promise<ResendClient | null> {
-  if (resendInitialized) return resendClient;
-  resendInitialized = true;
-
+async function initResendClient(): Promise<ResendClient | null> {
   if (!EMAIL_CONFIG.RESEND_API_KEY) {
     console.warn('⚠️  [EMAIL] Sin RESEND_API_KEY: los mails quedan deshabilitados.');
     return null;
@@ -45,13 +49,18 @@ async function getResendClient(): Promise<ResendClient | null> {
 
   try {
     const { Resend } = await import('resend');
-    resendClient = new Resend(EMAIL_CONFIG.RESEND_API_KEY) as unknown as ResendClient;
+    const client = new Resend(EMAIL_CONFIG.RESEND_API_KEY) as unknown as ResendClient;
     console.log('✅ [EMAIL] Cliente de Resend inicializado');
-    return resendClient;
+    return client;
   } catch {
     console.warn('⚠️  [EMAIL] El paquete `resend` no está disponible.');
     return null;
   }
+}
+
+function getResendClient(): Promise<ResendClient | null> {
+  resendClientPromise ??= initResendClient();
+  return resendClientPromise;
 }
 
 const FROM_EMAIL = EMAIL_CONFIG.FROM;
@@ -865,6 +874,18 @@ export interface CampaignEmail {
   body: string;
   imageUrl?: string | null;
   unsubscribeUrl: string;
+  /**
+   * HTML ya armado y de confianza (lo escribe el equipo, no un usuario) que
+   * reemplaza al cuerpo de texto. Lo usan los scripts de campaña con diseño
+   * propio; el módulo de campañas no lo pasa.
+   */
+  bodyHtml?: string;
+  cta?: { label: string; url: string };
+  /** Logo blanco (PNG) para la franja negra de arriba. */
+  headerLogoUrl?: string;
+  compact?: boolean;
+  /** Imágenes que viajan dentro del mensaje (no dependen de una URL pública). */
+  attachments?: ResendEmail['attachments'];
 }
 
 /** Un párrafo por línea en blanco; un salto simple es un `<br>`. Siempre escapado. */
@@ -888,10 +909,14 @@ export async function sendCampaignEmail(c: CampaignEmail): Promise<boolean> {
         heroImageUrl: c.imageUrl ?? undefined,
         heading: c.title,
         preheader: c.body.slice(0, 110),
-        bodyHtml: campaignBodyHtml(c.body),
+        bodyHtml: c.bodyHtml ?? campaignBodyHtml(c.body),
+        cta: c.cta,
+        headerLogoUrl: c.headerLogoUrl,
+        compact: c.compact,
         unsubscribeUrl: c.unsubscribeUrl,
       }),
       text: `${c.title}\n\n${c.body}\n\nPara no recibir más comunicados: ${c.unsubscribeUrl}`,
+      attachments: c.attachments,
       headers: {
         'List-Unsubscribe': `<${c.unsubscribeUrl}>`,
         'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',

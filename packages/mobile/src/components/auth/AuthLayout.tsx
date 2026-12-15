@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import app from '../../../app.json';
 import { copy } from '../../copy/es';
 import type { WebTarget } from '../../lib/urls';
 import { colors, font, spacing } from '../../theme';
@@ -17,22 +18,27 @@ export function AuthLayout({
   target,
   children,
   footer,
+  showVersion = false,
 }: {
   target: WebTarget;
   children: ReactNode;
   footer?: ReactNode;
+  /** Muestra la versión instalada bajo el aviso legal. */
+  showVersion?: boolean;
 }) {
   return (
     <Screen>
       <View style={styles.brand}>
-        <LumaLogo width={148} />
+        <LumaLogo width={112} />
         <Text style={styles.tagline}>{copy.brand.tagline}</Text>
       </View>
       <View>{children}</View>
       {footer ? <View style={styles.footer}>{footer}</View> : null}
       {/* Empuja el aviso al fondo cuando la pantalla es más alta que el contenido. */}
       <View style={styles.spacer} />
-      <LegalFooter target={target} />
+      {/* `runtimeVersion` sigue a `version`: un update OTA sólo llega al binario
+          de la misma versión, así que ésta es la instalada. */}
+      <LegalFooter target={target} version={showVersion ? app.expo.version : undefined} />
     </Screen>
   );
 }
@@ -41,8 +47,8 @@ const styles = StyleSheet.create({
   brand: {
     alignItems: 'center',
     gap: spacing.md - 4,
-    marginBottom: spacing.xl + spacing.sm,
-    marginTop: spacing.lg,
+    marginBottom: spacing.lg,
+    marginTop: spacing.md,
   },
   tagline: {
     color: colors.muted,
@@ -51,10 +57,10 @@ const styles = StyleSheet.create({
   },
   footer: {
     gap: spacing.md,
-    marginTop: spacing.xl,
+    marginTop: spacing.lg,
   },
   spacer: {
     flexGrow: 1,
-    minHeight: spacing.xl,
+    minHeight: 0,
   },
 });

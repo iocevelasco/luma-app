@@ -26,6 +26,9 @@ COPY packages/landing ./packages/landing
 
 ARG VITE_APP_URL=http://localhost:5173
 ENV VITE_APP_URL=$VITE_APP_URL
+# Id de Google Analytics 4 (`G-…`), el mismo que la app. Vacío: sin GA ni aviso.
+ARG VITE_GA_MEASUREMENT_ID
+ENV VITE_GA_MEASUREMENT_ID=$VITE_GA_MEASUREMENT_ID
 
 RUN pnpm --filter @luma/landing build
 
@@ -33,51 +36,7 @@ FROM nginx:alpine
 
 COPY --from=build /app/packages/landing/dist /usr/share/nginx/html
 
-RUN printf 'server {\n\
-  listen 8080;\n\
-  gzip on;\n\
-  gzip_types text/css application/javascript application/json image/svg+xml;\n\
-\n\
-  # Assets under /home/assets/ served from dist/assets/\n\
-  location /home/assets/ {\n\
-    alias /usr/share/nginx/html/assets/;\n\
-    add_header Cache-Control "public, max-age=31536000, immutable";\n\
-  }\n\
-\n\
-  # SPA fallback for /home/* routes.\n\
-  # Use a named location so the internal redirect to index.html does NOT\n\
-  # fall through into the catch-all "location /" block below.\n\
-  location /home {\n\
-    root /usr/share/nginx/html;\n\
-    try_files $uri @spa;\n\
-  }\n\
-\n\
-  # Términos, privacidad y baja. El HTML y los assets siguen en /home.\n\
-  location /legal {\n\
-    root /usr/share/nginx/html;\n\
-    try_files $uri @spa;\n\
-  }\n\
-\n\
-  location @spa {\n\
-    root /usr/share/nginx/html;\n\
-    try_files /index.html =404;\n\
-  }\n\
-\n\
-  # Root redirect\n\
-  location = / {\n\
-    return 301 /home;\n\
-  }\n\
-\n\
-  # Login redirect\n\
-  location = /login {\n\
-    return 301 /app/login;\n\
-  }\n\
-\n\
-  # 404 for everything else\n\
-  location / {\n\
-    return 404;\n\
-  }\n\
-}\n' > /etc/nginx/conf.d/default.conf
+COPY packages/landing/nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 8080
 

@@ -35,10 +35,6 @@ export function appEntryUrl(target: WebTarget): string {
   return `${target.origin}${joinPath(target.base, '/admin')}`;
 }
 
-export function forgotPasswordUrl(target: WebTarget): string {
-  return `${target.origin}${joinPath(target.base, '/forgot-password')}`;
-}
-
 export function legalUrl(target: WebTarget): string {
   return `${target.origin}${joinPath(target.base, '/legal')}`;
 }

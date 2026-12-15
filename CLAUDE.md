@@ -16,7 +16,7 @@ parece nuevo suele ser un campo o un estado de un modelo que ya está.
 |---|---|
 | `packages/api` | Node + Express 4 + Mongoose 8 + TypeScript ESM |
 | `packages/web` | Vite 6 + React 19 + Tailwind v4 + HeroUI v3 (migrando desde shadcn/ui, ADR-003) |
-| `packages/landing` | Vite + React + i18next, estática, servida por nginx |
+| `packages/landing` | Vite + React + i18next, prerenderizada en el build (SEO: `docs/SEO.md`) y servida por nginx |
 | `packages/shared` | Tipos + schemas Zod que comparten API y web |
 | `shared/` (raíz) | Archivos que usan varios paquetes sin build ni dependencias (los trazos del logo y los tokens de diseño, `brand/tokens.ts`). Alias `@shared/*` en web y landing; los dos Dockerfiles la copian. No es un paquete de pnpm ni se confunde con `packages/shared` |
 
@@ -162,6 +162,15 @@ Todos salen de `EmailService` con la plantilla única de `email-layout.ts` (guí
 `docs/CORREOS.md`). Un correo nunca lanza ni voltea la acción que lo dispara; si
 quien llama no necesita saber si salió, no lo espera (`void`). Texto de la base
 siempre con `escapeHtml()`. Un correo nuevo se suma a `src/scripts/email-preview.ts`.
+
+**Campañas y correos a clientes** (reactivación, novedades): las normas completas
+están en `docs/MAIL-CAMPAING.md` y se cumplen siempre. Las que más se rompen:
+castellano **venezolano con tuteo**, nunca voseo; sólo novedades ya en producción
+y nada que sea falso para parte de la lista (cuentas vencidas, sin obras);
+imágenes **incrustadas (`cid:`)** en PNG/JPG; botón y logo centrados y `compact`;
+badge de tienda sólo si la app está publicada; y el orden vista previa →
+simulacro → prueba a quien envía → **OK explícito** → masivo. No se pide ni se
+imprime ninguna clave.
 
 ## Suscripción
 
@@ -379,6 +388,11 @@ Este archivo es el contexto; `.claude/` es lo que lo hace ejecutable.
   `pre-push-check.sh` lo frena hacia main, master o stage. **Flujo: rama de
   feature + PR a `stage` (despliega la demo) y PR de `stage` a `main` (despliega
   producción)**; detalle en `docs/DEPLOY.md`.
+  **Antes de cada `git push`, mirá el PR de la rama**
+  (`gh pr list --head <rama> --state all`): si ya se mergeó, lo que subas no llega
+  a ningún lado. En ese caso cortá una rama nueva desde `origin/stage`, llevá ahí
+  los commits que falten y **abrí un PR nuevo sin preguntar** (abrirlo, no
+  mergearlo).
 - **Hooks**: `post-edit-check.sh` corre tras cada Edit/Write (paridad i18n, colores
   crudos, radios fuera de escala, CTA a escuadra, strings inline, `components/ui/`
   editado, `shared` sin rebuildear, credenciales de E2E a mano).

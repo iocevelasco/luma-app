@@ -1,13 +1,17 @@
 import { Trans, useTranslation } from 'react-i18next';
 import { Logo } from '../components/Logo';
 import { LOGIN_URL } from '../lib/app-url';
-import { landingHref, legalRoute } from '../lib/paths';
+import { useEffect, useState } from 'react';
+import { landingHref } from '../lib/paths';
+import { isAnalyticsEnabled, reopenAnalyticsConsent } from '@shared/analytics/ga';
 
 const STUDIO_URL = 'https://www.instagram.com/ido.arquitectura/';
 
-export function Footer() {
+export function Footer({ onHome }: { onHome: boolean }) {
   const { t } = useTranslation();
-  const onHome = legalRoute(window.location.pathname) === null;
+  // Después de montar: el HTML prerenderizado no sabe si GA está configurado.
+  const [analytics, setAnalytics] = useState(false);
+  useEffect(() => setAnalytics(isAnalyticsEnabled()), []);
 
   return (
     <footer className="border-t border-border bg-background px-6 py-10">
@@ -47,10 +51,19 @@ export function Footer() {
           <a href={landingHref('baja-servicio')} className="nav-label text-sm text-muted-foreground hover:text-foreground">
             {t('footer.cancellation')}
           </a>
+          {analytics && (
+            <button
+              type="button"
+              onClick={reopenAnalyticsConsent}
+              className="nav-label text-sm text-muted-foreground hover:text-foreground"
+            >
+              {t('footer.cookies')}
+            </button>
+          )}
           <a href={LOGIN_URL} className="nav-label text-sm text-muted-foreground hover:text-foreground">
             {t('nav.login')}
           </a>
-          <span className="font-mono text-xs text-muted-foreground">
+          <span suppressHydrationWarning className="font-mono text-xs text-muted-foreground">
             © {new Date().getFullYear()}
           </span>
         </div>
