@@ -17,6 +17,7 @@ vi.mock('../../models/Activity.js', () => ({ Activity: { find: vi.fn() } }));
 vi.mock('../../models/MaterialItem.js', () => ({ MaterialItem: { find: vi.fn() } }));
 vi.mock('../../services/storage.service.js', () => ({
   signObjectUrl: vi.fn().mockResolvedValue(null),
+  signObjectUrlOrNull: vi.fn().mockResolvedValue(null),
   deleteObject: vi.fn(),
   uploadProjectDocument: vi.fn(),
   StorageNotConfiguredError: class extends Error {},

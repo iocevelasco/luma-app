@@ -39,9 +39,36 @@ function extensionOf(fileName: string): string {
   return dot === -1 ? '' : fileName.slice(dot + 1).toLowerCase();
 }
 
+/**
+ * Los bytes del archivo. `Blob.arrayBuffer()` no existe en Safari < 14 (iPhone
+ * sin actualizar): ahí se lee con `FileReader`, que está en todos.
+ */
+function readFileBytes(file: Blob): Promise<ArrayBuffer> {
+  if (typeof file.arrayBuffer === 'function') return file.arrayBuffer();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as ArrayBuffer);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+/**
+ * El texto de un CSV. Excel en Windows lo guarda en Windows-1252, no en UTF-8:
+ * leído como UTF-8, "Albañilería" llegaba como "Alba�iler�a". Se intenta
+ * UTF-8 estricto y, si no lo es, Windows-1252. El BOM de UTF-8 se descarta.
+ */
+export function decodeCsv(bytes: ArrayBuffer): string {
+  try {
+    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(bytes);
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
+}
+
 async function parseCsvFile(file: File): Promise<ParsedSpreadsheet> {
   const Papa = (await import('papaparse')).default;
-  const text = await file.text();
+  const text = decodeCsv(await readFileBytes(file));
 
   const result = Papa.parse<string[]>(text, { skipEmptyLines: true });
   const [headers, ...rows] = result.data;

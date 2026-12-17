@@ -6,7 +6,10 @@ import {
   updateExpenseSchema,
   type Expense as ExpenseDTO,
 } from '@luma/shared';
-import { RECEIPT_MIME_TO_EXTENSION } from '../middleware/receipt-upload.middleware.js';
+import {
+  resolveReceiptType,
+  unsupportedReceiptMessage,
+} from '../middleware/receipt-upload.middleware.js';
 import { Expense, type IExpense } from '../models/Expense.js';
 import { MaterialItem } from '../models/MaterialItem.js';
 import { Activity } from '../models/Activity.js';
@@ -17,7 +20,7 @@ import { financeSummaryFor } from '../services/finance.service.js';
 import { payrollFor } from '../services/payroll.service.js';
 import {
   deleteObject,
-  signObjectUrl,
+  signObjectUrlOrNull,
   StorageNotConfiguredError,
   uploadProjectDocument,
 } from '../services/storage.service.js';
@@ -73,7 +76,7 @@ async function toExpenseDTO(
           contentType: expense.receipt.contentType,
           sizeBytes: expense.receipt.sizeBytes,
           // Firmada al vuelo. La `key` interna nunca sale en la respuesta.
-          url: await signObjectUrl(expense.receipt.key),
+          url: await signObjectUrlOrNull(expense.receipt.key),
         }
       : undefined,
     notes: expense.notes || undefined,
@@ -150,15 +153,9 @@ export async function createExpense(req: Request, res: Response) {
   }
 
   const file = req.file;
-  let extension: string | undefined;
-  if (file) {
-    extension = RECEIPT_MIME_TO_EXTENSION[file.mimetype];
-    if (!extension) {
-      return res.status(400).json({
-        success: false,
-        error: 'Comprobante no soportado. Sube un PDF o una imagen .jpg, .png o .webp',
-      });
-    }
+  const receiptType = file ? resolveReceiptType(file) : null;
+  if (file && !receiptType) {
+    return res.status(400).json({ success: false, error: unsupportedReceiptMessage(file) });
   }
 
   try {
@@ -195,17 +192,17 @@ export async function createExpense(req: Request, res: Response) {
     // El archivo se sube después de validar: al revés, un gasto con la
     // actividad equivocada deja un comprobante huérfano en el bucket.
     let receipt = null;
-    if (file && extension) {
+    if (file && receiptType) {
       const { key } = await uploadProjectDocument({
         projectId: String(project._id),
         buffer: file.buffer,
-        contentType: file.mimetype,
-        extension,
+        contentType: receiptType.contentType,
+        extension: receiptType.extension,
       });
       receipt = {
         key,
         fileName: file.originalname,
-        contentType: file.mimetype,
+        contentType: receiptType.contentType,
         sizeBytes: file.size,
       };
     }

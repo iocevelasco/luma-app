@@ -100,6 +100,16 @@ describe('storage.service (media-service)', () => {
     await expect(svc.signObjectUrl('gone')).resolves.toBeNull();
   });
 
+  it('signObjectUrlOrNull: un media-service con error o caído da null en vez de voltear la lista', async () => {
+    const svc = await loadService(CONFIGURED);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    fetchMock.mockResolvedValueOnce(jsonResponse({ error: { message: 'rate limit' } }, 429));
+    await expect(svc.signObjectUrlOrNull('a')).resolves.toBeNull();
+
+    fetchMock.mockRejectedValueOnce(new Error('timeout'));
+    await expect(svc.signObjectUrlOrNull('b')).resolves.toBeNull();
+  });
+
   it('borrar tolera 404 pero propaga otros errores', async () => {
     const svc = await loadService(CONFIGURED);
 

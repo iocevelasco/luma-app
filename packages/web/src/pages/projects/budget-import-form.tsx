@@ -200,7 +200,7 @@ export function BudgetImportForm({ projectId, currency }: { projectId: string; c
         <Input
           id="budget-import-file"
           type="file"
-          accept=".xlsx,.csv"
+          accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
           onChange={handleFileChange}
           disabled={step.kind === 'parsing'}
         />
