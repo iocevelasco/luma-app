@@ -6,6 +6,8 @@ import {
   addMonths,
   canCreateProject,
   dueReminder,
+  extendTrial,
+  TRIAL_REMINDER_KEYS,
   isPlausibleRate,
   nextPeriodStart,
   quoteCharge,
@@ -659,5 +661,86 @@ describe('quoteCharge: eliminar no abre huecos', () => {
       previousPeriod,
     });
     expect(quote.totalUsd).toBe(PLAN.basePriceUsd);
+  });
+});
+
+describe('extendTrial', () => {
+  const DAY = 24 * 60 * 60 * 1000;
+
+  it('suma los días a lo que queda de la prueba', () => {
+    const facts = trialFacts('2026-12-01T12:00:00Z');
+    const now = d('2026-12-10T12:00:00Z');
+    const result = extendTrial(facts, 15, now);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.wasExpired).toBe(false);
+    expect(result.trialEndsAt.getTime()).toBe(facts.trialEndsAt!.getTime() + 15 * DAY);
+  });
+
+  it('si ya venció, cuenta desde hoy y la vuelve a dejar en prueba', () => {
+    const facts = trialFacts('2026-01-01T12:00:00Z');
+    const now = d('2026-12-10T12:00:00Z');
+    expect(subscriptionState(facts, now).status).toBe('vencida');
+    const result = extendTrial(facts, 20, now);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.wasExpired).toBe(true);
+    expect(result.trialEndsAt.getTime()).toBe(now.getTime() + 20 * DAY);
+    const after = subscriptionState({ ...facts, trialEndsAt: result.trialEndsAt }, now);
+    expect(after.status).toBe('prueba');
+    expect(after.trialDaysLeft).toBe(20);
+  });
+
+  it('parte del corte anticipado (regla 4), no de la fecha original', () => {
+    const facts = trialFacts('2026-01-01T12:00:00Z', { trialEndedEarlyAt: d('2026-01-05T12:00:00Z') });
+    const now = d('2026-12-10T12:00:00Z');
+    const result = extendTrial(facts, 15, now);
+    expect(result.ok && result.previousEnd.toISOString()).toBe('2026-01-05T12:00:00.000Z');
+  });
+
+  it.each([14, 21, 15.5, 0, -15])('rechaza %s días', (days) => {
+    expect(extendTrial(trialFacts('2026-12-01T12:00:00Z'), days, d('2026-12-10T12:00:00Z'))).toEqual({
+      ok: false,
+      reason: 'invalid_days',
+    });
+  });
+
+  it('rechaza a quien nunca empezó la prueba', () => {
+    const facts: SubscriptionFacts = { trialStartedAt: null, trialEndsAt: null, periods: [] };
+    expect(extendTrial(facts, 15, d('2026-12-10T12:00:00Z'))).toEqual({ ok: false, reason: 'not_started' });
+  });
+
+  it('rechaza el plan ilimitado', () => {
+    const facts = trialFacts('2026-12-01T12:00:00Z', { unlimited: true });
+    expect(extendTrial(facts, 15, d('2026-12-10T12:00:00Z'))).toEqual({ ok: false, reason: 'unlimited' });
+  });
+
+  it('rechaza a quien tiene un período pago por delante', () => {
+    const facts = trialFacts('2026-12-01T12:00:00Z', {
+      periods: [
+        {
+          start: d('2026-12-31T12:00:00Z'),
+          end: d('2027-01-31T12:00:00Z'),
+          status: 'aprobado',
+          submittedAt: d('2026-12-05T12:00:00Z'),
+        },
+      ],
+    });
+    expect(extendTrial(facts, 15, d('2026-12-10T12:00:00Z'))).toEqual({ ok: false, reason: 'paid' });
+  });
+
+  it('rechaza a quien tiene la tarjeta activa', () => {
+    const facts = trialFacts('2026-12-01T12:00:00Z', {
+      stripe: {
+        status: 'trialing',
+        currentPeriodStart: d('2026-12-01T12:00:00Z'),
+        currentPeriodEnd: d('2026-12-31T12:00:00Z'),
+      },
+    });
+    expect(extendTrial(facts, 15, d('2026-12-10T12:00:00Z'))).toEqual({ ok: false, reason: 'paid' });
+  });
+
+  it('las claves de recordatorio coinciden con las que manda dueReminder', () => {
+    expect(TRIAL_REMINDER_KEYS).toEqual(['trial-7', 'trial-3', 'trial-1']);
   });
 });

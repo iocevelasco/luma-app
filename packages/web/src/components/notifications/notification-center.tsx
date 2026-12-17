@@ -64,8 +64,7 @@ function NotificationRow({
         </p>
       </div>
       <p className="pl-3.5 text-2xs text-muted-foreground">
-        {notification.projectName}
-        {' · '}
+        {notification.projectName && `${notification.projectName} · `}
         {formatDistanceToNow(new Date(notification.createdAt), {
           addSuffix: true,
           locale: dateLocale,

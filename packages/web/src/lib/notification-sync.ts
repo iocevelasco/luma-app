@@ -15,6 +15,8 @@ const QUERIES_BY_TYPE: Record<NotificationType, readonly QueryKeys[]> = {
   actividad_completada: [QueryKeys.activities],
   hito: [QueryKeys.milestones],
   eventualidad: [QueryKeys.milestones],
+  // De la cuenta: la pantalla de suscripción se pide al abrirla.
+  trial_extended: [],
 };
 
 /**
@@ -32,7 +34,7 @@ export function queriesToRefreshForNew(
   const keys = new Map<string, [QueryKeys, string]>();
 
   for (const notification of next.notifications as AppNotification[]) {
-    if (seen.has(notification.id)) continue;
+    if (seen.has(notification.id) || !notification.projectId) continue;
     for (const query of QUERIES_BY_TYPE[notification.type] ?? []) {
       keys.set(`${query}:${notification.projectId}`, [query, notification.projectId]);
     }

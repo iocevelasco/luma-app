@@ -696,3 +696,63 @@ export function dueReminder(
 
   return null;
 }
+
+// ─────────────────────────────── Extensión de la prueba ───────────────────────────────
+
+/** Días que un admin puede regalar de una vez (`trial:extend`). */
+export const TRIAL_EXTENSION_DAYS = { min: 15, max: 20 } as const;
+
+/** Claves de `remindersSent` de los avisos de fin de prueba (`trial-7`, `trial-3`, `trial-1`). */
+export const TRIAL_REMINDER_KEYS: readonly string[] = TRIAL_REMINDER_DAYS.map((days) => `trial-${days}`);
+
+export type TrialExtensionRefusal =
+  /** Los días están fuera de `TRIAL_EXTENSION_DAYS` o no son enteros. */
+  | 'invalid_days'
+  /** Nunca creó una obra: no hay prueba que extender. */
+  | 'not_started'
+  /** Plan ilimitado: no vence. */
+  | 'unlimited'
+  /** Tiene pago (o tarjeta) que cubre hoy o lo que sigue: alargar la prueba le pisaría días pagos. */
+  | 'paid';
+
+export type TrialExtension =
+  | { ok: true; trialEndsAt: Date; previousEnd: Date; wasExpired: boolean }
+  | { ok: false; reason: TrialExtensionRefusal };
+
+/**
+ * Regalar días de prueba. Se suman a lo que quede de la prueba, o a partir de
+ * hoy si ya venció: quien vuelve después de un mes no recibe días que ya
+ * pasaron. Sólo a quien está en prueba o venció; a quien tiene algo pago se
+ * le pisarían días que pagó.
+ *
+ * Quien llama guarda `trialEndsAt`, limpia `trialEndedEarlyAt` (si no, el
+ * corte viejo le seguiría ganando a la fecha nueva) y saca `TRIAL_REMINDER_KEYS`
+ * de `remindersSent`, para que los avisos de fin de prueba vuelvan a salir
+ * antes de la fecha nueva.
+ */
+export function extendTrial(facts: SubscriptionFacts, days: number, now: Date): TrialExtension {
+  if (!Number.isInteger(days) || days < TRIAL_EXTENSION_DAYS.min || days > TRIAL_EXTENSION_DAYS.max) {
+    return { ok: false, reason: 'invalid_days' };
+  }
+  if (facts.unlimited) return { ok: false, reason: 'unlimited' };
+
+  const trialEnd = effectiveTrialEnd(facts);
+  if (!facts.trialStartedAt || !trialEnd) return { ok: false, reason: 'not_started' };
+
+  const paid = paidUntil(facts);
+  const stripeStatus = facts.stripe?.status;
+  if ((paid && paid > now) || stripeStatus === 'active' || stripeStatus === 'trialing' || stripeStatus === 'past_due') {
+    return { ok: false, reason: 'paid' };
+  }
+
+  const pendingReview = facts.periods.some((p) => p.status === 'pendiente');
+  if (pendingReview) return { ok: false, reason: 'paid' };
+
+  const from = trialEnd > now ? trialEnd : now;
+  return {
+    ok: true,
+    trialEndsAt: new Date(from.getTime() + days * DAY_MS),
+    previousEnd: trialEnd,
+    wasExpired: trialEnd <= now,
+  };
+}
