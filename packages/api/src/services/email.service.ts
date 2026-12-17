@@ -704,6 +704,46 @@ export class EmailService {
   }
 
   /**
+   * Un admin le extendió la prueba (`trial:extend`). `wasExpired`: la cuenta
+   * estaba vencida y vuelve a poder editar desde ya.
+   */
+  static async sendTrialExtended(
+    to: string,
+    name: string,
+    days: number,
+    trialEndsAt: Date,
+    wasExpired: boolean,
+  ): Promise<boolean> {
+    const url = appUrl('/');
+    const date = longDate(trialEndsAt);
+    const back = wasExpired
+      ? '<p>Tus obras vuelven a estar habilitadas para editar desde ahora.</p>'
+      : '<p>Se suman a los días que te quedaban.</p>';
+    return send(
+      {
+        from: FROM_EMAIL,
+        to,
+        subject: `Te regalamos ${days} días más de ${APP_NAME}`,
+        html: layout({
+          heading: `Tienes ${days} días más de prueba`,
+          preheader: `Tu plan Gratis ahora termina el ${date}.`,
+          bodyHtml: `
+            <p>Hola ${escapeHtml(name)},</p>
+            <p>Te escribimos del equipo de ${APP_NAME}: te extendimos la prueba
+               <strong>${days} días</strong>. Tu plan Gratis ahora termina el
+               <strong>${date}</strong>.</p>
+            ${back}
+            <p>Aprovéchalos para cargar tus obras, tu equipo y tus pagos. Si tienes
+               dudas, responde este correo y te ayudamos.</p>`,
+          cta: { label: 'Entrar a Luma', url },
+        }),
+        text: `Te regalamos ${days} días más de ${APP_NAME}\n\nHola ${name},\n\nTe extendimos la prueba ${days} días. Tu plan Gratis ahora termina el ${date}.\n\n${url}`,
+      },
+      'extensión de prueba',
+    );
+  }
+
+  /**
    * Plan ya pago que está por vencer. `daysLeft` es 2 o 0 (el mismo día),
    * contado en el calendario de Caracas.
    */

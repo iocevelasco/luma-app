@@ -21,7 +21,12 @@ export type NotificationType =
   /** Se publicó un hito visible para el cliente. */
   | 'hito'
   /** El supervisor reportó una eventualidad al gerente. */
-  | 'eventualidad';
+  | 'eventualidad'
+  /**
+   * Un admin de la plataforma le extendió la prueba (`trial:extend`). Es de
+   * la cuenta, no de una obra: va sin `project`. `subjectName` son los días.
+   */
+  | 'trial_extended';
 
 export const NOTIFICATION_TYPES: readonly NotificationType[] = [
   'actividad_iniciada',
@@ -29,12 +34,17 @@ export const NOTIFICATION_TYPES: readonly NotificationType[] = [
   'actividad_completada',
   'hito',
   'eventualidad',
+  'trial_extended',
 ] as const;
+
+/** Avisos de la cuenta y no de una obra: se guardan sin `project`. */
+export const ACCOUNT_NOTIFICATION_TYPES: readonly NotificationType[] = ['trial_extended'] as const;
 
 export interface AppNotification {
   id: string;
-  projectId: string;
-  projectName: string;
+  /** `null` en los avisos de la cuenta (`ACCOUNT_NOTIFICATION_TYPES`). */
+  projectId: string | null;
+  projectName: string | null;
   type: NotificationType;
   /**
    * El texto ya resuelto en el idioma de quien lo recibe sería lo cómodo, pero
