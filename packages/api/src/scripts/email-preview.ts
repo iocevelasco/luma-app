@@ -90,6 +90,8 @@ await EmailService.sendSubscriptionPaymentToReview('admin@ejemplo.com', {
   mismatch: false,
 });
 await EmailService.sendTrialEnding('ana@ejemplo.com', 'Ana', 3, inDays(3));
+await EmailService.sendTrialExtended('ana@ejemplo.com', 'Ana', 15, inDays(22), false);
+await EmailService.sendTrialExtended('ana@ejemplo.com', 'Ana', 20, inDays(20), true);
 await EmailService.sendPaidPlanEnding('ana@ejemplo.com', 'Ana', 2, inDays(2));
 await EmailService.sendPaidPlanEnding('ana@ejemplo.com', 'Ana', 0, inDays(0));
 await EmailService.sendPaidSubscriptionLapsed('ana@ejemplo.com', 'Ana');

@@ -1,5 +1,5 @@
 import mongoose, { Schema, type Document, type Model } from 'mongoose';
-import { NOTIFICATION_TYPES, type NotificationType } from '@luma/shared';
+import { ACCOUNT_NOTIFICATION_TYPES, NOTIFICATION_TYPES, type NotificationType } from '@luma/shared';
 
 /**
  * Aviso dentro de la app, **una fila por persona**.
@@ -16,7 +16,8 @@ import { NOTIFICATION_TYPES, type NotificationType } from '@luma/shared';
  */
 export interface INotification extends Document {
   user: mongoose.Types.ObjectId;
-  project: mongoose.Types.ObjectId;
+  /** Sin obra en los avisos de la cuenta (`ACCOUNT_NOTIFICATION_TYPES`). */
+  project?: mongoose.Types.ObjectId | null;
   type: NotificationType;
   /** El nombre de lo que pasó: la actividad, el hito. La UI arma la frase. */
   subjectName: string;
@@ -29,7 +30,15 @@ export interface INotification extends Document {
 const notificationSchema = new Schema<INotification>(
   {
     user: { type: Schema.Types.ObjectId, ref: 'User', required: true },
-    project: { type: Schema.Types.ObjectId, ref: 'Project', required: true },
+    project: {
+      type: Schema.Types.ObjectId,
+      ref: 'Project',
+      default: null,
+      // Todo aviso de obra lleva su obra; sólo los de la cuenta van sin ella.
+      required: function (this: INotification) {
+        return !ACCOUNT_NOTIFICATION_TYPES.includes(this.type);
+      },
+    },
     type: { type: String, enum: [...NOTIFICATION_TYPES], required: true },
     subjectName: { type: String, required: true, trim: true },
     link: { type: String, required: true },

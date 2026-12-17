@@ -1583,7 +1583,8 @@
       "actividad_en_revision": "«{{name}}» foi reportada como concluída e aguarda sua revisão",
       "actividad_completada": "«{{name}}» foi dada como concluída",
       "hito": "Novo marco na obra: «{{name}}»",
-      "eventualidad": "Eventualidade reportada: «{{name}}»"
+      "eventualidad": "Eventualidade reportada: «{{name}}»",
+      "trial_extended": "Você ganhou mais {{name}} dias de teste do Luma"
     }
   },
   "permissions": {

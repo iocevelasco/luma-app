@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import type { AppNotification } from '@luma/shared';
+import { ACCOUNT_NOTIFICATION_TYPES, type AppNotification } from '@luma/shared';
 import { Notification } from '../models/Notification.js';
 import { unreadCountFor } from '../services/notification.service.js';
 
@@ -24,17 +24,17 @@ export async function listNotifications(req: Request, res: Response) {
     const docs = await Notification.find({ user: req.user.sub })
       .sort({ createdAt: -1 })
       .limit(INBOX_LIMIT)
-      .populate<{ project: { _id: unknown; name: string } }>('project', 'name');
+      .populate<{ project: { _id: unknown; name: string } | null }>('project', 'name');
 
     const notifications: AppNotification[] = docs
       // Una obra borrada deja avisos colgados; `populate` los trae con
       // `project: null` y sin este filtro la bandeja entera reventaría al leer
-      // `.name` de null.
-      .filter((doc) => doc.project)
+      // `.name` de null. Los avisos de la cuenta no tienen obra y se quedan.
+      .filter((doc) => doc.project || ACCOUNT_NOTIFICATION_TYPES.includes(doc.type))
       .map((doc) => ({
         id: String(doc._id),
-        projectId: String(doc.project._id),
-        projectName: doc.project.name,
+        projectId: doc.project ? String(doc.project._id) : null,
+        projectName: doc.project?.name ?? null,
         type: doc.type,
         subjectName: doc.subjectName,
         link: doc.link,
