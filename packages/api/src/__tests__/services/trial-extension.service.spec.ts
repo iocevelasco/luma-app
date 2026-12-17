@@ -101,6 +101,15 @@ describe('applyTrialExtension', () => {
     expect(result).toMatchObject({ emailSent: true, notified: true });
   });
 
+  it('usa el correo que se le pase en lugar del de siempre', async () => {
+    const custom = vi.fn().mockResolvedValue(true);
+    const p = await plan();
+    const result = await service.applyTrialExtension(p, custom);
+    expect(custom).toHaveBeenCalledWith(p);
+    expect(EmailService.sendTrialExtended).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ emailSent: true, notified: true });
+  });
+
   it('si el aviso falla, la extensión igual queda y el correo igual sale', async () => {
     vi.mocked(Notification.create).mockRejectedValueOnce(new Error('boom'));
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
