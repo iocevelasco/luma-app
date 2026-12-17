@@ -1798,7 +1798,8 @@
       "expenseCreate": "No hemos podido registrar el gasto.",
       "expenseDelete": "No hemos podido eliminar el gasto.",
       "receiptType": "Justificante no admitido. Sube un PDF o una imagen.",
-      "receiptSize": "El justificante es demasiado grande (máximo 20MB)."
+      "receiptSize": "El justificante es demasiado grande (máximo 20MB).",
+      "receiptHeic": "Esa foto está en formato HEIC. Elígela desde Fotos o expórtala como JPG y vuelve a subirla."
     },
     "detail": {
       "originalAmount": "Importe original",

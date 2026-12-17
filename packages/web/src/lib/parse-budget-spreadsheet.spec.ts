@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  decodeCsv,
   buildImportPreview,
   detectColumnMapping,
   mapSpreadsheetRows,
@@ -124,5 +125,18 @@ describe('mapSpreadsheetRows + buildImportPreview', () => {
   it('no recalcula total a partir de quantity * unitCost cuando difieren', () => {
     const rows = mapSpreadsheetRows([['Demolición', 'Ítem', 'un', 3, 10, 100]], mapping);
     expect(rows[0].total).toBe(100);
+  });
+});
+
+describe('decodeCsv', () => {
+  it('lee UTF-8 y descarta el BOM', () => {
+    const bytes = new Uint8Array([0xef, 0xbb, 0xbf, ...new TextEncoder().encode('Albañilería;m2')]);
+    expect(decodeCsv(bytes.buffer)).toBe('Albañilería;m2');
+  });
+
+  it('cae a Windows-1252 para el CSV que guarda Excel en Windows', () => {
+    // "Albañilería" en Windows-1252: ñ = 0xF1, í = 0xED.
+    const bytes = new Uint8Array([0x41, 0x6c, 0x62, 0x61, 0xf1, 0x69, 0x6c, 0x65, 0x72, 0xed, 0x61]);
+    expect(decodeCsv(bytes.buffer)).toBe('Albañilería');
   });
 });

@@ -12,3 +12,4 @@ export * from './utils/inventory.js';
 export * from './utils/material.js';
 export * from './utils/money.js';
 export * from './feedback/index.js';
+export * from './utils/document-file.js';

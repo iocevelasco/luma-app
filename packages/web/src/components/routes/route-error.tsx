@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { AlertCircle, Loader2, LogOut } from 'lucide-react';
@@ -19,6 +20,7 @@ export function RouteError({ error, resetErrorBoundary }: RouteErrorProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { signOut, isPending } = useHardSignOut();
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     // Log error for debugging
@@ -33,7 +35,17 @@ export function RouteError({ error, resetErrorBoundary }: RouteErrorProps) {
   };
 
   const handleRetry = () => {
-    resetErrorBoundary?.();
+    if (resetErrorBoundary) {
+      resetErrorBoundary();
+      return;
+    }
+    // Sin boundary detrás, el error es de una consulta (`PageLayout isError`):
+    // "Reintentar" no hacía nada y la pantalla quedaba trabada hasta recargar.
+    // Se vuelven a pedir las consultas de la pantalla que fallaron.
+    void queryClient.refetchQueries({
+      type: 'active',
+      predicate: (query) => query.state.status === 'error',
+    });
   };
 
   return (

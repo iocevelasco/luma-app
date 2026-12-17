@@ -1,3 +1,5 @@
+import { parseDecimal } from '@/lib/parse-decimal';
+
 /**
  * Opciones de `register` para un campo numérico escrito a mano.
  *
@@ -12,7 +14,10 @@ export const numberField = {
   setValueAs: (value: unknown): number | undefined => {
     if (typeof value === 'number') return Number.isFinite(value) ? value : undefined;
     if (typeof value !== 'string' || value.trim() === '') return undefined;
-    const parsed = Number(value.trim().replace(',', '.'));
+    // `parseDecimal` entiende los separadores de miles: `1.500,50` (es-VE,
+    // es-ES) o `1,500.50`. Con `Number(value.replace(',', '.'))` daba NaN, el
+    // campo quedaba vacío y el formulario no guardaba sin decir por qué.
+    const parsed = parseDecimal(value);
     return Number.isFinite(parsed) ? parsed : undefined;
   },
 } as const;

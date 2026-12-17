@@ -150,6 +150,22 @@ export async function signObjectUrl(key: string): Promise<string | null> {
 }
 
 /**
+ * Como `signObjectUrl`, pero una falla del media-service (caído, lento,
+ * limitando pedidos) da `null` en lugar de lanzar. Para las listas: un gasto
+ * con comprobante firma una URL por fila, y una sola firma que fallara volteaba
+ * la lista entera de Gastos con un 500 — la pantalla "Algo se rompió". La fila
+ * sale sin enlace y el resto se ve.
+ */
+export async function signObjectUrlOrNull(key: string): Promise<string | null> {
+  try {
+    return await signObjectUrl(key);
+  } catch (error) {
+    console.error('❌ [STORAGE] no se pudo firmar la URL:', error);
+    return null;
+  }
+}
+
+/**
  * El contenido de un archivo como stream, o `null` si ya no existe. Para lo
  * que la API tiene que servir ella misma: el navegador no puede leer los
  * píxeles de una URL firmada de otro dominio (para dibujarla en un PDF, por
