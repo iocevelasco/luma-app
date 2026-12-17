@@ -27,6 +27,7 @@
     "accounts:purge": "tsx src/scripts/purge-deactivated-accounts.ts",
     "accounts:delete": "tsx src/scripts/delete-account.ts",
     "trial:extend": "tsx src/scripts/extend-trial.ts",
+    "trial:extend-all": "tsx src/scripts/extend-trial-all.ts",
     "stock:backfill": "tsx src/scripts/backfill-stock-entries.ts",
     "transfers:repair": "tsx src/scripts/repair-incomplete-transfers.ts",
     "email:preview": "tsx src/scripts/email-preview.ts",

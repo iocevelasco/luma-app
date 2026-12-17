@@ -86,8 +86,15 @@ export async function previewTrialExtension(
   };
 }
 
+/** Correo por defecto de la extensión; una campaña masiva pasa el suyo (con novedades). */
+const defaultExtensionEmail = (plan: TrialExtensionPlan): Promise<boolean> =>
+  EmailService.sendTrialExtended(plan.email, plan.name, plan.days, plan.trialEndsAt, plan.wasExpired);
+
 /** Guarda la fecha nueva y avisa por correo y en la campana. */
-export async function applyTrialExtension(plan: TrialExtensionPlan): Promise<TrialExtensionResult> {
+export async function applyTrialExtension(
+  plan: TrialExtensionPlan,
+  sendEmail: (plan: TrialExtensionPlan) => Promise<boolean> = defaultExtensionEmail,
+): Promise<TrialExtensionResult> {
   await Subscription.updateOne(
     { organization: plan.organizationId },
     {
@@ -112,13 +119,7 @@ export async function applyTrialExtension(plan: TrialExtensionPlan): Promise<Tri
 
   let emailSent = false;
   try {
-    emailSent = await EmailService.sendTrialExtended(
-      plan.email,
-      plan.name,
-      plan.days,
-      plan.trialEndsAt,
-      plan.wasExpired,
-    );
+    emailSent = await sendEmail(plan);
   } catch (error) {
     console.error('❌ [TRIAL] correo de extensión:', error);
   }
