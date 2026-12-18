@@ -44,7 +44,8 @@
     "notFoundBody": "O endereço que você abriu não existe ou mudou.",
     "goHome": "Ir para o início",
     "showPassword": "Mostrar senha",
-    "hidePassword": "Ocultar senha"
+    "hidePassword": "Ocultar senha",
+    "heicPhoto": "Essa foto está no formato HEIC e este navegador não consegue convertê-la. Escolha-a pelo app Fotos ou exporte como JPG e envie de novo."
   },
   "support": {
     "whatsapp": {
@@ -510,7 +511,7 @@
       "copy": "Copiar",
       "copied": "Copiado",
       "addToGoogle": "Adicionar ao Google Agenda",
-      "openCalendarApp": "Abrir no meu app de calendário",
+      "openCalendarApp": "Abrir no Calendário da Apple ou no Outlook",
       "activeSince": "Você tem um calendário ativo desde {{date}}. Se perdeu o link, crie um novo.",
       "caveats": [
         "Quem tiver o link pode ver seu calendário: não o compartilhe.",

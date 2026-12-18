@@ -501,6 +501,11 @@ select:-webkit-autofill {
     @apply bg-background text-foreground font-sans;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    /* Con `viewport-fit=cover` (index.html) la página llega a los bordes del
+       iPhone: de costado, la isla y las esquinas tapan el contenido. Los fijos
+       de abajo y de los costados suman su propio `env(safe-area-inset-*)`. */
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
   }
   h1,
   h2,

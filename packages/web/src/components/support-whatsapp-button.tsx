@@ -29,7 +29,7 @@ export function SupportWhatsAppButton() {
       title={t('support.whatsapp.label')}
       data-testid="support-whatsapp"
       className={cn(
-        'fixed right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+        'fixed right-[max(1rem,env(safe-area-inset-right))] z-40 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
         isAuthenticated
           ? 'bottom-[calc(9.75rem+env(safe-area-inset-bottom))] md:bottom-[calc(5.25rem+env(safe-area-inset-bottom))]'
           : 'bottom-[calc(1rem+env(safe-area-inset-bottom))]',

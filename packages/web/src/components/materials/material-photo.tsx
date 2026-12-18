@@ -5,16 +5,24 @@ import { toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { checkMaterialPhoto, MATERIAL_PHOTO_ACCEPT } from '@/lib/material-photo';
+import { convertHeicIfNeeded, HEIC_ERROR_KEY } from '@/lib/heic-image';
 
 /**
  * Avisa por qué una foto no sirve y devuelve la que sí. Un solo lugar para el
- * drawer y la fila: los dos eligen archivos con las mismas reglas.
+ * drawer y la fila: los dos eligen archivos con las mismas reglas. Una HEIC se
+ * pasa a JPG si el navegador sabe abrirla (`lib/heic-image.ts`).
  */
 export function useValidMaterialPhoto() {
   const { t } = useTranslation();
 
-  return (file: File | undefined): File | null => {
-    if (!file) return null;
+  return async (picked: File | undefined): Promise<File | null> => {
+    if (!picked) return null;
+    const heic = await convertHeicIfNeeded(picked);
+    if (!heic.ok) {
+      toast.error(t(HEIC_ERROR_KEY));
+      return null;
+    }
+    const file = heic.file;
     const check = checkMaterialPhoto(file);
     if (check === 'ok') return file;
     toast.error(t(check === 'size' ? 'material.photo.tooLarge' : 'material.photo.unsupported'));
@@ -89,10 +97,11 @@ export function MaterialPhotoField({
 
   const shown = previewUrl ?? (removed ? null : (currentUrl ?? null));
 
-  function handleChange(event: ChangeEvent<HTMLInputElement>) {
-    const picked = validate(event.target.files?.[0]);
+  async function handleChange(event: ChangeEvent<HTMLInputElement>) {
+    const chosen = event.target.files?.[0];
     // Permite volver a elegir el mismo archivo después de un rechazo.
     event.target.value = '';
+    const picked = await validate(chosen);
     if (picked) onPick(picked);
   }
 

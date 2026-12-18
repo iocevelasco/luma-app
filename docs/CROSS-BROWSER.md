@@ -50,15 +50,25 @@ prueba de cada release. Investigación completa: `reports/Compatibilidad cross b
 - ESLint frena `requestIdleCallback`/`cancelIdleCallback` sueltos y
   `new Date('YYYY-MM-DD HH:mm')`.
 
-## Pendientes conocidos
+## Pantallas de iPhone, fotos y calendario
 
-- `ui/responsive-dialog.tsx` usa `max-h-[85vh]` en el drawer móvil (adaptador de
-  `components/ui/`: se cambia al migrarlo).
-- `viewport-fit=cover` no está en `index.html`: los `env(safe-area-inset-*)` valen
-  0. Agregarlo exige revisar también los fijos superiores y laterales.
-- Fotos HEIC/HEIF (Android con HEIF activado) se rechazan como tipo inválido.
-- El enlace `webcal://` del feed de calendario no tiene handler en Android.
-- `field-sizing: content` no existe en Safari < 26.2 ni Firefox: el textarea no crece (no rompe).
+- **`viewport-fit=cover`** (`index.html`): la página llega a los bordes. El
+  `body` suma `env(safe-area-inset-left/right)` y cada fijo suma el suyo
+  (`bottom-[calc(…+env(safe-area-inset-bottom))]`,
+  `right-[max(1rem,env(safe-area-inset-right))]`). Un fijo nuevo pegado a un
+  borde lleva su inset.
+- **Drawer móvil** (`ui/responsive-dialog.tsx`): `max-h-[85dvh]` con `85vh` de fallback.
+- **Fotos HEIC/HEIF** (`lib/heic-image.ts`): en fotos de materiales, evidencia y
+  chat se pasan a JPG en el navegador si sabe abrirlas (Safari); si no (Chrome,
+  Firefox), un aviso propio (`common.heicPhoto`). Los comprobantes las rechazan
+  con su aviso (`isHeicFile` / `sniffIsHeic` en `@luma/shared`). El `accept`
+  sigue sin HEIC: así iOS las convierte a JPG solo al elegirlas.
+- **Feed de calendario**: `webcal://` no tiene quien lo abra en Android, así que
+  el botón dice para qué apps es (Apple, Outlook); en Android queda "Añadir a
+  Google Calendar" o copiar la URL.
+- **Textarea que crece**: `field-sizing-content` falta en Safari < 26.2 y
+  Firefox; `useAutosizeFallback` lo hace a mano con `scrollHeight` (en `ui/textarea`
+  y el chat). Un textarea propio con `field-sizing-content` usa el mismo hook.
 
 ## Prueba manual antes de cada release a `main`
 
@@ -67,10 +77,12 @@ iPhone real con Safari y en un Android de gama media con Chrome:
 
 1. Login con contraseña y con Google; abrir el enlace de activación desde WhatsApp.
 2. Abrir el mismo enlace desde Instagram: debe verse el aviso, no el botón de Google.
-3. Crear un gasto con fecha y monto con coma decimal; subir una foto de la cámara.
+3. Crear un gasto con fecha y monto con coma decimal; subir una foto de la cámara
+   (y, en Android, una HEIC desde Archivos: aviso, no error genérico).
 4. Abrir un diálogo/drawer con el teclado arriba: el botón de guardar se alcanza.
 5. Tocar un buscador de combobox: la página no hace zoom.
 6. Cronograma (Gantt) y Tablero: abrir, desplazar, mover una tarea.
 7. Descargar un PDF y un CSV.
 8. Dejar la pestaña en segundo plano 10 minutos y volver: la sesión sigue.
-9. Consola sin errores (Safari: Web Inspector conectado por cable desde un Mac).
+9. iPhone de costado: nada queda debajo de la isla; un textarea largo crece.
+10. Consola sin errores (Safari: Web Inspector conectado por cable desde un Mac).

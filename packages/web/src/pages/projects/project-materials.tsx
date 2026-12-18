@@ -752,10 +752,11 @@ function MaterialRow({
           type="file"
           accept={MATERIAL_PHOTO_ACCEPT}
           className="hidden"
-          onChange={(event) => {
-            const file = validPhoto(event.target.files?.[0]);
+          onChange={async (event) => {
+            const chosen = event.target.files?.[0];
             // Permite volver a elegir el mismo archivo después de un rechazo.
             event.target.value = '';
+            const file = await validPhoto(chosen);
             if (file) uploadPhoto.mutate({ materialId: material.id, file });
           }}
         />

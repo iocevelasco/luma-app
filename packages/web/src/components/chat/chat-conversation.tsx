@@ -16,6 +16,8 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useChatStore, type ChatStoreHook } from '@/lib/chat/chat-store';
 import { useTypewriter } from '@/lib/chat/use-typewriter';
 import { ALLOWED_IMAGE_TYPES, CHAT_LIMITS } from '@/lib/chat/limits';
+import { convertHeicIfNeeded } from '@/lib/heic-image';
+import { useAutosizeFallback } from '@/hooks/use-autosize-fallback';
 import type { ChatMessage } from '@/lib/chat/types';
 import { clampTitle } from '@/lib/chat/content';
 import { cn } from '@/lib/utils';
@@ -178,9 +180,19 @@ export function ChatConversation({
     if (typeof endRef.current?.scrollIntoView === 'function') endRef.current.scrollIntoView({ block: 'end' });
   }, [store.messages]);
 
+  // `field-sizing-content` falta en Safari < 26.2 y Firefox: ahí crece a mano.
+  const composerRef = useAutosizeFallback<HTMLTextAreaElement>(draft);
+
   async function onFiles(e: ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(e.target.files ?? []);
+    const picked = Array.from(e.target.files ?? []);
     e.target.value = '';
+    // Una HEIC se pasa a JPG si el navegador sabe abrirla; si no, la rechaza la validación del store.
+    const files = await Promise.all(
+      picked.map(async (file) => {
+        const heic = await convertHeicIfNeeded(file);
+        return heic.ok ? heic.file : file;
+      }),
+    );
     if (files.length) await store.addFiles(files);
   }
 
@@ -354,6 +366,7 @@ export function ChatConversation({
           )}
         >
           <textarea
+            ref={composerRef}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onKeyDown}
