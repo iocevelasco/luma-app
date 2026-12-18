@@ -81,7 +81,7 @@ export function ProjectAdvisorPage() {
   return (
     <PageLayout width="narrow">
       <Card className="flex flex-col gap-0 overflow-hidden py-0">
-        <ScrollArea className="h-[50vh]">
+        <ScrollArea className="h-[50vh] supports-[height:100dvh]:h-[50dvh]">
           <div className="flex flex-col gap-3 p-4">
             {messages.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">

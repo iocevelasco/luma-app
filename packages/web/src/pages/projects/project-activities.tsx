@@ -68,7 +68,7 @@ import {
 } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useIsMobile } from '@/components/ui/use-mobile';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { OptionPicker } from '@/components/common/option-picker';
 import { SpecialtiesDrawer } from '@/components/projects/custom-specialties-section';
 import { useSpecialtyLabel } from '@/hooks/activities/use-specialty-label';
@@ -723,7 +723,7 @@ function ActivityEvidenceSection({
                   type="button"
                   variant="destructive"
                   size="icon-sm"
-                  className="absolute right-1 top-1 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+                  className="absolute right-1 top-1 transition-opacity [@media(hover:hover)]:opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
                   onClick={() => setDeletingPhotoId(photo.id)}
                   aria-label={t('activity.detail.removeEvidence')}
                 >

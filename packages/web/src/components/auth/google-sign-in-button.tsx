@@ -6,6 +6,7 @@ import {
   renderGoogleButton,
   setGoogleCredentialHandler,
 } from '@/lib/google-identity';
+import { currentIsInAppBrowser } from '@/lib/in-app-browser';
 import { cn } from '@/lib/utils';
 
 interface GoogleSignInButtonProps {
@@ -24,9 +25,24 @@ interface GoogleSignInButtonProps {
  * rectangular, alto `large`, y el ancho de la columna (200 a 400 px), que se
  * vuelve a medir al cambiar el tamaño o el idioma.
  *
- * Si el script no carga no se dibuja nada: queda la contraseña.
+ * Si el script no carga no se dibuja nada: queda la contraseña. Dentro del
+ * navegador de otra app (Instagram, Facebook, una WebView) Google rechaza el
+ * inicio de sesión: en vez del botón, un aviso para abrir el enlace afuera.
  */
-export function GoogleSignInButton({
+export function GoogleSignInButton(props: GoogleSignInButtonProps) {
+  const { t } = useTranslation();
+  const [inApp] = useState(currentIsInAppBrowser);
+  if (inApp) {
+    return (
+      <p className={cn('text-center text-xs text-muted-foreground', props.className)}>
+        {t('auth.google.inAppBrowser')}
+      </p>
+    );
+  }
+  return <GoogleButtonFrame {...props} />;
+}
+
+function GoogleButtonFrame({
   clientId,
   text,
   onCredential,

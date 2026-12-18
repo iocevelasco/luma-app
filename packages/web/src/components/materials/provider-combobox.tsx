@@ -109,6 +109,8 @@ export function ProviderCombobox({
             value={search}
             onValueChange={setSearch}
             placeholder={t('material.provider.search')}
+            // 16px en móvil: con menos, iOS hace zoom al enfocar y no lo deshace.
+            className="text-base md:text-sm"
           />
           <CommandList>
             <CommandEmpty>

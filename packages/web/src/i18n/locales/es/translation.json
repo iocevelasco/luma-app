@@ -498,7 +498,8 @@
       "createPassword": "Crear contraseña",
       "emailNeedsPassword": "Para cambiar el correo necesitás una contraseña. Creala en la tarjeta de contraseña.",
       "forgotHint": "¿No recuerdas la contraseña?",
-      "forgotAction": "Recupérala"
+      "forgotAction": "Recupérala",
+      "inAppBrowser": "Para entrar con Google, abrí este enlace en Safari o Chrome (menú … → Abrir en el navegador). Con tu contraseña podés entrar desde acá."
     },
     "calendarFeed": {
       "title": "Calendario",
