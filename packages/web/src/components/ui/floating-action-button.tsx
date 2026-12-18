@@ -65,7 +65,7 @@ export function FloatingActionButton({
   return (
     <div
       className={cn(
-        'fixed right-4 z-40 flex items-center gap-2',
+        'fixed right-[max(1rem,env(safe-area-inset-right))] z-40 flex items-center gap-2',
         // La barra flota: 0.75rem de aire abajo + 4rem de alto + 0.75rem de aire
         // arriba. Con los 5rem de antes el botón se apoyaba encima del borde.
         'bottom-[calc(5.5rem+env(safe-area-inset-bottom))]',

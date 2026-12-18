@@ -212,6 +212,18 @@ case "$REL" in
     ;;
 esac
 
+# ── 14. Cross-browsing: alto de pantalla y zoom de iOS ──────────────────────
+# `vh` en iOS incluye la barra de Safari: un drawer o una pantalla a 100vh deja
+# el pie debajo. Vale `h-screen` con `supports-[height:100dvh]:h-dvh` en la
+# misma línea. Los globals sueltos y las fechas con espacio los frena ESLint.
+case "$REL" in
+  packages/web/src/components/ui/*) ;;
+  packages/web/src/*.tsx|packages/landing/src/*.tsx)
+    VH=$(grep -nE '(^|[ "'"'"'`:])(h|min-h|max-h)-(screen|\[[0-9]+vh\])' "$FILE" | grep -v 'dvh' || true)
+    [ -n "$VH" ] && add "Alto en vh — en iOS incluye la barra de Safari. Usá dvh (con el vh como fallback: \`h-screen supports-[height:100dvh]:h-dvh\`). Ver CLAUDE.md, Cross-browsing:"$'\n'"$(lines "$VH")"
+    ;;
+esac
+
 if [ -n "$FINDINGS" ]; then
   printf 'Revisión automática de %s:\n\n%s' "$REL" "$FINDINGS" >&2
   exit 2

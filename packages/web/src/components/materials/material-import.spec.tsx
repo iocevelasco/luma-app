@@ -20,7 +20,7 @@ const mutate = vi.fn();
 vi.mock('@/hooks/materials/use-material-queries', () => ({
   useBulkCreateMaterials: () => ({ mutate, reset: vi.fn(), isPending: false, error: null }),
 }));
-vi.mock('@/components/ui/use-mobile', () => ({ useIsMobile: () => false }));
+vi.mock('@/hooks/use-mobile', () => ({ useIsMobile: () => false }));
 
 const { act } = await import('@testing-library/react');
 const { MaterialImportButton } = await import('./material-import');

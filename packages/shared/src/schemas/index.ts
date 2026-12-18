@@ -143,3 +143,4 @@ export * from './platform.js';
 export * from './campaign.js';
 export * from './feedback.js';
 export * from './inventory.js';
+export * from './client-error.js';

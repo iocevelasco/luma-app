@@ -62,9 +62,10 @@ export function ResponsiveDialog({
   if (isMobile) {
     return (
       <Drawer open={open} onOpenChange={onOpenChange} direction="bottom" modal={modal}>
-        {/* 85vh y no 100: dejar ver un poco del fondo es lo que comunica que
-            esto se cierra deslizando hacia abajo. */}
-        <DrawerContent className={cn('max-h-[85vh]', className)}>
+        {/* 85 y no 100: dejar ver un poco del fondo es lo que comunica que
+            esto se cierra deslizando hacia abajo. En dvh: en iOS el vh incluye
+            la barra de Safari y el pie del drawer quedaba debajo. */}
+        <DrawerContent className={cn('max-h-[85vh] supports-[height:100dvh]:max-h-[85dvh]', className)}>
           <DrawerHeader className={hideHeader ? 'sr-only' : 'text-left'}>
             <DrawerTitle>{title}</DrawerTitle>
             {description ? <DrawerDescription>{description}</DrawerDescription> : null}

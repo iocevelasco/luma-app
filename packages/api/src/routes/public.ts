@@ -5,6 +5,7 @@ import {
   getCalendarFeed,
   getCampaignImage,
   getPublicConfig,
+  reportClientError,
   unsubscribe,
   unsubscribePage,
 } from '../controllers/index.js';
@@ -34,7 +35,25 @@ const calendarFeedLimiter =
       })
     : (_req: Request, _res: Response, next: NextFunction) => next();
 
+/**
+ * Reportes de errores del navegador: sin sesión, así que el límite es por IP.
+ * Una pestaña rota no manda más de 10 por página (`lib/error-reporter.ts`); esto
+ * frena a quien lo use para llenar los logs.
+ */
+const clientErrorLimiter =
+  process.env.NODE_ENV === 'production'
+    ? rateLimit({
+        windowMs: 15 * 60 * 1000,
+        max: 20,
+        standardHeaders: true,
+        legacyHeaders: false,
+        // Pasado el límite se descarta en silencio: el navegador no espera respuesta.
+        handler: (_req, res) => res.status(204).end(),
+      })
+    : (_req: Request, _res: Response, next: NextFunction) => next();
+
 publicRouter.get('/config', getPublicConfig);
+publicRouter.post('/client-errors', clientErrorLimiter, reportClientError);
 publicRouter.get('/calendar/:token.ics', calendarFeedLimiter, getCalendarFeed);
 publicRouter.get('/campaigns/:id/image', getCampaignImage);
 publicRouter.get('/unsubscribe', unsubscribePage);

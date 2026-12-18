@@ -123,7 +123,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from '@/components/ui/drawer';
-import { useIsMobile } from '@/components/ui/use-mobile';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { MOBILE_ROW, MOBILE_ROW_LIST, MOBILE_SECTION, MOBILE_SECTIONS } from '@/lib/mobile-list-density';
 
 const MATERIAL_STATUSES: MaterialStatus[] = ['pendiente', 'solicitado', 'comprado', 'en_obra'];
@@ -752,10 +752,11 @@ function MaterialRow({
           type="file"
           accept={MATERIAL_PHOTO_ACCEPT}
           className="hidden"
-          onChange={(event) => {
-            const file = validPhoto(event.target.files?.[0]);
+          onChange={async (event) => {
+            const chosen = event.target.files?.[0];
             // Permite volver a elegir el mismo archivo después de un rechazo.
             event.target.value = '';
+            const file = await validPhoto(chosen);
             if (file) uploadPhoto.mutate({ materialId: material.id, file });
           }}
         />

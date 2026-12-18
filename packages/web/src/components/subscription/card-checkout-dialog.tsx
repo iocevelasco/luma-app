@@ -83,7 +83,7 @@ export function CardCheckoutDialog({
       onOpenChange={(open) => !open && onClose()}
       title={t('subscription.cardCheckout.title')}
       description={t('subscription.cardCheckout.description')}
-      className="max-h-[92vh] overflow-y-auto sm:max-w-xl"
+      className="max-h-[92vh] supports-[height:100dvh]:max-h-[92dvh] overflow-y-auto sm:max-w-xl"
       // Stripe abre el captcha y el 3D Secure en capas propias, fuera del modal.
       modal={false}
     >

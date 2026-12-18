@@ -15,7 +15,7 @@ export function DashboardBottomNav() {
   return (
     <nav
       aria-label={t('layout.openMenu')}
-      className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-border bg-card pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] md:hidden"
     >
       {DASHBOARD_DESTINATIONS.map(({ labelKey, to, icon: Icon, testId, prefix }) => (
         <NavLink

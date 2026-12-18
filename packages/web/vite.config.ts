@@ -2,6 +2,7 @@ import { defineConfig, Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import { readFileSync, writeFileSync } from 'fs';
+import { BROWSER_TARGETS } from '../../shared/browser-targets';
 
 // Leer la versión del package.json
 const packageJson = JSON.parse(readFileSync(path.resolve(__dirname, './package.json'), 'utf-8'));
@@ -113,6 +114,9 @@ export default defineConfig(() => ({
   build: {
     outDir: 'dist',
     sourcemap: true,
+    // Piso de navegadores (docs/CROSS-BROWSER.md): el mismo de Tailwind v4, que
+    // por debajo no dibuja bien. Vite sólo baja sintaxis: no agrega polyfills.
+    target: BROWSER_TARGETS,
   },
 }));
 

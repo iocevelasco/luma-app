@@ -44,7 +44,8 @@
     "notFoundBody": "La dirección que abriste no existe o cambió.",
     "goHome": "Ir al inicio",
     "showPassword": "Mostrar contraseña",
-    "hidePassword": "Ocultar contraseña"
+    "hidePassword": "Ocultar contraseña",
+    "heicPhoto": "Esa foto está en formato HEIC y este navegador no la puede convertir. Elegila desde Fotos o exportala como JPG y volvé a subirla."
   },
   "support": {
     "whatsapp": {
@@ -498,7 +499,8 @@
       "createPassword": "Crear contraseña",
       "emailNeedsPassword": "Para cambiar el correo necesitás una contraseña. Creala en la tarjeta de contraseña.",
       "forgotHint": "¿No recuerdas la contraseña?",
-      "forgotAction": "Recupérala"
+      "forgotAction": "Recupérala",
+      "inAppBrowser": "Para entrar con Google, abrí este enlace en Safari o Chrome (menú … → Abrir en el navegador). Con tu contraseña podés entrar desde acá."
     },
     "calendarFeed": {
       "title": "Calendario",
@@ -509,7 +511,7 @@
       "copy": "Copiar",
       "copied": "Copiado",
       "addToGoogle": "Agregar a Google Calendar",
-      "openCalendarApp": "Abrir en mi app de calendario",
+      "openCalendarApp": "Abrir en Calendario de Apple u Outlook",
       "activeSince": "Tenés un calendario activo desde el {{date}}. Si perdiste el enlace, creá uno nuevo.",
       "caveats": [
         "Quien tenga el enlace puede ver tu calendario: no lo compartas.",

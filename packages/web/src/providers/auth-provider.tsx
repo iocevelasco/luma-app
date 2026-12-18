@@ -8,6 +8,7 @@ import { apiClient } from '@/lib/api-client';
 import { notifyNativeSessionEnded } from '@/lib/native-bridge';
 import { ROUTES } from '@/lib/routes';
 import { clearDriveToken } from '@/lib/google-drive';
+import { safeStorage } from '@/lib/safe-storage';
 
 interface AuthContextValue {
   user: AuthResponse['user'] | null;
@@ -51,7 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     // Check if 1 month has passed since session start
-    const sessionStartTime = localStorage.getItem(SESSION_START_KEY);
+    const sessionStartTime = safeStorage.getItem(SESSION_START_KEY);
     if (sessionStartTime) {
       const startTime = parseInt(sessionStartTime, 10);
       const now = Date.now();
@@ -88,7 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    * una sesión indefinidamente. Vencido el tope, se vuelve a pedir contraseña.
    */
   const hasExceededSessionCap = useCallback((): boolean => {
-    const sessionStartTime = localStorage.getItem(SESSION_START_KEY);
+    const sessionStartTime = safeStorage.getItem(SESSION_START_KEY);
     if (!sessionStartTime) return false;
     return Date.now() - parseInt(sessionStartTime, 10) >= SESSION_DURATION;
   }, []);
@@ -101,9 +102,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     notifyNativeSessionEnded();
     setTokenState(null);
     setUser(null);
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(USER_KEY);
-    localStorage.removeItem(SESSION_START_KEY);
+    safeStorage.removeItem(TOKEN_KEY);
+    safeStorage.removeItem(USER_KEY);
+    safeStorage.removeItem(SESSION_START_KEY);
     useUserStore.getState().clearUser();
     // El permiso de Drive vive en memoria y cerrar sesión no recarga la página:
     // sin esto, quien entre después en la misma pestaña usaría el Drive de la
@@ -128,7 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Check session validity every 5 minutes
     sessionCheckIntervalRef.current = setInterval(() => {
       void (async () => {
-        const storedToken = localStorage.getItem(TOKEN_KEY);
+        const storedToken = safeStorage.getItem(TOKEN_KEY);
 
         if (storedToken && checkSessionValidity(storedToken)) return;
 
@@ -160,8 +161,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
 
     const restore = async () => {
-      const storedToken = localStorage.getItem(TOKEN_KEY);
-      const storedUser = localStorage.getItem(USER_KEY);
+      const storedToken = safeStorage.getItem(TOKEN_KEY);
+      const storedUser = safeStorage.getItem(USER_KEY);
 
       if (!storedToken || !storedUser) {
         if (!cancelled) setIsLoading(false);
@@ -194,8 +195,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(parsedUser);
 
         // Ensure session start time is set
-        if (!localStorage.getItem(SESSION_START_KEY)) {
-          localStorage.setItem(SESSION_START_KEY, Date.now().toString());
+        if (!safeStorage.getItem(SESSION_START_KEY)) {
+          safeStorage.setItem(SESSION_START_KEY, Date.now().toString());
         }
 
         // Setup periodic session check
@@ -246,19 +247,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const setToken = (newToken: string | null) => {
     setTokenState(newToken);
     if (newToken) {
-      localStorage.setItem(TOKEN_KEY, newToken);
+      safeStorage.setItem(TOKEN_KEY, newToken);
     } else {
-      localStorage.removeItem(TOKEN_KEY);
+      safeStorage.removeItem(TOKEN_KEY);
     }
   };
 
   const login = (newToken: string, newUser: AuthResponse['user']) => {
     setToken(newToken);
     setUser(newUser);
-    localStorage.setItem(USER_KEY, JSON.stringify(newUser));
+    safeStorage.setItem(USER_KEY, JSON.stringify(newUser));
     
     // Set session start time
-    localStorage.setItem(SESSION_START_KEY, Date.now().toString());
+    safeStorage.setItem(SESSION_START_KEY, Date.now().toString());
     
     // Setup periodic session check
     setupSessionCheck(newToken);
@@ -269,7 +270,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const updateUser = (nextUser: AuthResponse['user']) => {
     setUser(nextUser);
-    localStorage.setItem(USER_KEY, JSON.stringify(nextUser));
+    safeStorage.setItem(USER_KEY, JSON.stringify(nextUser));
     useUserStore.getState().setUser(nextUser);
   };
 

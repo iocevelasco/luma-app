@@ -128,6 +128,12 @@ export function checkAndInvalidateOnVersionChange(): boolean {
  * Debe ser llamado al inicio de la aplicación
  */
 export function initializeVersionManager(): void {
-  checkAndInvalidateOnVersionChange();
+  // Con el storage bloqueado (datos de sitios bloqueados, WebViews) no hay nada
+  // que invalidar, y tirar acá dejaría la app en blanco al arrancar.
+  try {
+    checkAndInvalidateOnVersionChange();
+  } catch (error) {
+    console.warn('[VERSION] localStorage no disponible', error);
+  }
 }
 

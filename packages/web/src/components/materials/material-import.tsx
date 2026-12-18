@@ -7,7 +7,7 @@ import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { Spinner } from '@/components/ui/spinner';
 import { useReadSheet, type ReadSheet } from '@/hooks/google-drive/use-read-sheet';
 import { useBulkCreateMaterials } from '@/hooks/materials/use-material-queries';
-import { useIsMobile } from '@/components/ui/use-mobile';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { planMaterialImport, type ImportPlan } from '@/lib/material-import';
 
 /** Cuántas filas se muestran en la vista previa: alcanza para ver si se leyó bien. */

@@ -31,6 +31,7 @@ import { useTranslation } from 'react-i18next';
 import { usePinnedWhileOpen } from '@/hooks/use-pinned-while-open';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { toast } from '@/lib/toast';
+import { convertHeicIfNeeded, HEIC_ERROR_KEY } from '@/lib/heic-image';
 import { ResponsibleField } from '@/components/activities/responsible-field';
 import { SpecialtyLabel } from '@/components/activities/specialty-label';
 import { ActivityFilterControls, ActiveFiltersNotice } from '@/components/activities/activity-filter-bar';
@@ -68,7 +69,7 @@ import {
 } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useIsMobile } from '@/components/ui/use-mobile';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { OptionPicker } from '@/components/common/option-picker';
 import { SpecialtiesDrawer } from '@/components/projects/custom-specialties-section';
 import { useSpecialtyLabel } from '@/hooks/activities/use-specialty-label';
@@ -674,11 +675,18 @@ function ActivityEvidenceSection({
   const deleteEvidence = useDeleteActivityEvidence(projectId, activity.id);
   const [deletingPhotoId, setDeletingPhotoId] = useState<string | null>(null);
 
-  function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
+  async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     // Permite volver a elegir el mismo archivo después de un error.
     event.target.value = '';
-    if (file) uploadEvidence.mutate(file);
+    if (!file) return;
+    // Una HEIC se pasa a JPG si el navegador sabe abrirla; si no, se avisa por qué.
+    const heic = await convertHeicIfNeeded(file);
+    if (!heic.ok) {
+      toast.error(t(HEIC_ERROR_KEY));
+      return;
+    }
+    uploadEvidence.mutate(heic.file);
   }
 
   return (
@@ -723,7 +731,7 @@ function ActivityEvidenceSection({
                   type="button"
                   variant="destructive"
                   size="icon-sm"
-                  className="absolute right-1 top-1 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+                  className="absolute right-1 top-1 transition-opacity [@media(hover:hover)]:opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
                   onClick={() => setDeletingPhotoId(photo.id)}
                   aria-label={t('activity.detail.removeEvidence')}
                 >
