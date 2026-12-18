@@ -49,7 +49,7 @@ export function RouteError({ error, resetErrorBoundary }: RouteErrorProps) {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
+    <div className="min-h-screen supports-[height:100dvh]:min-h-dvh flex items-center justify-center p-4">
       <Card className="w-full max-w-md">
         <CardHeader>
           <div className="flex items-center gap-2">

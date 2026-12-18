@@ -30,7 +30,11 @@ export function feedLanguage(language: string | undefined): CalendarFeedLanguage
   return 'es-ES';
 }
 
-/** `webcal://` abre la app de calendario del sistema (Apple, Outlook). */
+/**
+ * `webcal://` abre la app de calendario del sistema en iPhone, Mac y Windows
+ * con Outlook. Android no tiene quien lo abra: por eso el botón dice para qué
+ * apps es, y en Android queda "Añadir a Google Calendar" o copiar la URL.
+ */
 export function webcalUrl(url: string): string {
   return url.replace(/^https?:\/\//, 'webcal://');
 }

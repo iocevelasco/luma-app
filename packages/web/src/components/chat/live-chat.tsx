@@ -65,7 +65,7 @@ export function LiveChat({ insideProject = false }: { insideProject?: boolean })
       {/* Esquina inferior derecha. En mobile va chico y en la misma línea que el grupo de acciones de la pantalla (`PageLayout`): mismo `bottom`, con o sin barra inferior. */}
       <span
         className={cn(
-          'fixed end-4 z-40 md:end-8 md:bottom-8',
+          'fixed end-[max(1rem,env(safe-area-inset-right))] z-40 md:end-8 md:bottom-8',
           insideProject
             ? 'bottom-[calc(1rem+env(safe-area-inset-bottom))]'
             : 'bottom-[calc(5rem+env(safe-area-inset-bottom))]',

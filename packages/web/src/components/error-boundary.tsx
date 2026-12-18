@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { RouteError } from '@/components/routes/route-error';
+import { reportError } from '@/lib/error-reporter';
 
 /**
  * Contiene los errores de render para que no se lleven puesta la app entera.
@@ -49,6 +50,7 @@ export class ErrorBoundary extends Component<Props, State> {
       error,
       info.componentStack,
     );
+    reportError({ kind: 'boundary', error });
   }
 
   componentDidUpdate(prev: Props) {

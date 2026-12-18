@@ -327,6 +327,15 @@ nunca con user-agent.
 - **Fechas**: `new Date('2026-08-13 10:00')` da `Invalid Date` en Safari. Siempre
   ISO 8601 con `T`; un día suelto es `YYYY-MM-DD` como string, no `Date`.
 - **CSS**: `100vh` en iOS incluye la barra; usá `100dvh`.
+- **Piso**: Safari/iOS 16.4, Chrome 111, Firefox 114 (el de Tailwind v4), en
+  `shared/browser-targets.ts` como `build.target`. Vite no agrega polyfills.
+- **Storage de sesión** por `safeStorage` (`lib/safe-storage.ts`), nunca
+  `localStorage` directo: bloqueado, tira y deja la app en blanco.
+- **Inputs a 16px en móvil** (`text-base md:text-sm`): con menos, iOS hace zoom.
+  Nada que se toque queda `opacity-0` en táctil: el `hover:` no existe ahí.
+- La única detección por user-agent es `lib/in-app-browser.ts` (WebViews de
+  Instagram/Facebook, donde Google no deja entrar).
+- Por qué, pendientes y prueba manual de release: `docs/CROSS-BROWSER.md`.
 - Una feature nueva no está terminada hasta que carga sin errores de consola en
   Chromium.
 

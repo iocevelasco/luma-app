@@ -173,6 +173,8 @@ export function OptionPicker({
               setCreateError(null);
             }}
             placeholder={t('optionPicker.searchPlaceholder')}
+            // 16px en móvil: con menos, iOS hace zoom al enfocar y no lo deshace.
+            className="text-base md:text-sm"
           />
           <CommandList>
             <CommandEmpty>{canCreate ? null : t('optionPicker.empty')}</CommandEmpty>

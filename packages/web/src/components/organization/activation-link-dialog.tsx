@@ -97,7 +97,7 @@ function ActivationLinkBody({ link, onClose }: { link: ActivationLink; onClose: 
             ref={inputRef}
             readOnly
             value={link.url}
-            className="font-mono text-sm"
+            className="font-mono text-base md:text-sm"
             onFocus={(event) => selectAll(event.currentTarget)}
           />
           <Button type="button" variant="outline" onClick={() => void copy()}>

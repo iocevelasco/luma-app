@@ -51,7 +51,7 @@ import {
   useRejectActivity,
 } from '@/hooks/activities/use-activity-queries';
 import { useAssignableCrew, useCrewMembers } from '@/hooks/crew/use-crew-queries';
-import { useIsMobile } from '@/components/ui/use-mobile';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { useProjectCapabilities } from '@/hooks/projects/use-project-capabilities';
 import { useDateLocale } from '@/hooks/use-date-locale';
 import { crewOptionLabel } from '@/lib/assignable-crew';

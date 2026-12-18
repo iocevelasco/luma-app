@@ -23,6 +23,27 @@ export default tseslint.config(
     },
   },
   {
+    // Cross-browsing (CLAUDE.md): las trampas que voltean una pantalla entera en
+    // Safari/iOS y que ni TypeScript ni el build detectan.
+    files: ['packages/web/src/**', 'packages/landing/src/**'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        ...['requestIdleCallback', 'cancelIdleCallback'].map((name) => ({
+          name,
+          message: `${name} no existe en Safari: \`typeof window.${name} === 'function'\` y un fallback con setTimeout.`,
+        })),
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "NewExpression[callee.name='Date'] > Literal[value=/^\\d{4}-\\d{2}-\\d{2} /]",
+          message: "Safari da Invalid Date con 'YYYY-MM-DD HH:mm': usá ISO 8601 con 'T'.",
+        },
+      ],
+    },
+  },
+  {
     // Código de shadcn/ui, pegado tal cual del generador. Se deja como viene
     // para que una actualización del upstream sea una copia y no un merge.
     files: ['**/components/ui/**'],

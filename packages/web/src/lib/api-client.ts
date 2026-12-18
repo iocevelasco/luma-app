@@ -9,6 +9,7 @@
 import { getApiBaseUrl } from '@luma/shared';
 import { notifyNativeSessionEnded } from './native-bridge';
 import { ROUTES } from './routes';
+import { safeStorage } from './safe-storage';
 
 interface RequestConfig extends RequestInit {
   skipAuth?: boolean;
@@ -242,7 +243,7 @@ class ApiClient {
         const accessToken = body?.data?.accessToken;
         if (typeof accessToken !== 'string' || !accessToken) return null;
 
-        localStorage.setItem(TOKEN_KEY, accessToken);
+        safeStorage.setItem(TOKEN_KEY, accessToken);
         this.tokenRefreshedHandler?.(accessToken);
         return accessToken;
       } catch {
@@ -258,12 +259,12 @@ class ApiClient {
   }
 
   private getToken(): string | null {
-    return localStorage.getItem(TOKEN_KEY);
+    return safeStorage.getItem(TOKEN_KEY);
   }
 
   private handleUnauthorized(): void {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(USER_KEY);
+    safeStorage.removeItem(TOKEN_KEY);
+    safeStorage.removeItem(USER_KEY);
 
     // Public routes must never be redirected — they don't need auth
     if (isPublicRoute(window.location.pathname)) return;
