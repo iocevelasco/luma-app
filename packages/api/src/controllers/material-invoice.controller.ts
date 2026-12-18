@@ -3,7 +3,10 @@ import {
   createMaterialInvoiceSchema,
   type MaterialInvoiceRef,
 } from '@luma/shared';
-import { RECEIPT_MIME_TO_EXTENSION } from '../middleware/receipt-upload.middleware.js';
+import {
+  resolveReceiptType,
+  unsupportedReceiptMessage,
+} from '../middleware/receipt-upload.middleware.js';
 import { Expense, type IExpense } from '../models/Expense.js';
 import { MaterialItem } from '../models/MaterialItem.js';
 import type { IProject } from '../models/Project.js';
@@ -11,7 +14,7 @@ import { Provider } from '../models/Provider.js';
 import { visibleProviderFilter } from '../services/directory.service.js';
 import {
   deleteObject,
-  signObjectUrl,
+  signObjectUrlOrNull,
   StorageNotConfiguredError,
   uploadProjectDocument,
 } from '../services/storage.service.js';
@@ -68,7 +71,7 @@ export async function toInvoiceRef(req: Request, expense: IExpense): Promise<Mat
   return {
     id: String(expense._id),
     fileName: expense.receipt?.fileName ?? '',
-    url: expense.receipt ? await signObjectUrl(expense.receipt.key) : null,
+    url: expense.receipt ? await signObjectUrlOrNull(expense.receipt.key) : null,
     canDelete: canDeleteInvoice(req, expense),
   };
 }
@@ -112,9 +115,10 @@ export const createMaterialInvoice = wrap(async (req, res) => {
   if (!parsed.success) throw badRequest('Datos inválidos', parsed.error.issues);
 
   const file = req.file;
-  if (!file) throw badRequest('Adjuntá la factura: un PDF o una foto.');
-  const extension = RECEIPT_MIME_TO_EXTENSION[file.mimetype];
-  if (!extension) throw badRequest('Formato no soportado. Sube un PDF o una imagen .jpg, .png o .webp.');
+  if (!file) throw badRequest('Adjunta la factura: un PDF o una foto.');
+  const receiptType = resolveReceiptType(file);
+  if (!receiptType) throw badRequest(unsupportedReceiptMessage(file));
+  const { contentType, extension } = receiptType;
 
   const project = req.project as IProject;
   const { materialIds, providerId, markBought, ...money } = parsed.data;
@@ -152,7 +156,7 @@ export const createMaterialInvoice = wrap(async (req, res) => {
     ({ key } = await uploadProjectDocument({
       projectId: String(project._id),
       buffer: file.buffer,
-      contentType: file.mimetype,
+      contentType,
       extension,
     }));
   } catch (error) {
@@ -171,7 +175,7 @@ export const createMaterialInvoice = wrap(async (req, res) => {
     receipt: {
       key,
       fileName: file.originalname,
-      contentType: file.mimetype,
+      contentType,
       sizeBytes: file.size,
     },
     registeredBy: req.user.sub,

@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   createMaterialInvoiceSchema,
-  DOCUMENT_MAX_BYTES,
-  DOCUMENT_MIME_TYPES,
+  DOCUMENT_ACCEPT,
   type CreateMaterialInvoiceInput,
   type MaterialItem,
 } from '@luma/shared';
@@ -21,6 +20,7 @@ import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useCreateMaterialInvoice } from '@/hooks/materials/use-material-queries';
 import { useProviders } from '@/hooks/providers/use-provider-queries';
 import { supplierName } from '@/lib/materials';
+import { checkReceiptFile, RECEIPT_ERROR_KEY } from '@/lib/receipt-file';
 import { formatFileSize } from '@/lib/utils';
 import { numberField } from '@/lib/form-fields';
 
@@ -98,20 +98,19 @@ export function MaterialInvoiceDialog({
   const needsRate = Boolean(currency) && currency?.toUpperCase() !== projectCurrency.toUpperCase();
   const errors = form.formState.errors;
 
-  function handleFile(selected: File | null) {
+  function handleFile(input: HTMLInputElement) {
+    const selected = input.files?.[0] ?? null;
+    // Se vacía para que volver a elegir el mismo archivo después de un error
+    // dispare `change` otra vez (Chrome y Safari no lo hacen si no cambió).
+    input.value = '';
+    if (!selected) return;
     setFileError(null);
-    if (!selected) return setReceipt(null);
-    // Se valida acá además de en la API: subir 20MB para que el servidor diga
-    // que no es desperdiciar la conexión de alguien que está en la obra.
-    if (!DOCUMENT_MIME_TYPES.includes(selected.type)) {
+    const checked = checkReceiptFile(selected);
+    if (!checked.ok) {
       setReceipt(null);
-      return setFileError(t('finance.errors.receiptType'));
+      return setFileError(t(RECEIPT_ERROR_KEY[checked.reason]));
     }
-    if (selected.size > DOCUMENT_MAX_BYTES) {
-      setReceipt(null);
-      return setFileError(t('finance.errors.receiptSize'));
-    }
-    setReceipt(selected);
+    setReceipt(checked.file);
   }
 
   return (
@@ -150,9 +149,9 @@ export function MaterialInvoiceDialog({
               ref={fileInputRef}
               id="invoice-file"
               type="file"
-              accept={DOCUMENT_MIME_TYPES.join(',')}
+              accept={DOCUMENT_ACCEPT}
               className="sr-only"
-              onChange={(event) => handleFile(event.target.files?.[0] ?? null)}
+              onChange={(event) => handleFile(event.currentTarget)}
             />
             <Button
               type="button"

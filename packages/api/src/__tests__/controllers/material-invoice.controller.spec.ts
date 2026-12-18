@@ -21,6 +21,7 @@ vi.mock('../../services/directory.service.js', () => ({
 vi.mock('../../services/storage.service.js', () => ({
   uploadProjectDocument: vi.fn().mockResolvedValue({ key: 'k-1' }),
   signObjectUrl: vi.fn().mockResolvedValue('https://signed'),
+  signObjectUrlOrNull: vi.fn().mockResolvedValue('https://signed'),
   deleteObject: vi.fn(),
   StorageNotConfiguredError: class StorageNotConfiguredError extends Error {},
 }));
@@ -53,7 +54,7 @@ function mockRes(): Response {
   return res;
 }
 
-const PDF = { mimetype: 'application/pdf', originalname: 'factura.pdf', size: 1200, buffer: Buffer.from('x') };
+const PDF = { mimetype: 'application/pdf', originalname: 'factura.pdf', size: 1200, buffer: Buffer.from('%PDF-1.4\n') };
 
 function createReq(body: Record<string, unknown> = {}, file: unknown = PDF, canExpense = false): Request {
   return {
@@ -111,6 +112,37 @@ describe('createMaterialInvoice', () => {
     const next = mockNext();
     await createMaterialInvoice(createReq({}, null), mockRes(), next);
     expect(thrownBy(next)).toMatchObject({ code: 'VALIDATION', status: 400 });
+    expect(uploadProjectDocument).not.toHaveBeenCalled();
+  });
+
+  it('acepta un PDF que el navegador mandó sin tipo (Windows, Android, iCloud) y lo guarda como PDF', async () => {
+    vi.mocked(MaterialItem.find).mockResolvedValue([material(A, 'comprado'), material(B, 'en_obra')] as never);
+    const res = mockRes();
+    const next = mockNext();
+    const file = { ...PDF, mimetype: 'application/octet-stream' };
+
+    await createMaterialInvoice(createReq({}, file), res, next);
+
+    expect(next).not.toHaveBeenCalled();
+    expect(uploadProjectDocument).toHaveBeenCalledWith(
+      expect.objectContaining({ contentType: 'application/pdf', extension: '.pdf' }),
+    );
+    expect(res.status).toHaveBeenCalledWith(201);
+  });
+
+  it('400 con una foto HEIC, con un mensaje que dice qué hacer, y no sube nada', async () => {
+    const next = mockNext();
+    const heic = {
+      mimetype: 'image/jpeg',
+      originalname: 'IMG_0001.jpg',
+      size: 2000,
+      buffer: Buffer.from('\0\0\0\x18ftypheic\0\0\0\0', 'latin1'),
+    };
+
+    await createMaterialInvoice(createReq({}, heic), mockRes(), next);
+
+    expect(thrownBy(next)).toMatchObject({ code: 'VALIDATION', status: 400 });
+    expect((thrownBy(next) as unknown as Error).message).toContain('HEIC');
     expect(uploadProjectDocument).not.toHaveBeenCalled();
   });
 

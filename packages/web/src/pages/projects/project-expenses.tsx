@@ -5,8 +5,7 @@ import {
   createExpenseSchema,
   EXPENSE_CATEGORIES,
   PAYMENT_METHOD_OPTIONS,
-  DOCUMENT_MAX_BYTES,
-  DOCUMENT_MIME_TYPES,
+  DOCUMENT_ACCEPT,
   type CreateExpenseInput,
   type Expense,
   type ExpenseCategory,
@@ -85,6 +84,7 @@ import {
   type ExpenseGroupBy,
 } from '@/lib/expenses-view';
 import { formatMoney } from '@/lib/format-money';
+import { checkReceiptFile, RECEIPT_ERROR_KEY } from '@/lib/receipt-file';
 import { cn, formatFileSize } from '@/lib/utils';
 import { numberField } from '@/lib/form-fields';
 import { sortPaymentMethods } from '@/lib/payment-methods';
@@ -139,25 +139,19 @@ function NewExpenseDrawer({
     if (fileInputRef.current) fileInputRef.current.value = '';
   }
 
-  function handleFile(selected: File | null) {
-    if (!selected) {
+  function handleFile(input: HTMLInputElement) {
+    const selected = input.files?.[0] ?? null;
+    // Se vacía para que volver a elegir el mismo archivo después de un error
+    // dispare `change` otra vez (Chrome y Safari no lo hacen si no cambió).
+    input.value = '';
+    if (!selected) return;
+    const checked = checkReceiptFile(selected);
+    if (!checked.ok) {
       setReceipt(null);
-      setFileError(null);
+      setFileError(t(RECEIPT_ERROR_KEY[checked.reason]));
       return;
     }
-    // Se valida acá además de en la API: subir 20MB para que el servidor diga
-    // que no es desperdiciar la conexión de alguien que está en la obra.
-    if (!DOCUMENT_MIME_TYPES.includes(selected.type)) {
-      setReceipt(null);
-      setFileError(t('finance.errors.receiptType'));
-      return;
-    }
-    if (selected.size > DOCUMENT_MAX_BYTES) {
-      setReceipt(null);
-      setFileError(t('finance.errors.receiptSize'));
-      return;
-    }
-    setReceipt(selected);
+    setReceipt(checked.file);
     setFileError(null);
   }
 
@@ -365,9 +359,9 @@ function NewExpenseDrawer({
             ref={fileInputRef}
             id="expense-receipt"
             type="file"
-            accept={DOCUMENT_MIME_TYPES.join(',')}
+            accept={DOCUMENT_ACCEPT}
             className="sr-only"
-            onChange={(event) => handleFile(event.target.files?.[0] ?? null)}
+            onChange={(event) => handleFile(event.currentTarget)}
           />
           <Button
             type="button"
