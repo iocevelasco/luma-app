@@ -324,8 +324,13 @@ export async function summaryFor(
     resolvePricing(pricingFor(facts, now)),
     currentPlan(),
   ]);
-  // Lo que ofrece la pantalla se paga hoy: rige la promo de un período que arranca ahora.
-  const discount = promoDiscountFor(facts, now, now);
+  // La promo del período que se cobraría: en la prueba se puede activar hoy; si no,
+  // el próximo período arranca cuando termina lo cubierto (igual que `quoteNextPeriod`).
+  const discount = promoDiscountFor(
+    facts,
+    state.status === 'prueba' ? now : nextPeriodStart(facts, now),
+    now,
+  );
 
   return {
     status: state.status,

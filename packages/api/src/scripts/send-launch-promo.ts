@@ -25,7 +25,8 @@ import { User } from '../models/User.js';
 import { loadFacts } from '../services/subscription.service.js';
 import { sendCampaignEmail } from '../services/email.service.js';
 import { unsubscribeUrl } from '../utils/unsubscribe.js';
-import { buildBodyHtml, inlineAssets, loadContent, renderPreview } from './lib/comeback-email.js';
+import { loadContent, renderPreview } from './lib/comeback-email.js';
+import { launchPromoMail } from './lib/launch-promo-email.js';
 
 const CONTENT_FILE = 'launch-promo.json';
 const args = process.argv.slice(2);
@@ -65,34 +66,10 @@ function preview(content: ReturnType<typeof loadContent>) {
   execFile('open', [file], () => undefined);
 }
 
-function textBodyOf(content: ReturnType<typeof loadContent>): string {
-  return [
-    content.intro,
-    ...content.features.map((f) => `- ${f.title}: ${f.body}`),
-    content.outro,
-    content.cta.url,
-  ].join('\n\n');
-}
-
-function mailFor(content: ReturnType<typeof loadContent>) {
-  const { content: inl, attachments } = inlineAssets(content);
-  return {
-    title: content.subject,
-    body: textBodyOf(content),
-    bodyHtml: buildBodyHtml(inl),
-    headerLogoUrl: inl.logoUrl,
-    attachments,
-    compact: true,
-    preheader: content.preheader,
-    replyable: true,
-    imageUrl: null,
-  };
-}
-
 /** La prueba a quien envía: sin base, sin aviso en la app; la baja es responder. */
 async function sendTest(content: ReturnType<typeof loadContent>, to: string) {
   const ok = await sendCampaignEmail({
-    ...mailFor(content),
+    ...launchPromoMail(content),
     to,
     name: 'Prueba',
     unsubscribeUrl: `mailto:${/<([^>]+)>/.exec(EMAIL_CONFIG.FROM)?.[1] ?? EMAIL_CONFIG.FROM}?subject=Baja`,
@@ -152,27 +129,17 @@ async function main() {
     return;
   }
 
-  const mail = mailFor(content);
+  const mail = launchPromoMail(content);
 
   let sent = 0;
   let skipped = 0;
   const failed: string[] = [];
+  // El aviso en la app se crea recién cuando el correo salió: es la marca de "ya
+  // avisado". Así un correo que falló se reintenta corriendo el script de nuevo.
   for (const user of candidates) {
     if (await Notification.exists({ user: user._id, type: 'promo_offer' })) {
       skipped += 1;
       continue;
-    }
-    let notified = false;
-    try {
-      await Notification.create({
-        user: user._id,
-        type: 'promo_offer',
-        subjectName: String(LAUNCH_PROMO.percentOff),
-        link: '/admin/settings/subscription',
-      });
-      notified = true;
-    } catch (error) {
-      console.error(`❌ aviso a ${user.email}:`, error);
     }
     const ok = await sendCampaignEmail({
       ...mail,
@@ -180,8 +147,23 @@ async function main() {
       name: user.name,
       unsubscribeUrl: unsubscribeUrl(String(user._id)),
     });
-    if (ok && notified) sent += 1;
-    else failed.push(`${user.email}${ok ? '' : ' · correo NO salió'}${notified ? '' : ' · aviso NO creado'}`);
+    if (!ok) {
+      failed.push(`${user.email} · correo NO salió (se reintenta en la próxima corrida)`);
+      await pause(PAUSE_MS);
+      continue;
+    }
+    try {
+      await Notification.create({
+        user: user._id,
+        type: 'promo_offer',
+        subjectName: String(LAUNCH_PROMO.percentOff),
+        link: '/admin/settings/subscription',
+      });
+      sent += 1;
+    } catch (error) {
+      console.error(`❌ aviso a ${user.email}:`, error);
+      failed.push(`${user.email} · el correo salió pero el aviso NO se creó (otra corrida le reenvía el correo)`);
+    }
     await pause(PAUSE_MS);
   }
 

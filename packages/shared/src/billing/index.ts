@@ -655,6 +655,15 @@ export const LAUNCH_PROMO: PromoCampaign = {
   lastDay: '2027-02-28',
 };
 
+/**
+ * Con una suscripción de tarjeta viva no hay promo: Stripe cobra sus precios y no
+ * sabe del descuento. Mostrarlo sería prometer un cobro que no ocurre.
+ */
+function hasLiveCard(facts: SubscriptionFacts): boolean {
+  const status = facts.stripe?.status;
+  return Boolean(status && status !== 'canceled' && status !== 'incomplete_expired');
+}
+
 function promoWindowOpen(promo: PromoCampaign, now: Date): boolean {
   return now >= promo.startsAt && now < promo.endsAt;
 }
@@ -675,6 +684,7 @@ function promoUntil(facts: SubscriptionFacts, promo: PromoCampaign): Date | null
  * - No la tomó: sí, si paga dentro de la ventana (aunque el período arranque
  *   después, como quien paga en la prueba).
  * - La cortesía de un admin no paga: no hay nada que descontar.
+ * - Con tarjeta viva tampoco: Stripe no aplica el descuento.
  */
 export function promoDiscountFor(
   facts: SubscriptionFacts,
@@ -682,7 +692,7 @@ export function promoDiscountFor(
   now: Date,
   promo: PromoCampaign = LAUNCH_PROMO,
 ): PromoDiscount | null {
-  if (facts.unlimited) return null;
+  if (facts.unlimited || hasLiveCard(facts)) return null;
   const until = promoUntil(facts, promo);
   const applies = until ? periodStart < until : promoWindowOpen(promo, now);
   return applies ? { code: promo.code, percentOff: promo.percentOff } : null;
@@ -694,7 +704,7 @@ export function promoSummary(
   now: Date,
   promo: PromoCampaign = LAUNCH_PROMO,
 ): PromoSummary | null {
-  if (facts.unlimited) return null;
+  if (facts.unlimited || hasLiveCard(facts)) return null;
   const base = {
     code: promo.code,
     percentOff: promo.percentOff,

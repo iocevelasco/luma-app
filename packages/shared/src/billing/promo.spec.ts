@@ -55,6 +55,20 @@ describe('promoDiscountFor', () => {
     expect(promoDiscountFor(rejected, d('2027-03-10T00:00:00Z'), AFTER)).toBeNull();
   });
 
+  it('con una suscripción de tarjeta viva no hay promo (Stripe no la aplica)', () => {
+    const card = (status: 'active' | 'canceled') =>
+      facts([], {
+        stripe: {
+          status,
+          currentPeriodStart: d('2027-01-01T00:00:00Z'),
+          currentPeriodEnd: d('2027-02-01T00:00:00Z'),
+        },
+      });
+    expect(promoDiscountFor(card('active'), INSIDE, INSIDE)).toBeNull();
+    expect(promoSummary(card('active'), INSIDE)).toBeNull();
+    expect(promoDiscountFor(card('canceled'), INSIDE, INSIDE)).not.toBeNull();
+  });
+
   it('la cortesía de un admin no lleva descuento', () => {
     expect(promoDiscountFor(facts([], { unlimited: true }), INSIDE, INSIDE)).toBeNull();
   });
