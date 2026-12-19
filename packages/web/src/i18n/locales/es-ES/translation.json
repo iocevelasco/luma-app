@@ -2163,6 +2163,14 @@
       "loading": "Cargando el pago seguro…",
       "error": "No hemos podido cargar el formulario de pago. Revisa tu conexión e inténtalo de nuevo.",
       "retry": "Reintentar"
+    },
+    "reminder": {
+      "title": "Hola, {{name}}",
+      "titleAnonymous": "Hola",
+      "body": "Recuerda que tu suscripción ha caducado y debes renovarla para volver a crear y editar. Mientras tanto, tus obras siguen ahí en solo lectura.",
+      "renew": "Renovar suscripción",
+      "later": "Ahora no",
+      "imageAlt": "Calendario, reloj y teléfono con un visto: recordatorio de renovación"
     }
   },
   "platform": {

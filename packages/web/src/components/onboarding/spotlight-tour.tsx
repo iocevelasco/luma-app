@@ -42,15 +42,19 @@ function findTarget(selector?: string): DOMRect | null {
  * nueva (banda verde, título en serif, un botón grande).
  *
  * Es de una sola capa: quien lo usa decide los pasos y qué hacer al cerrar. Se cierra
- * con Escape, con "Omitir" o al terminar.
+ * con Escape, con "Omitir" o al terminar. `onSkip` (Escape y "Omitir") separa el "no
+ * quiero recorridos" del "ya lo vi"; sin él, los dos son `onClose`.
  */
 export function SpotlightTour({
   steps,
   onClose,
+  onSkip,
 }: {
   steps: TourStep[];
   onClose: () => void;
+  onSkip?: () => void;
 }) {
+  const skip = onSkip ?? onClose;
   const { t } = useTranslation();
   const [index, setIndex] = useState(0);
   const [rect, setRect] = useState<DOMRect | null>(null);
@@ -96,11 +100,11 @@ export function SpotlightTour({
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') skip();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [skip]);
 
   const vw = window.innerWidth;
   const vh = window.innerHeight;
@@ -220,7 +224,7 @@ export function SpotlightTour({
                     {t('tour.back')}
                   </Button>
                   {!isLast && (
-                    <Button variant="ghost" size="sm" onClick={onClose}>
+                    <Button variant="ghost" size="sm" onClick={skip}>
                       {t('tour.skip')}
                     </Button>
                   )}

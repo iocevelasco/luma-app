@@ -1014,7 +1014,7 @@ function SelectionBar({
     <div
       role="toolbar"
       aria-label={t('material.bulk.toolbar')}
-      className="flex flex-wrap items-center gap-2 max-sm:fixed max-sm:justify-end max-sm:inset-x-4 max-sm:bottom-[calc(1rem+env(safe-area-inset-bottom))] max-sm:z-30 max-sm:rounded-lg max-sm:border max-sm:border-border max-sm:bg-card max-sm:p-3 max-sm:shadow-lg"
+      className="flex flex-wrap items-center gap-2 max-sm:fixed max-sm:justify-end max-sm:inset-x-4 max-sm:bottom-[calc(5rem+env(safe-area-inset-bottom))] max-sm:z-30 max-sm:rounded-lg max-sm:border max-sm:border-border max-sm:bg-card max-sm:p-3 max-sm:shadow-lg"
     >
       {/*
         En el celular, contador y cerrar van en una fila y las acciones abajo:

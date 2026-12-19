@@ -1255,17 +1255,24 @@ export function ProjectActivitiesPage() {
                   setSearchParams(param ? { vista: param } : {}, { replace: true });
                 }}
               >
-              <TabsList aria-label={t('activity.views.aria')} className="h-10 min-w-0 p-1 max-md:flex-1">
+              {/* `containerClassName`: el que tiene que encogerse es el contenedor blanco; con el
+                  `flex-1` sólo en la lista de adentro, el botón de filtros quedaba cortado al borde. */}
+              <TabsList
+                aria-label={t('activity.views.aria')}
+                containerClassName="min-w-0 max-md:flex-1"
+                className="h-10 min-w-0 p-1 max-md:w-full"
+              >
                 {views.map((name) => (
                   <TabsTrigger
                     key={name}
                     value={name}
                     icon={VIEW_ICON[name]}
-                    // En mobile conservan el texto —sin él no se entiende qué es cada una—
-                    // pero más compactas para entrar con el botón de filtros.
-                    className="h-full max-md:gap-1 max-md:px-2 max-md:text-xs max-md:[&_svg]:size-4"
+                    // En mobile sólo la activa lleva el nombre (como las pestañas de sección): las
+                    // tres con texto no entraban junto al botón de filtros y "Lista" quedaba cortada.
+                    aria-label={t(`activity.views.${name}`)}
+                    className="h-full max-md:gap-1 max-md:px-3 max-md:text-xs max-md:[&_svg]:size-4"
                   >
-                    {t(`activity.views.${name}`)}
+                    <span className={cn(name !== view && 'max-md:sr-only')}>{t(`activity.views.${name}`)}</span>
                   </TabsTrigger>
                 ))}
               </TabsList>

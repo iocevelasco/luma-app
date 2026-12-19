@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { format, formatDistanceStrict } from 'date-fns';
 import type { Project } from '@luma/shared';
-import { ArrowRight, HardHat, MapPin, Plus } from 'lucide-react';
+import { ArrowRight, ChevronRight, HardHat, Lock, MapPin, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate } from 'react-router-dom';
 import { fromDayKey } from '@/lib/day-key';
@@ -61,13 +61,22 @@ function ProjectCard({ project }: { project: Project }) {
       aria-labelledby={titleId}
       className="group flex-1 rounded-3xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
-      <article className="luma-project-card surface-dark flex h-full flex-col gap-5 rounded-3xl p-5 text-foreground shadow-surface transition-transform duration-300 group-hover:-translate-y-0.5">
+      {/*
+        En mobile la tarjeta se compacta (sin ícono, sin chips, sin "Abrir"): a 375px la
+        versión completa medía 570px y entraba poco más de una obra por pantalla. La
+        tarjeta entera sigue siendo el enlace; el chevron dice que se entra.
+      */}
+      <article className="luma-project-card surface-dark flex h-full flex-col gap-3 rounded-3xl p-4 text-foreground shadow-surface transition-transform duration-300 group-hover:-translate-y-0.5 md:gap-5 md:p-5">
         {/* Arriba: la marca de la obra y en qué momento está, como una pastilla translúcida. */}
         <div className="flex items-start justify-between gap-3">
-          <span aria-hidden className="grid size-10 place-items-center rounded-md bg-foreground/10">
+          <span aria-hidden className="grid size-10 place-items-center rounded-md bg-foreground/10 max-md:hidden">
             <HardHat className="size-5" />
           </span>
-          <span className={cn(chipClass, 'gap-1.5')}>
+          <span className="flex min-w-0 items-center gap-1.5 self-center text-sm md:hidden">
+            <MapPin aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+            <span className="truncate">{project.location}</span>
+          </span>
+          <span className={cn(chipClass, 'shrink-0 gap-1.5')}>
             <span aria-hidden className={cn('size-1.5 rounded-full', PHASE_DOT[phase])} />
             {t(`project.card.phase.${phase}`)}
           </span>
@@ -75,40 +84,42 @@ function ProjectCard({ project }: { project: Project }) {
 
         {/* En el medio, qué es: dónde, con cuánto falta al lado, y el nombre, grande. */}
         <div className="flex flex-col gap-2">
-          <div className="flex flex-wrap items-baseline gap-x-2">
+          <div className="flex flex-wrap items-baseline gap-x-2 max-md:hidden">
             <span className="flex min-w-0 items-center gap-1.5 text-base">
               <MapPin aria-hidden className="size-4 shrink-0 text-muted-foreground" />
               <span className="truncate">{project.location}</span>
             </span>
             <span className="text-xs text-muted-foreground">{caption}</span>
           </div>
-          <h2 id={titleId} className="text-2xl font-medium leading-tight break-words">
+          <h2 id={titleId} className="text-xl font-medium leading-tight break-words md:text-2xl">
             {project.name}
           </h2>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 max-md:hidden">
           <span className={chipClass}>{project.currency}</span>
           {project.size && <span className={chipClass}>{project.size}</span>}
         </div>
 
-        <div aria-hidden className="mt-auto h-px bg-foreground/15" />
+        <div aria-hidden className="mt-auto h-px bg-foreground/15 max-md:hidden" />
 
         {/* Al pie: las fechas, que es lo que se compara entre obras, y la forma de entrar. */}
-        <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
+        <div className="flex items-end justify-between gap-x-3 gap-y-2 md:flex-wrap">
           <div className="min-w-0">
-            <p className="text-base font-semibold leading-tight tabular-nums">
+            <p className="text-sm font-semibold leading-tight tabular-nums md:text-base">
               {format(start, 'PP', { locale: dateLocale })}
               {' – '}
               {format(end, 'PP', { locale: dateLocale })}
             </p>
             <p className="mt-0.5 text-xs text-muted-foreground">
+              <span className="md:hidden">{caption} · </span>
               {formatDistanceStrict(start, end, { locale: dateLocale })}
             </p>
           </div>
+          <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground md:hidden" />
           <span
             aria-hidden
-            className="inline-flex h-9 items-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background transition-colors group-hover:bg-foreground/85"
+            className="inline-flex h-9 items-center gap-2 rounded-md max-md:hidden bg-foreground px-4 text-sm font-medium text-background transition-colors group-hover:bg-foreground/85"
           >
             {t('project.card.open')}
             <ArrowRight className="size-4" />
@@ -172,7 +183,8 @@ export function AdminHomePage() {
   const next = nextProjectState(subscription);
   const newProjectLabel = (
     <>
-      <Plus className="size-4" />
+      {/* Vencida, el botón lleva a pagar: el candado dice que hoy no se puede crear. */}
+      {next === 'expired' ? <Lock className="size-4" /> : <Plus className="size-4" />}
       {t('project.list.new')}
     </>
   );

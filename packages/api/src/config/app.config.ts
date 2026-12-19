@@ -100,6 +100,22 @@ export const RECAPTCHA_CONFIG = {
  * el registro deja la cuenta ya verificada y no manda mail. Por defecto sigue
  * exigiéndose; hay que apagarlo a propósito.
  */
+/**
+ * Para probar: con la suscripción vencida, la cuenta sigue pudiendo escribir. El estado
+ * sigue siendo `vencida` (el modal de renovar y la pantalla de Suscripción se ven igual),
+ * sólo deja de recortar a lectura.
+ *
+ * - En desarrollo viene apagado (se trabaja con cuentas vencidas sin pagar).
+ * - En `production` (que incluye la demo de `stage`) se apaga **sólo** con
+ *   `SUBSCRIPTION_READ_ONLY=false` en el entorno. Nunca en el de producción real: ahí
+ *   dejaría usar Luma sin pagar. Al arrancar se avisa en rojo.
+ * - En `test` sigue en sólo lectura: los tests de la regla lo necesitan.
+ */
+export const SUBSCRIPTION_READ_ONLY =
+  process.env.SUBSCRIPTION_READ_ONLY === undefined
+    ? NODE_ENV !== 'development'
+    : process.env.SUBSCRIPTION_READ_ONLY !== 'false';
+
 export const REQUIRE_EMAIL_VERIFICATION = process.env.REQUIRE_EMAIL_VERIFICATION !== 'false';
 
 export const EMAIL_CONFIG = {
@@ -435,6 +451,10 @@ export function validateConfig(): void {
   ) {
     const report = isProduction ? console.error : console.warn;
     report('❌ [CONFIG] Ningún medio de pago activo: la suscripción no se puede pagar.');
+  }
+  if (!SUBSCRIPTION_READ_ONLY) {
+    const report = isProduction ? console.error : console.warn;
+    report('⚠️  [CONFIG] SUBSCRIPTION_READ_ONLY apagado: las cuentas vencidas pueden escribir. Sólo para local y stage.');
   }
   if (isProduction && !process.env.APP_URL) {
     console.warn('⚠️  [CONFIG] Sin APP_URL: los links de los mails pueden apuntar mal.');
