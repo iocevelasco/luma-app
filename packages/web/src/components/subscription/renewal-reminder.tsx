@@ -14,7 +14,7 @@ import {
 import { useCurrentUser } from '@/hooks/auth/use-auth-queries';
 import { useCurrentProjectId } from '@/hooks/projects/use-current-project-id';
 import { useMySubscription } from '@/hooks/subscription/use-subscription-queries';
-import { hasSeenTour } from '@/lib/onboarding-seen';
+import { hasSeenTour, TOUR_SEEN_EVENT } from '@/lib/onboarding-seen';
 import { ROUTES } from '@/lib/routes';
 
 /**
@@ -49,7 +49,7 @@ function markShown(userId: string): void {
  *
  * No sale en la pantalla de Suscripción (ahí ya está el estado), con los Términos
  * pendientes (`TermsGate` va primero), mientras el recorrido de bienvenida de esta pantalla
- * esté por mostrarse (dos capas modales se tapaban; sale en la navegación siguiente) ni
+ * esté por mostrarse (dos capas modales se tapaban; sale apenas se cierra el recorrido) ni
  * bajo Playwright: una capa modal voltearía los E2E, igual que el recorrido.
  */
 export function RenewalReminder() {
@@ -59,15 +59,25 @@ export function RenewalReminder() {
   const { data: subscription } = useMySubscription();
   const projectId = useCurrentProjectId();
   const [open, setOpen] = useState(false);
+  // Sube cuando el recorrido se marca como visto: vuelve a evaluar `tourPending` sin
+  // esperar a que la persona navegue.
+  const [tourTick, setTourTick] = useState(0);
+  useEffect(() => {
+    const onSeen = () => setTourTick((n) => n + 1);
+    window.addEventListener(TOUR_SEEN_EVENT, onSeen);
+    return () => window.removeEventListener(TOUR_SEEN_EVENT, onSeen);
+  }, []);
 
   const user = userData?.user;
   const userId = user?.id;
   const expired = subscription?.status === 'vencida';
-  // Las mismas pantallas que abren el recorrido (`OnboardingTour`): inicio y una obra.
+  // Las mismas pantallas que abren el recorrido (`OnboardingTour`): inicio y una obra,
+  // menos sus formularios de alta, donde el recorrido no sale.
+  const isForm = pathname.endsWith('/nuevo') || pathname.endsWith('/nueva');
   const tourPending = Boolean(
     userId &&
       ((pathname === ROUTES.ADMIN && !hasSeenTour('home', userId)) ||
-        (projectId && !hasSeenTour('project', userId))),
+        (projectId && !isForm && !hasSeenTour('project', userId))),
   );
   const blocked =
     tourPending ||
@@ -79,7 +89,7 @@ export function RenewalReminder() {
     if (!userId || !expired || blocked || alreadyShown(userId)) return;
     markShown(userId);
     setOpen(true);
-  }, [userId, expired, blocked]);
+  }, [userId, expired, blocked, tourTick]);
 
   const firstName = user?.name?.trim().split(/\s+/)[0];
 
@@ -101,7 +111,11 @@ export function RenewalReminder() {
                 ? t('subscription.reminder.title', { name: firstName })
                 : t('subscription.reminder.titleAnonymous')}
             </DialogTitle>
-            <DialogDescription>{t('subscription.reminder.body')}</DialogDescription>
+            {/* Con `SUBSCRIPTION_READ_ONLY` apagado (stage, local) sigue pudiendo escribir:
+                ahí no se le dice que está en solo lectura. */}
+            <DialogDescription>
+              {t(subscription?.canWrite ? 'subscription.reminder.bodyCanWrite' : 'subscription.reminder.body')}
+            </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setOpen(false)}>

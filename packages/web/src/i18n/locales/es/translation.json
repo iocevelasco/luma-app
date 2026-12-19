@@ -2168,6 +2168,7 @@
       "title": "Hola, {{name}}",
       "titleAnonymous": "Hola",
       "body": "Recordá que tu suscripción venció y tenés que renovarla para volver a crear y editar. Mientras tanto, tus obras siguen ahí en solo lectura.",
+      "bodyCanWrite": "Recordá que tu suscripción venció y tenés que renovarla para seguir usando Luma.",
       "renew": "Renovar suscripción",
       "later": "Ahora no",
       "imageAlt": "Calendario, reloj y teléfono con un visto: recordatorio de renovación"

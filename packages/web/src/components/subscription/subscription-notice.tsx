@@ -45,16 +45,19 @@ function NoticeBar({
         texto se partía en cuatro líneas y se comía 130px arriba de cada pantalla.
       */}
       {action ? (
-        <Link
-          to={action.to}
-          role="status"
-          aria-label={`${message} ${action.label}`}
-          className={cn(boxClass, 'px-3 py-2 text-xs md:hidden')}
-        >
-          {iconNode}
-          <span className="min-w-0 flex-1">{message}</span>
-          <ChevronRight aria-hidden className="size-4 shrink-0" />
-        </Link>
+        // `role="status"` va en el contenedor: puesto en el `<a>` le pisaba el rol de enlace
+        // y un lector de pantalla no lo anunciaba como algo que se toca.
+        <div role="status" className="md:hidden">
+          <Link
+            to={action.to}
+            aria-label={`${message} ${action.label}`}
+            className={cn(boxClass, 'px-3 py-2 text-xs')}
+          >
+            {iconNode}
+            <span className="min-w-0 flex-1">{message}</span>
+            <ChevronRight aria-hidden className="size-4 shrink-0" />
+          </Link>
+        </div>
       ) : (
         <div role="status" className={cn(boxClass, 'px-3 py-2 text-xs md:hidden')}>
           {iconNode}
@@ -102,8 +105,21 @@ export function SubscriptionNotice() {
   // mi suscripción vencida ya lo dice (y con el link para pagar).
   const foreignReadOnly = Boolean(project?.readOnly && project.createdBy !== user?.id);
 
-  // Vencida no lleva cartel: la avisa una vez por apertura `RenewalReminder`, como un
-  // recordatorio. Un cartel rojo fijo arriba de cada pantalla se leía como un error.
+  // Vencida no lleva cartel rojo: la avisa una vez por apertura `RenewalReminder`, como un
+  // recordatorio. Sólo dentro de una obra MÍA en sólo lectura queda una franja neutra:
+  // ahí faltan los botones de crear y editar, y sin ella no se entendía por qué.
+  // `project.readOnly` lo resuelve la API: con `SUBSCRIPTION_READ_ONLY` apagado no sale.
+  if (notice?.key === 'expired' && project?.readOnly && !foreignReadOnly) {
+    return (
+      <NoticeBar
+        tone="info"
+        icon={ICON_BY_KEY.expired!}
+        message={t('subscription.notice.expired')}
+        action={{ label: t('subscription.notice.action'), to: ROUTES.SUBSCRIPTION }}
+      />
+    );
+  }
+
   if (notice && notice.key !== 'expired') {
     return (
       <NoticeBar

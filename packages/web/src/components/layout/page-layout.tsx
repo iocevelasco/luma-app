@@ -166,8 +166,9 @@ export function PageLayout({
         // así la acción principal queda en el mismo lugar en todas las
         // pantallas, sea cual sea el ancho de su contenido.
         'flex w-full flex-col gap-6',
-        // 5.5rem = header (3.5rem) + el padding vertical de `<main>` (2 × 1rem).
-        fill && 'h-[calc(100dvh-10rem)] gap-4 md:h-[calc(100dvh-5.5rem)]',
+        // 5.5rem = header (3.5rem) + el padding vertical de `<main>` (2 × 1rem). En mobile
+        // resta además la barra inferior (4rem) y el home indicator de iOS.
+        fill && 'h-[calc(100dvh-10rem-env(safe-area-inset-bottom))] gap-4 md:h-[calc(100dvh-5.5rem)]',
         className,
       )}
     >

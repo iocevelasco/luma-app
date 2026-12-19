@@ -86,7 +86,7 @@ feat/…  ──PR──▶  stage  ──PR──▶  main
 | `JWT_SECRET` | HS256 | **la API no arranca** (alternativa: `JWT_PRIVATE_KEY_PEM` + `JWT_PUBLIC_KEY_PEM`) |
 | `JWT_ACCESS_TTL` / `JWT_REFRESH_TTL` | opcionales | `7d` / `90d` |
 | `RECAPTCHA_SECRET_KEY` | reCAPTCHA v3 | **la API no arranca en producción** |
-| `SUBSCRIPTION_READ_ONLY` | `false` deja escribir a las cuentas vencidas (siguen viendo el aviso de renovar). Para probar en **stage**; en desarrollo ya viene apagado. **Nunca en producción**: se usaría Luma sin pagar | vencida = sólo lectura |
+| `SUBSCRIPTION_READ_ONLY` | `false` deja escribir a las cuentas vencidas (siguen viendo el aviso de renovar). Para probar en **stage**; en local lo pone `pnpm dev:api`. Sin la variable, sólo lectura (falla cerrado). **Nunca en producción**: se usaría Luma sin pagar | vencida = sólo lectura |
 | `SKIP_RECAPTCHA` | `true` desactiva la verificación en el servidor | con la clave puesta y sin esto, **login y registro rechazan a todos**: ver la nota de abajo |
 | `MOBILE_CLIENT_KEY` | la app nativa la manda en `X-Luma-Client-Key` para entrar sin reCAPTCHA y recibir el refresh token | aviso; el login de la app móvil no funciona, el de la web sigue igual |
 | `FRONTEND_URL` | origen del front | `http://localhost:6173` |

@@ -96,26 +96,22 @@ export const RECAPTCHA_CONFIG = {
 } as const;
 
 /**
- * Medida temporal para pruebas con usuarios: con `REQUIRE_EMAIL_VERIFICATION=false`
- * el registro deja la cuenta ya verificada y no manda mail. Por defecto sigue
- * exigiéndose; hay que apagarlo a propósito.
- */
-/**
  * Para probar: con la suscripción vencida, la cuenta sigue pudiendo escribir. El estado
  * sigue siendo `vencida` (el modal de renovar y la pantalla de Suscripción se ven igual),
  * sólo deja de recortar a lectura.
  *
- * - En desarrollo viene apagado (se trabaja con cuentas vencidas sin pagar).
- * - En `production` (que incluye la demo de `stage`) se apaga **sólo** con
- *   `SUBSCRIPTION_READ_ONLY=false` en el entorno. Nunca en el de producción real: ahí
- *   dejaría usar Luma sin pagar. Al arrancar se avisa en rojo.
- * - En `test` sigue en sólo lectura: los tests de la regla lo necesitan.
+ * **Falla cerrado**: sólo se apaga con `SUBSCRIPTION_READ_ONLY=false` explícito. No se
+ * deriva de `NODE_ENV`, que cae a `development` cuando falta: un deploy sin esa variable
+ * dejaría usar Luma sin pagar. En local lo pone el script `dev` de la API; en stage, la
+ * variable de Coolify. Nunca en producción. Al arrancar se avisa.
  */
-export const SUBSCRIPTION_READ_ONLY =
-  process.env.SUBSCRIPTION_READ_ONLY === undefined
-    ? NODE_ENV !== 'development'
-    : process.env.SUBSCRIPTION_READ_ONLY !== 'false';
+export const SUBSCRIPTION_READ_ONLY = process.env.SUBSCRIPTION_READ_ONLY !== 'false';
 
+/**
+ * Medida temporal para pruebas con usuarios: con `REQUIRE_EMAIL_VERIFICATION=false`
+ * el registro deja la cuenta ya verificada y no manda mail. Por defecto sigue
+ * exigiéndose; hay que apagarlo a propósito.
+ */
 export const REQUIRE_EMAIL_VERIFICATION = process.env.REQUIRE_EMAIL_VERIFICATION !== 'false';
 
 export const EMAIL_CONFIG = {
