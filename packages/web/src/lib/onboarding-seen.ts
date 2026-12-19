@@ -20,10 +20,20 @@ export function hasSeenTour(level: TourLevel, userId: string): boolean {
   }
 }
 
+/**
+ * Se dispara en `window` al marcar un nivel como visto. Lo escucha quien espera a que el
+ * recorrido termine para abrir su propia capa (`RenewalReminder`): el `localStorage` no
+ * avisa de los cambios hechos en la misma pestaña.
+ */
+export const TOUR_SEEN_EVENT = 'luma:tour-seen';
+
 export function markTourSeen(level: TourLevel, userId: string): void {
   try {
     window.localStorage.setItem(tourStorageKey(level, userId), new Date().toISOString());
   } catch {
     /* sin almacenamiento: no hay nada que recordar */
+  }
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+    window.dispatchEvent(new Event(TOUR_SEEN_EVENT));
   }
 }

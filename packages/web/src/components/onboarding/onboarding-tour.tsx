@@ -129,6 +129,13 @@ export function OnboardingTour() {
         markTourSeen(level, userId);
         setLevel(null);
       }}
+      // Omitir es "no quiero recorridos": apaga los dos niveles. Si no, quien omitía el
+      // de inicio se encontraba con otro de ocho pasos al entrar a la primera obra.
+      onSkip={() => {
+        markTourSeen('home', userId);
+        markTourSeen('project', userId);
+        setLevel(null);
+      }}
     />
   );
 }

@@ -2168,6 +2168,15 @@
       "error": "No pudimos cargar el formulario de pago. Revisá tu conexión y probá de nuevo.",
       "retry": "Reintentar"
     },
+    "reminder": {
+      "title": "Hola, {{name}}",
+      "titleAnonymous": "Hola",
+      "body": "Recordá que tu suscripción venció y tenés que renovarla para volver a crear y editar. Mientras tanto, tus obras siguen ahí en solo lectura.",
+      "bodyCanWrite": "Recordá que tu suscripción venció y tenés que renovarla para seguir usando Luma.",
+      "renew": "Renovar suscripción",
+      "later": "Ahora no",
+      "imageAlt": "Calendario, reloj y teléfono con un visto: recordatorio de renovación"
+    },
     "promo": {
       "available": "Pagá antes del {{date}} y tenés un {{count}} % de descuento durante {{months}} meses.",
       "enrolled": "Tenés un {{count}} % de descuento hasta el {{date}}."

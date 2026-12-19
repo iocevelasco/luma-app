@@ -2168,6 +2168,15 @@
       "error": "Não conseguimos carregar o formulário de pagamento. Verifique sua conexão e tente de novo.",
       "retry": "Tentar de novo"
     },
+    "reminder": {
+      "title": "Olá, {{name}}",
+      "titleAnonymous": "Olá",
+      "body": "Lembre-se de que sua assinatura expirou e você precisa renová-la para voltar a criar e editar. Enquanto isso, suas obras continuam disponíveis em modo somente leitura.",
+      "bodyCanWrite": "Lembre-se de que sua assinatura expirou e você precisa renová-la para continuar usando o Luma.",
+      "renew": "Renovar assinatura",
+      "later": "Agora não",
+      "imageAlt": "Calendário, relógio e celular com um visto: lembrete de renovação"
+    },
     "promo": {
       "available": "Pague até {{date}} e tenha {{count}} % de desconto durante {{months}} meses.",
       "enrolled": "Você tem {{count}} % de desconto até {{date}}."

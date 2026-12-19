@@ -16,8 +16,8 @@ export function SupportWhatsAppButton() {
   const { isAuthenticated } = useAuth();
   const { pathname } = useLocation();
   const href = supportWhatsAppUrl(t('support.whatsapp.message'));
-  // El panel de obras lo tiene en el riel (desktop), la barra inferior y la
-  // tira de la obra (mobile).
+  // El panel de obras lo tiene en el riel (desktop) y en la barra inferior,
+  // dentro y fuera de una obra (mobile).
   const hasRail = isAuthenticated && !pathname.startsWith(ROUTES.PLATFORM);
 
   return (
