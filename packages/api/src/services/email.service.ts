@@ -924,6 +924,10 @@ export interface CampaignEmail {
   /** Logo blanco (PNG) para la franja negra de arriba. */
   headerLogoUrl?: string;
   compact?: boolean;
+  /** El texto que asoma en la bandeja. Sin él, el principio del cuerpo. */
+  preheader?: string;
+  /** El cuerpo invita a escribir: el pie lo acompaña en vez de decir "no respondas". */
+  replyable?: boolean;
   /** Imágenes que viajan dentro del mensaje (no dependen de una URL pública). */
   attachments?: ResendEmail['attachments'];
 }
@@ -948,11 +952,12 @@ export async function sendCampaignEmail(c: CampaignEmail): Promise<boolean> {
       html: layout({
         heroImageUrl: c.imageUrl ?? undefined,
         heading: c.title,
-        preheader: c.body.slice(0, 110),
+        preheader: c.preheader ?? c.body.slice(0, 110),
         bodyHtml: c.bodyHtml ?? campaignBodyHtml(c.body),
         cta: c.cta,
         headerLogoUrl: c.headerLogoUrl,
         compact: c.compact,
+        replyable: c.replyable,
         unsubscribeUrl: c.unsubscribeUrl,
       }),
       text: `${c.title}\n\n${c.body}\n\nPara no recibir más comunicados: ${c.unsubscribeUrl}`,

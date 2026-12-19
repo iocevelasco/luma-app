@@ -167,8 +167,10 @@ function NewBudgetForm({ projectId, currency }: { projectId: string; currency: s
     /*
       Alto acotado: el presupuesto crece línea por línea y sin esto el botón
       de guardar queda al final de una lista de treinta ítems. Ver `FormShell`.
+      En mobile resta además la barra inferior (4rem + el home indicator): si no, el
+      pie con "Guardar" quedaba debajo de ella.
     */
-    <Card className="flex h-[calc(100dvh-12rem)] min-h-0 flex-col">
+    <Card className="flex h-[calc(100dvh-16rem-env(safe-area-inset-bottom))] min-h-0 flex-col md:h-[calc(100dvh-12rem)]">
       <CardHeader>
         <CardTitle>{t('budget.form.title')}</CardTitle>
       </CardHeader>

@@ -9,7 +9,7 @@ import { ProjectSectionTabs } from '@/components/dashboard/navigation/project-se
 import { DashboardRail } from '@/components/dashboard/navigation/dashboard-rail';
 import { HeaderTitle } from '@/components/dashboard/navigation/page-header';
 import {
-  ProjectNavScroller,
+  ProjectBottomNav,
   ProjectSidebar,
 } from '@/components/dashboard/navigation/project-sidebar';
 import { NotificationCenter } from '@/components/notifications/notification-center';
@@ -22,6 +22,7 @@ import { useProjectLive } from '@/hooks/live/use-project-live';
 import { ContentAreaContext } from '@/components/layout/content-area-context';
 import { ViewTabsSlotContext } from '@/components/layout/view-tabs-slot-context';
 import { SubscriptionNotice } from '@/components/subscription/subscription-notice';
+import { RenewalReminder } from '@/components/subscription/renewal-reminder';
 import { LiveChat } from '@/components/chat/live-chat';
 import { OnboardingTour } from '@/components/onboarding/onboarding-tour';
 
@@ -116,11 +117,6 @@ export function DashboardLayout() {
           </div>
         </header>
 
-        {/* Mobile: las secciones de la obra, como tira scrolleable. */}
-        <div className="surface-dark contents">
-          <ProjectNavScroller />
-        </div>
-
         <div className="flex min-h-0 flex-1">
           <div className="surface-dark contents">
             {insideProject ? <ProjectSidebar /> : <DashboardRail />}
@@ -135,15 +131,15 @@ export function DashboardLayout() {
             className="surface-light relative min-w-0 flex-1 bg-background text-foreground"
           >
             {/*
-              pb-20 en mobile sólo cuando la barra inferior está: adentro de
-              una obra no se muestra (la navegación es la tira de arriba), y
-              ese padding dejaría un hueco muerto al final de cada pantalla.
+              En mobile la barra inferior está siempre (fuera de la obra, los
+              destinos del panel; adentro, los grupos de la obra): el padding
+              de abajo deja pasar la barra y el grupo de acciones flotante.
             */}
             <main
               ref={mainRef}
               className={cn(
-                'relative h-full min-w-0 overflow-y-auto p-4 md:pb-4',
-                insideProject ? 'pb-24' : 'pb-36 md:pb-28',
+                'relative h-full min-w-0 overflow-y-auto p-4 pb-36',
+                insideProject ? 'md:pb-4' : 'md:pb-28',
               )}
             >
               <div
@@ -155,8 +151,9 @@ export function DashboardLayout() {
               >
                 <ContentAreaContext.Provider value={contentArea}>
                   <ViewTabsSlotContext.Provider value={{ slot: viewTabsSlot, setSlot: setViewTabsSlot }}>
-                    {insideProject && <ProjectSectionTabs />}
+                    {/* El aviso va primero, siempre en el mismo lugar, haya o no pestañas de sección. */}
                     <SubscriptionNotice />
+                    {insideProject && <ProjectSectionTabs />}
                     <SpecialtyLabelProvider>
                       <Outlet />
                     </SpecialtyLabelProvider>
@@ -167,14 +164,13 @@ export function DashboardLayout() {
           </div>
         </div>
 
-        {!insideProject && (
-          <div className="surface-dark contents">
-            <DashboardBottomNav />
-          </div>
-        )}
+        <div className="surface-dark contents">
+          {insideProject ? <ProjectBottomNav /> : <DashboardBottomNav />}
+        </div>
       </div>
-      <LiveChat insideProject={insideProject} />
+      <LiveChat />
       <OnboardingTour />
+      <RenewalReminder />
     </TooltipProvider>
     </RouterProvider>
   );

@@ -79,6 +79,8 @@ export default function App({ route }: { route: PageRoute }) {
   }
 
   const bands: { key: string; node: ReactNode; hidden?: boolean }[] = [
+    // Justo después del Hero mientras dure la promo de lanzamiento (`lib/promo.ts`).
+    { key: 'pricing', node: <Pricing /> },
     { key: 'problem', node: <Problem /> },
     { key: 'scene', node: <Scene /> },
     { key: 'roles', node: <Roles /> },
@@ -88,7 +90,6 @@ export default function App({ route }: { route: PageRoute }) {
     { key: 'security', node: <Security /> },
     { key: 'team', node: <Team /> },
     { key: 'testimonials', node: <Testimonials />, hidden: TESTIMONIALS.length === 0 },
-    { key: 'pricing', node: <Pricing /> },
     { key: 'faq', node: <Faq /> },
     { key: 'contact', node: <Contact /> },
     { key: 'finalCta', node: <FinalCTA /> },

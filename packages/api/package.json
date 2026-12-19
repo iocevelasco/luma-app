@@ -5,7 +5,7 @@
   "type": "module",
   "main": "./dist/index.js",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
+    "dev": "SUBSCRIPTION_READ_ONLY=false tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
     "clean": "rm -rf dist",
@@ -31,6 +31,7 @@
     "stock:backfill": "tsx src/scripts/backfill-stock-entries.ts",
     "transfers:repair": "tsx src/scripts/repair-incomplete-transfers.ts",
     "email:preview": "tsx src/scripts/email-preview.ts",
+    "campaign:launch-promo": "tsx src/scripts/send-launch-promo.ts",
     "chat:scope": "tsx src/scripts/chat-scope/run.ts"
   },
   "dependencies": {

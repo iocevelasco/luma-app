@@ -6,7 +6,6 @@ import { LoadingIndicator } from '@/components/common/loading-indicator';
 import { useContentArea } from '@/components/layout/content-area-context';
 import { useViewTabsSlot } from '@/components/layout/view-tabs-slot-context';
 import { RouteError } from '@/components/routes/route-error';
-import { useCurrentProjectId } from '@/hooks/projects/use-current-project-id';
 import { cn } from '@/lib/utils';
 
 /**
@@ -125,7 +124,6 @@ export function PageLayout({
   className,
   children,
 }: PageLayoutProps) {
-  const insideProject = Boolean(useCurrentProjectId());
   const contentArea = useContentArea();
   const { slot: viewTabsSlot } = useViewTabsSlot();
 
@@ -135,10 +133,9 @@ export function PageLayout({
   const tabsInSlot = Boolean(viewTabs && viewTabsSlot);
   const hasBar = Boolean(toolbar || secondaryActions || (viewTabs && !tabsInSlot));
 
-  // Las altas de la pantalla, juntas y flotando abajo al centro. En mobile, fuera de una
-  // obra sube lo que mide la barra inferior de navegación; adentro de una obra esa barra no
-  // está (la navegación es la tira de arriba). `safe-area-inset-bottom` evita que el home
-  // indicator de iOS lo tape.
+  // Las altas de la pantalla, juntas y flotando abajo al centro. En mobile sube lo que mide
+  // la barra inferior de navegación, que está dentro y fuera de una obra.
+  // `safe-area-inset-bottom` evita que el home indicator de iOS lo tape.
   const actions =
     action || dockActions ? (
       <>
@@ -155,9 +152,7 @@ export function PageLayout({
         className={cn(
           contentArea ? 'absolute' : 'fixed',
           'left-1/2 z-30 flex max-w-[calc(100%-2rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 md:bottom-8 [&_a]:shadow-lg [&_button]:shadow-lg',
-          insideProject
-            ? 'bottom-[calc(1rem+env(safe-area-inset-bottom))]'
-            : 'bottom-[calc(5rem+env(safe-area-inset-bottom))]',
+          'bottom-[calc(5rem+env(safe-area-inset-bottom))]',
         )}
       >
         {actions}
@@ -171,8 +166,9 @@ export function PageLayout({
         // así la acción principal queda en el mismo lugar en todas las
         // pantallas, sea cual sea el ancho de su contenido.
         'flex w-full flex-col gap-6',
-        // 5.5rem = header (3.5rem) + el padding vertical de `<main>` (2 × 1rem).
-        fill && 'h-[calc(100dvh-5.5rem)] gap-4',
+        // 5.5rem = header (3.5rem) + el padding vertical de `<main>` (2 × 1rem). En mobile
+        // resta además la barra inferior (4rem) y el home indicator de iOS.
+        fill && 'h-[calc(100dvh-10rem-env(safe-area-inset-bottom))] gap-4 md:h-[calc(100dvh-5.5rem)]',
         className,
       )}
     >

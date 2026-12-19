@@ -4,6 +4,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useViewTabsSlot } from '@/components/layout/view-tabs-slot-context';
 import { useCurrentProjectId } from '@/hooks/projects/use-current-project-id';
 import { useProject } from '@/hooks/projects/use-project-queries';
+import { cn } from '@/lib/utils';
 import { isProjectSectionActive, projectNavGroups } from './project-nav-items';
 
 /**
@@ -12,7 +13,7 @@ import { isProjectSectionActive, projectNavGroups } from './project-nav-items';
  *
  * Un grupo con una sola sección visible (Resumen, o "Contaduría" para quien sólo
  * ve cobros) no muestra pestañas: una pestaña sola no elige nada. Se ve igual en
- * mobile: ahí la tira de `ProjectNavScroller` lista los mismos grupos que el riel.
+ * mobile: ahí la barra inferior (`ProjectBottomNav`) lista los mismos grupos que el riel.
  */
 export function ProjectSectionTabs() {
   const { t } = useTranslation();
@@ -44,8 +45,14 @@ export function ProjectSectionTabs() {
                 href={path(projectId)}
                 icon={icon}
                 data-testid={`project-nav-${labelKey}`}
+                // Mobile: 44px de alto para el dedo, y sólo la activa con nombre. Con los tres
+                // nombres "Presupuesto" e "Inventario" quedaban cortados al borde.
+                aria-label={t(`project.nav.${labelKey}`)}
+                className="max-md:h-11 max-md:px-3"
               >
-                {t(`project.nav.${labelKey}`)}
+                <span className={cn(labelKey !== active?.labelKey && 'max-md:sr-only')}>
+                  {t(`project.nav.${labelKey}`)}
+                </span>
               </TabsTrigger>
             ))}
           </TabsList>

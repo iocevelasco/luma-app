@@ -13,6 +13,8 @@ interface PlanCardProps {
   name: string;
   description: string;
   price: string;
+  /** Con una promoción: el precio de lista, tachado al lado. */
+  listPrice?: string;
   period: string;
   features: string[];
   /** La pestaña que asoma arriba de la tarjeta. */
@@ -28,6 +30,7 @@ function PlanCard({
   name,
   description,
   price,
+  listPrice,
   period,
   features,
   ribbon,
@@ -49,6 +52,9 @@ function PlanCard({
 
         <div className="mt-4 flex items-baseline gap-2 border-t border-border pt-4">
           <span className="whitespace-nowrap text-4xl tracking-tight text-foreground">{price}</span>
+          {listPrice && (
+            <span className="whitespace-nowrap text-base text-muted-foreground line-through">{listPrice}</span>
+          )}
           <span className="whitespace-nowrap text-sm text-muted-foreground">{period}</span>
         </div>
 
@@ -102,6 +108,11 @@ export function PlanCards({
   const liveCard = hasLiveCard(subscription);
   const usd = (amount: number) => formatMoney(amount, 'USD', i18n.language);
   const price = (amount: number) => formatPrice(amount, i18n.language);
+  const { discount } = offer;
+  const promoFeature =
+    discount && subscription.promo
+      ? [t('subscription.plans.promoFeature', { count: discount.percentOff, months: subscription.promo.months })]
+      : [];
 
   const paidCard = (code: PlanCode) => {
     const current = !upgrading && subscription.plan === code;
@@ -152,9 +163,11 @@ export function PlanCards({
       id="pro"
       name={t('subscription.plans.pro.name')}
       description={t('subscription.plans.pro.description')}
-      price={price(config.basePriceUsd)}
+      price={price(discount ? discount.baseUsd : config.basePriceUsd)}
+      listPrice={discount ? price(config.basePriceUsd) : undefined}
       period={t('subscription.plans.perMonth')}
       features={[
+        ...promoFeature,
         t('subscription.plans.pro.included', { count: config.includedProjects }),
         ...extraTierRanges(config).map((tier) =>
           tier.to === null
@@ -173,9 +186,11 @@ export function PlanCards({
         id="unlimited"
         name={t('subscription.plans.unlimited.name')}
         description={t('subscription.plans.unlimited.description')}
-        price={price(offer.unlimitedUsd)}
+        price={price(discount?.unlimitedUsd ?? offer.unlimitedUsd)}
+        listPrice={discount?.unlimitedUsd != null ? price(offer.unlimitedUsd) : undefined}
         period={t('subscription.plans.perMonth')}
         features={[
+          ...promoFeature,
           t('subscription.plans.unlimited.projects'),
           t('subscription.plans.unlimited.noExtras'),
           t('subscription.plans.unlimited.fixed'),

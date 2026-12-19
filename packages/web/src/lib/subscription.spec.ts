@@ -12,6 +12,7 @@ function overview(patch: Partial<SubscriptionOverview> = {}): SubscriptionOvervi
       proWithNextProjectUsd: 47,
       nextProjectUsd: 8,
       unlimitedUsd: 149,
+      discount: null,
     },
     canWrite: true,
     accessUntil: null,
@@ -20,6 +21,7 @@ function overview(patch: Partial<SubscriptionOverview> = {}): SubscriptionOvervi
     activeProjects: 1,
     includedProjects: 3,
     nextCharge: null,
+    promo: null,
     paymentOptions: { card: true, bolivares: true, binance: true },
     card: { status: null, manageable: false },
     ...patch,
@@ -96,5 +98,34 @@ describe('hasLiveCard', () => {
     expect(hasLiveCard(overview())).toBe(false);
     expect(hasLiveCard(overview({ card: { status: 'active', manageable: true } }))).toBe(true);
     expect(hasLiveCard(overview({ card: { status: 'canceled', manageable: true } }))).toBe(false);
+  });
+});
+
+describe('subscriptionNotice con promoción', () => {
+  const promo = {
+    code: 'lanzamiento-2027',
+    percentOff: 50,
+    months: 12,
+    endsAt: '2027-03-01T04:00:00.000Z',
+    lastDay: '2027-02-28',
+    enrolled: false,
+    discountUntil: null,
+  };
+
+  it('avisa la promoción cuando no hay nada más urgente', () => {
+    expect(subscriptionNotice(overview({ promo }))).toEqual({
+      tone: 'info',
+      key: 'promo',
+      count: 50,
+      lastDay: '2027-02-28',
+    });
+  });
+
+  it('el fin de la prueba gana a la promoción', () => {
+    expect(subscriptionNotice(overview({ promo, trialDaysLeft: 2 }))?.key).toBe('trialEnding');
+  });
+
+  it('quien ya la tomó no la vuelve a ver', () => {
+    expect(subscriptionNotice(overview({ promo: { ...promo, enrolled: true } }))).toBeNull();
   });
 });

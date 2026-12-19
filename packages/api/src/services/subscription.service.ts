@@ -6,6 +6,8 @@ import {
   effectiveTrialEnd,
   nextPeriodStart,
   pricingFor,
+  promoDiscountFor,
+  promoSummary,
   quoteCharge,
   startTrial,
   subscriptionOffer,
@@ -24,6 +26,7 @@ import { Project } from '../models/Project.js';
 import { Subscription, type ISubscription } from '../models/Subscription.js';
 import { SubscriptionPayment, type ISubscriptionPayment } from '../models/SubscriptionPayment.js';
 import { configForVersion, currentPlan, resolvePricing } from './plan-config.service.js';
+import { SUBSCRIPTION_READ_ONLY } from '../config/app.config.js';
 
 /**
  * Puente entre la base y las reglas de `@luma/shared/billing`.
@@ -34,6 +37,18 @@ import { configForVersion, currentPlan, resolvePricing } from './plan-config.ser
  */
 
 type OrgId = mongoose.Types.ObjectId | string;
+
+/**
+ * El estado de shared, con el único ajuste de entorno: con `SUBSCRIPTION_READ_ONLY`
+ * apagado (local, stage) una vencida sigue pudiendo escribir. No es una regla de negocio:
+ * es un interruptor para probar, y vive acá para que todo lo que mira `canWrite`
+ * (`requireProjectAccess`, `requireWritableSubscription`, el listado y el alta de obras)
+ * lo vea igual.
+ */
+function stateOf(...args: Parameters<typeof subscriptionState>): ReturnType<typeof subscriptionState> {
+  const state = subscriptionState(...args);
+  return SUBSCRIPTION_READ_ONLY || state.canWrite ? state : { ...state, canWrite: true };
+}
 
 function toFacts(
   subscription: ISubscription | null,
@@ -52,6 +67,7 @@ function toFacts(
       .reduce((sum, line) => sum + line.quantity, 0),
     plan: p.plan,
     planVersion: p.planVersion,
+    promoCode: (p.lines ?? []).find((line) => line.kind === 'descuento')?.promoCode ?? null,
   }));
 
   if (!subscription) {
@@ -94,7 +110,7 @@ export async function stateFor(
   organizationId: OrgId,
   now: Date = new Date(),
 ): Promise<SubscriptionState> {
-  return subscriptionState(await loadFacts(organizationId), now);
+  return stateOf(await loadFacts(organizationId), now);
 }
 
 /**
@@ -118,7 +134,7 @@ export async function statesFor(
   const states = new Map<string, SubscriptionState>();
   for (const id of ids) {
     const own = payments.filter((p) => String(p.organization) === id);
-    states.set(id, subscriptionState(toFacts(subByOrg.get(id) ?? null, own), now));
+    states.set(id, stateOf(toFacts(subByOrg.get(id) ?? null, own), now));
   }
   return states;
 }
@@ -182,7 +198,7 @@ export async function previewProjectCreation(
     billableProjects(organizationId),
   ]);
   const { config } = await resolvePricing(pricingFor(facts, now));
-  return canCreateProject(subscriptionState(facts, now), activeProjectsAt(projects, now), config);
+  return canCreateProject(stateOf(facts, now), activeProjectsAt(projects, now), config);
 }
 
 /**
@@ -262,6 +278,7 @@ export async function quoteNextPeriod(
         ...previous,
         config: await configForVersion(previous.planVersion),
       },
+      discount: promoDiscountFor(facts, periodStart, now),
     }),
   };
 }
@@ -289,12 +306,12 @@ export async function summaryFor(
 ): Promise<SubscriptionSummary> {
   const projects = await billableProjects(organizationId);
   let facts = await loadFacts(organizationId);
-  let state = subscriptionState(facts, now);
+  let state = stateOf(facts, now);
 
   if (state.status === 'sin_iniciar' && activeProjectsAt(projects, now) > 0) {
     if (await healMissingTrial(organizationId, now)) {
       facts = await loadFacts(organizationId);
-      state = subscriptionState(facts, now);
+      state = stateOf(facts, now);
     }
   }
 
@@ -307,6 +324,13 @@ export async function summaryFor(
     resolvePricing(pricingFor(facts, now)),
     currentPlan(),
   ]);
+  // La promo del período que se cobraría: en la prueba se puede activar hoy; si no,
+  // el próximo período arranca cuando termina lo cubierto (igual que `quoteNextPeriod`).
+  const discount = promoDiscountFor(
+    facts,
+    state.status === 'prueba' ? now : nextPeriodStart(facts, now),
+    now,
+  );
 
   return {
     status: state.status,
@@ -317,6 +341,7 @@ export async function summaryFor(
       projects,
       state,
       now,
+      discount,
     }),
     canWrite: state.canWrite,
     accessUntil: state.accessUntil?.toISOString() ?? null,
@@ -326,5 +351,6 @@ export async function summaryFor(
     activeProjects: activeProjectsAt(projects, now),
     includedProjects: pricing.config.includedProjects,
     nextCharge,
+    promo: state.status === 'ilimitado' ? null : promoSummary(facts, now),
   };
 }

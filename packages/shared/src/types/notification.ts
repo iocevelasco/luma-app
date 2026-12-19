@@ -26,7 +26,12 @@ export type NotificationType =
    * Un admin de la plataforma le extendió la prueba (`trial:extend`). Es de
    * la cuenta, no de una obra: va sin `project`. `subjectName` son los días.
    */
-  | 'trial_extended';
+  | 'trial_extended'
+  /**
+   * Una promoción de la suscripción para el dueño (`LAUNCH_PROMO`). De la
+   * cuenta, sin `project`. `subjectName` es el porcentaje.
+   */
+  | 'promo_offer';
 
 export const NOTIFICATION_TYPES: readonly NotificationType[] = [
   'actividad_iniciada',
@@ -35,10 +40,14 @@ export const NOTIFICATION_TYPES: readonly NotificationType[] = [
   'hito',
   'eventualidad',
   'trial_extended',
+  'promo_offer',
 ] as const;
 
 /** Avisos de la cuenta y no de una obra: se guardan sin `project`. */
-export const ACCOUNT_NOTIFICATION_TYPES: readonly NotificationType[] = ['trial_extended'] as const;
+export const ACCOUNT_NOTIFICATION_TYPES: readonly NotificationType[] = [
+  'trial_extended',
+  'promo_offer',
+] as const;
 
 export interface AppNotification {
   id: string;

@@ -3,6 +3,7 @@ import {
   addMonths,
   nextPeriodStart,
   pricingFor,
+  promoDiscountFor,
   quoteCharge,
   subscriptionState,
   usdToBolivares,
@@ -104,6 +105,7 @@ export async function chargeFor(
         config: pricing.config,
         plan: pricing.plan,
         previousPeriod: null,
+        discount: promoDiscountFor(facts, now, now),
       }),
     };
   }
@@ -418,6 +420,7 @@ export async function toPaymentSummary(
       unitUsd: line.unitUsd,
       amountUsd: line.amountUsd,
       ...(line.projectId ? { projectId: line.projectId } : {}),
+      ...(line.promoCode ? { promoCode: line.promoCode, percentOff: line.percentOff } : {}),
       ...(line.days != null ? { days: line.days } : {}),
     })),
     totalUsd: payment.totalUsd,

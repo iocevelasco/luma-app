@@ -1586,7 +1586,8 @@
       "actividad_completada": "Se dio por terminada «{{name}}»",
       "hito": "Nuevo hito en obra: «{{name}}»",
       "eventualidad": "Eventualidad reportada: «{{name}}»",
-      "trial_extended": "Te regalamos {{name}} días más de prueba de Luma"
+      "trial_extended": "Te regalamos {{name}} días más de prueba de Luma",
+      "promo_offer": "Lanzamiento: {{name}} % de descuento en tu suscripción durante 12 meses"
     }
   },
   "permissions": {
@@ -1999,7 +2000,8 @@
         "extra_one": "{{count}} obra extra a {{price}}",
         "extra_other": "{{count}} obras extra a {{price}}",
         "prorrateo_one": "Obra extra del mes anterior ({{count}} día)",
-        "prorrateo_other": "Obra extra del mes anterior ({{count}} días)"
+        "prorrateo_other": "Obra extra del mes anterior ({{count}} días)",
+        "descuento": "Descuento de lanzamiento ({{count}} %)"
       },
       "total": "Total",
       "auto": "Se cobra solo con tu tarjeta.",
@@ -2049,7 +2051,8 @@
       "paymentFailed": "No pudimos cobrar tu tarjeta. Actualizala para no perder el acceso.",
       "expired": "Tu suscripción venció: tus obras están en sólo lectura.",
       "readOnlyProject": "Esta obra está en sólo lectura: venció la suscripción de quien la creó.",
-      "action": "Ver suscripción"
+      "action": "Ver suscripción",
+      "promo": "Lanzamiento: pagá antes del {{date}} y llevate un {{count}} % de descuento durante 12 meses."
     },
     "bolivares": {
       "title": "Pagar en bolívares",
@@ -2142,7 +2145,8 @@
         "projects": "Obras sin límite",
         "noExtras": "Sin cobro por obra extra",
         "fixed": "Precio fijo cada mes"
-      }
+      },
+      "promoFeature": "{{count}} % de descuento durante {{months}} meses, también en las obras extra"
     },
     "pendingPayment": "Estamos confirmando tu pago. Te va a llegar un correo con la confirmación.",
     "upgrade": {
@@ -2163,6 +2167,19 @@
       "loading": "Cargando el pago seguro…",
       "error": "No pudimos cargar el formulario de pago. Revisá tu conexión y probá de nuevo.",
       "retry": "Reintentar"
+    },
+    "reminder": {
+      "title": "Hola, {{name}}",
+      "titleAnonymous": "Hola",
+      "body": "Recordá que tu suscripción venció y tenés que renovarla para volver a crear y editar. Mientras tanto, tus obras siguen ahí en solo lectura.",
+      "bodyCanWrite": "Recordá que tu suscripción venció y tenés que renovarla para seguir usando Luma.",
+      "renew": "Renovar suscripción",
+      "later": "Ahora no",
+      "imageAlt": "Calendario, reloj y teléfono con un visto: recordatorio de renovación"
+    },
+    "promo": {
+      "available": "Pagá antes del {{date}} y tenés un {{count}} % de descuento durante {{months}} meses.",
+      "enrolled": "Tenés un {{count}} % de descuento hasta el {{date}}."
     }
   },
   "platform": {
