@@ -12,7 +12,9 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { useCurrentUser } from '@/hooks/auth/use-auth-queries';
+import { useCurrentProjectId } from '@/hooks/projects/use-current-project-id';
 import { useMySubscription } from '@/hooks/subscription/use-subscription-queries';
+import { hasSeenTour } from '@/lib/onboarding-seen';
 import { ROUTES } from '@/lib/routes';
 
 /**
@@ -46,20 +48,29 @@ function markShown(userId: string): void {
  * y después la persona trabaja tranquila (en solo lectura).
  *
  * No sale en la pantalla de Suscripción (ahí ya está el estado), con los Términos
- * pendientes (`TermsGate` va primero) ni bajo Playwright: una capa modal voltearía los E2E,
- * igual que el recorrido de bienvenida.
+ * pendientes (`TermsGate` va primero), mientras el recorrido de bienvenida de esta pantalla
+ * esté por mostrarse (dos capas modales se tapaban; sale en la navegación siguiente) ni
+ * bajo Playwright: una capa modal voltearía los E2E, igual que el recorrido.
  */
 export function RenewalReminder() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const { data: userData } = useCurrentUser();
   const { data: subscription } = useMySubscription();
+  const projectId = useCurrentProjectId();
   const [open, setOpen] = useState(false);
 
   const user = userData?.user;
   const userId = user?.id;
   const expired = subscription?.status === 'vencida';
+  // Las mismas pantallas que abren el recorrido (`OnboardingTour`): inicio y una obra.
+  const tourPending = Boolean(
+    userId &&
+      ((pathname === ROUTES.ADMIN && !hasSeenTour('home', userId)) ||
+        (projectId && !hasSeenTour('project', userId))),
+  );
   const blocked =
+    tourPending ||
     pathname === ROUTES.SUBSCRIPTION ||
     user?.terms_pending === true ||
     (typeof navigator !== 'undefined' && navigator.webdriver);
