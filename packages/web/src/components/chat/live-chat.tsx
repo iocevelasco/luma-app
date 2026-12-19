@@ -30,7 +30,7 @@ const STARTERS = [
  * Sin adjuntos: NexusBot sólo recibe texto. Cuando acepte imágenes, es un
  * cambio de `capabilities` acá y nada más.
  */
-export function LiveChat({ insideProject = false }: { insideProject?: boolean }) {
+export function LiveChat() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
@@ -65,10 +65,7 @@ export function LiveChat({ insideProject = false }: { insideProject?: boolean })
       {/* Esquina inferior derecha. En mobile va chico y en la misma línea que el grupo de acciones de la pantalla (`PageLayout`): mismo `bottom`, con o sin barra inferior. */}
       <span
         className={cn(
-          'fixed end-[max(1rem,env(safe-area-inset-right))] z-40 md:end-8 md:bottom-8',
-          insideProject
-            ? 'bottom-[calc(1rem+env(safe-area-inset-bottom))]'
-            : 'bottom-[calc(5rem+env(safe-area-inset-bottom))]',
+          'fixed end-[max(1rem,env(safe-area-inset-right))] bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 md:end-8 md:bottom-8',
         )}
       >
         {/* El aro se anima una sola vez al cargar la vista, para avisar que hay ayuda. */}

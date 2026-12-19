@@ -96,6 +96,18 @@ export const RECAPTCHA_CONFIG = {
 } as const;
 
 /**
+ * Para probar: con la suscripción vencida, la cuenta sigue pudiendo escribir. El estado
+ * sigue siendo `vencida` (el modal de renovar y la pantalla de Suscripción se ven igual),
+ * sólo deja de recortar a lectura.
+ *
+ * **Falla cerrado**: sólo se apaga con `SUBSCRIPTION_READ_ONLY=false` explícito. No se
+ * deriva de `NODE_ENV`, que cae a `development` cuando falta: un deploy sin esa variable
+ * dejaría usar Luma sin pagar. En local lo pone el script `dev` de la API; en stage, la
+ * variable de Coolify. Nunca en producción. Al arrancar se avisa.
+ */
+export const SUBSCRIPTION_READ_ONLY = process.env.SUBSCRIPTION_READ_ONLY !== 'false';
+
+/**
  * Medida temporal para pruebas con usuarios: con `REQUIRE_EMAIL_VERIFICATION=false`
  * el registro deja la cuenta ya verificada y no manda mail. Por defecto sigue
  * exigiéndose; hay que apagarlo a propósito.
@@ -435,6 +447,10 @@ export function validateConfig(): void {
   ) {
     const report = isProduction ? console.error : console.warn;
     report('❌ [CONFIG] Ningún medio de pago activo: la suscripción no se puede pagar.');
+  }
+  if (!SUBSCRIPTION_READ_ONLY) {
+    const report = isProduction ? console.error : console.warn;
+    report('⚠️  [CONFIG] SUBSCRIPTION_READ_ONLY apagado: las cuentas vencidas pueden escribir. Sólo para local y stage.');
   }
   if (isProduction && !process.env.APP_URL) {
     console.warn('⚠️  [CONFIG] Sin APP_URL: los links de los mails pueden apuntar mal.');
