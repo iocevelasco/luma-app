@@ -187,7 +187,13 @@
       "Obras extra: $8 hasta la 10ª, $6 hasta la 25ª y $4 desde la 26ª, por mes",
       "Plan Ilimitado: $149 por mes, sin tope de obras",
       "Pagas en bolívares a la tasa BCV o en USDT por Binance"
-    ]
+    ],
+    "promo": {
+      "badge": "Lanzamiento: 50% durante 12 meses",
+      "amount": "$19,50",
+      "listAmount": "$39",
+      "note": "50% de descuento durante tus primeros 12 meses si te suscribes antes del 28 de febrero. Vale en Pro, en sus obras extra y en Ilimitado ($74,50)."
+    }
   },
   "faq": {
     "label": "Preguntas frecuentes",

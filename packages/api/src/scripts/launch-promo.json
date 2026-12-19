@@ -1,0 +1,32 @@
+{
+  "subject": "50% de descuento en Luma durante 12 meses",
+  "preheader": "Suscríbete antes del 28 de febrero y paga la mitad todo el año.",
+  "intro": "Hasta el 28 de febrero, si pagas tu suscripción a Luma tendrás un 50% de descuento durante tus primeros 12 meses. Así quedan los precios:",
+  "features": [
+    {
+      "title": "Pro a $19,50 al mes",
+      "body": "Antes $39. Con 3 obras incluidas, y las obras extra también a mitad de precio."
+    },
+    {
+      "title": "Ilimitado a $74,50 al mes",
+      "body": "Antes $149. Todas las obras que quieras, sin cobro por obra extra."
+    },
+    {
+      "title": "Paga como prefieras",
+      "body": "En bolívares a la tasa BCV o en USDT por Binance. Si ya tienes un plan, el descuento entra con tu próximo pago, siempre que lo hagas antes del 28 de febrero."
+    }
+  ],
+  "outro": "Entra a Mi cuenta → Suscripción y elige tu plan: el descuento ya aparece aplicado. Si tienes dudas, escríbenos a hola@luma-app.site.",
+  "cta": {
+    "label": "Aprovechar el descuento",
+    "url": "https://luma-app.site/app/login"
+  },
+  "logoUrl": "https://luma-app.site/brand/luma-logo-email.png",
+  "app": {
+    "title": "Tu obra, también en el celular",
+    "text": "Revisa el avance, las tareas y los cobros de cada obra desde la app de Luma para Android. Muy pronto también en la App Store para iPhone.",
+    "playUrl": "https://play.google.com/store/apps/details?id=com.erdesarrollo.luma",
+    "imageUrl": "https://luma-app.site/brand/obra-celular-promo-email.jpg",
+    "imageAlt": "Celular mostrando una obra en la app de Luma"
+  }
+}

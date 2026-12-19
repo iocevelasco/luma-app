@@ -5,7 +5,8 @@ export function formatPrice(amount: number, locale: string): string {
       style: 'currency',
       currency: 'USD',
       currencyDisplay: 'narrowSymbol',
-      minimumFractionDigits: 0,
+      // Entero sin decimales ($39); con centavos, los dos ($19,50 y no $19,5).
+      minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
       maximumFractionDigits: 2,
     }).format(amount);
   } catch {

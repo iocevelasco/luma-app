@@ -13,8 +13,10 @@ export type NoticeTone = 'info' | 'warning' | 'danger';
 export interface SubscriptionNotice {
   tone: NoticeTone;
   /** Clave bajo `subscription.notice`. */
-  key: 'trialEnding' | 'inReview' | 'paymentFailed' | 'expired';
+  key: 'trialEnding' | 'inReview' | 'paymentFailed' | 'expired' | 'promo';
   count?: number;
+  /** `YYYY-MM-DD`: el último día de la promoción. */
+  lastDay?: string;
 }
 
 /** Desde cuántos días antes del fin de la prueba se avisa en todas las pantallas. */
@@ -29,6 +31,10 @@ export function subscriptionNotice(
   subscription: SubscriptionOverview | undefined,
 ): SubscriptionNotice | null {
   if (!subscription) return null;
+  return statusNotice(subscription) ?? promoNotice(subscription);
+}
+
+function statusNotice(subscription: SubscriptionOverview): SubscriptionNotice | null {
   switch (subscription.status) {
     case 'prueba':
       return subscription.trialDaysLeft !== null &&
@@ -44,6 +50,17 @@ export function subscriptionNotice(
     default:
       return null;
   }
+}
+
+/**
+ * La promoción, cuando no hay nada más urgente que decir. Tiene fecha de fin,
+ * así que no queda para siempre; y quien ya la tomó no la vuelve a ver.
+ */
+function promoNotice(subscription: SubscriptionOverview): SubscriptionNotice | null {
+  const { promo } = subscription;
+  if (!promo || promo.enrolled) return null;
+  if (subscription.status !== 'prueba' && subscription.status !== 'activa') return null;
+  return { tone: 'info', key: 'promo', count: promo.percentOff, lastDay: promo.lastDay };
 }
 
 /**

@@ -76,13 +76,20 @@ function roundMoneyOrNull(value: number | null): number | null {
 
 const chargeLineSchema = new Schema<ChargeLine>(
   {
-    kind: { type: String, enum: ['base', 'unlimited', 'extra', 'prorrateo'], required: true },
+    kind: {
+      type: String,
+      enum: ['base', 'unlimited', 'extra', 'prorrateo', 'descuento'],
+      required: true,
+    },
     quantity: { type: Number, required: true, min: 0 },
     unitUsd: { type: Number, required: true, min: 0 },
     // Sin `min: 0`: un prorrateo de Stripe puede ser un crédito.
     amountUsd: { type: Number, required: true, set: roundMoney },
     projectId: { type: String },
     days: { type: Number },
+    // Sólo en `descuento`: la promoción que se tomó con este pago.
+    promoCode: { type: String },
+    percentOff: { type: Number },
   },
   { _id: false },
 );

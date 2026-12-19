@@ -7,7 +7,8 @@
  *
  * No toca la base ni Resend.
  */
-import { resolve } from 'node:path';
+import { writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 
 process.env.EMAIL_PREVIEW_DIR = resolve(process.env.EMAIL_PREVIEW_DIR ?? 'email-previews');
 
@@ -107,3 +108,12 @@ await sendCampaignEmail({
   imageUrl: null,
   unsubscribeUrl: 'https://luma.app/api/public/unsubscribe?u=1&s=firma',
 });
+// La campaña de lanzamiento, con archivo propio: por `sendCampaignEmail` pisaría el de arriba.
+const { renderPreview } = await import('./lib/comeback-email.js');
+const { loadLaunchPromo } = await import('./lib/launch-promo-email.js');
+const launchFile = join(process.env.EMAIL_PREVIEW_DIR, 'campana-lanzamiento.html');
+writeFileSync(
+  launchFile,
+  renderPreview(loadLaunchPromo(), 'https://luma.app/api/public/unsubscribe?u=1&s=firma', 'Luma', true),
+);
+console.log(`👀 [EMAIL] campaña de lanzamiento → ${launchFile}`);

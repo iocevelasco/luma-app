@@ -69,6 +69,8 @@ function receiptLineLabel(line: ChargeLine): string {
       return `${line.quantity} × obra extra a ${usd(line.unitUsd)}`;
     case 'prorrateo':
       return line.days ? `Obra extra del período anterior (${line.days} días)` : 'Obras extra del período anterior';
+    case 'descuento':
+      return `Descuento de lanzamiento (${line.percentOff ?? 0}%)`;
   }
 }
 

@@ -36,6 +36,17 @@ no lee la API: sus números van a mano en `pricing.*`.
 Stripe todavía no sigue al catálogo: con la tarjeta activa rige la lista anterior, no
 se ofrece Ilimitado y publicar da 409. Hay que adaptarlo antes de prender `sk_live_`.
 
+### Promoción de lanzamiento
+
+Quien paga entre el **19/12/2026 y el 28/02/2027** (hora de Caracas) lleva **50% en sus
+primeros 12 meses**, en Pro (extras incluidas) y en Ilimitado. Vale para todos los
+dueños, también quien ya pagaba: el descuento entra con su próximo pago. La regla es
+`LAUNCH_PROMO` / `promoDiscountFor` en `@luma/shared/billing`; el pago congela una línea
+`descuento` y ese hecho es la inscripción (un pago rechazado no cuenta). **Stripe no la
+aplica**: la tarjeta está apagada; antes de prenderla, sumar un cupón. La landing la
+repite a mano (`pricing.promo.*`, `lib/promo.ts`, se esconde sola pasada la fecha).
+Campaña: `pnpm --filter @luma/api campaign:launch-promo` (aviso en la app + correo; `--only a@b.com,c@d.com` para enviar sólo a esos).
+
 El ilimitado que asigna un admin desde Cuentas es otra cosa: se muestra como
 **Cortesía**, no se cobra y no vence.
 

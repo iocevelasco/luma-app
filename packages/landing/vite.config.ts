@@ -24,6 +24,8 @@ function legalRoutes(): Plugin {
 export default defineConfig({
   plugins: [legalRoutes(), react()],
   base: '/home',
+  // Cuándo se armó la landing: el HTML prerenderizado decide con esto si trae la promo.
+  define: { __LANDING_BUILT_AT__: JSON.stringify(Date.now()) },
   resolve: {
     alias: {
       '@shared': path.resolve(__dirname, '../../shared'),
