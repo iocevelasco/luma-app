@@ -1586,7 +1586,8 @@
       "actividad_completada": "«{{name}}» foi dada como concluída",
       "hito": "Novo marco na obra: «{{name}}»",
       "eventualidad": "Eventualidade reportada: «{{name}}»",
-      "trial_extended": "Você ganhou mais {{name}} dias de teste do Luma"
+      "trial_extended": "Você ganhou mais {{name}} dias de teste do Luma",
+      "promo_offer": "Lançamento: {{name}} % de desconto na sua assinatura durante 12 meses"
     }
   },
   "permissions": {
@@ -1999,7 +2000,8 @@
         "extra_one": "{{count}} obra extra a {{price}}",
         "extra_other": "{{count}} obras extras a {{price}}",
         "prorrateo_one": "Obra extra do mês anterior ({{count}} dia)",
-        "prorrateo_other": "Obra extra do mês anterior ({{count}} dias)"
+        "prorrateo_other": "Obra extra do mês anterior ({{count}} dias)",
+        "descuento": "Desconto de lançamento ({{count}} %)"
       },
       "total": "Total",
       "auto": "É cobrado automaticamente no seu cartão.",
@@ -2049,7 +2051,8 @@
       "paymentFailed": "Não conseguimos cobrar seu cartão. Atualize-o para não perder o acesso.",
       "expired": "Sua assinatura venceu: suas obras estão somente para leitura.",
       "readOnlyProject": "Esta obra está somente para leitura: a assinatura de quem a criou venceu.",
-      "action": "Ver assinatura"
+      "action": "Ver assinatura",
+      "promo": "Lançamento: pague até {{date}} e ganhe {{count}} % de desconto durante 12 meses."
     },
     "bolivares": {
       "title": "Pagar em bolívares",
@@ -2142,7 +2145,8 @@
         "projects": "Obras sem limite",
         "noExtras": "Sem cobrança por obra extra",
         "fixed": "Preço fixo todo mês"
-      }
+      },
+      "promoFeature": "{{count}} % de desconto durante {{months}} meses, inclusive nas obras extras"
     },
     "pendingPayment": "Estamos confirmando seu pagamento. Você receberá um e-mail com a confirmação.",
     "upgrade": {
@@ -2163,6 +2167,10 @@
       "loading": "Carregando o pagamento seguro…",
       "error": "Não conseguimos carregar o formulário de pagamento. Verifique sua conexão e tente de novo.",
       "retry": "Tentar de novo"
+    },
+    "promo": {
+      "available": "Pague até {{date}} e tenha {{count}} % de desconto durante {{months}} meses.",
+      "enrolled": "Você tem {{count}} % de desconto até {{date}}."
     }
   },
   "platform": {

@@ -99,14 +99,19 @@ export interface ChargeLine {
    * - `extra`: las obras activas de un escalón, mes completo por adelantado.
    * - `prorrateo`: una obra extra que se creó a mitad del período anterior,
    *   por los días que le quedaban a ese período.
+   * - `descuento`: una promoción (`LAUNCH_PROMO`). Monto negativo, sobre la suma
+   *   de las otras líneas.
    */
-  kind: 'base' | 'unlimited' | 'extra' | 'prorrateo';
+  kind: 'base' | 'unlimited' | 'extra' | 'prorrateo' | 'descuento';
   quantity: number;
   unitUsd: number;
   amountUsd: number;
   /** Sólo en `prorrateo`: la obra y cuántos días se cobran. */
   projectId?: string;
   days?: number;
+  /** Sólo en `descuento`: qué promoción y qué porcentaje. */
+  promoCode?: string;
+  percentOff?: number;
 }
 
 export interface ChargeQuote {
@@ -126,8 +131,32 @@ export interface SubscriptionOffer {
   proWithNextProjectUsd: number;
   /** Cuánto suma por mes la próxima obra. `0` si entra en lo incluido o el plan es Ilimitado. */
   nextProjectUsd: number;
-  /** `null`: el plan Ilimitado no está disponible. */
+  /** `null`: el plan Ilimitado no está disponible. Precio de lista. */
   unlimitedUsd: number | null;
+  /**
+   * Con una promoción vigente para esta Empresa, los precios con el descuento.
+   * Los totales de arriba (`proTodayUsd`, `nextProjectUsd`…) ya lo traen.
+   */
+  discount: { percentOff: number; baseUsd: number; unlimitedUsd: number | null } | null;
+}
+
+/**
+ * Una promoción que la Empresa puede tomar o ya tomó. Lo resuelve
+ * `promoSummary`: la UI no compara fechas.
+ */
+export interface PromoSummary {
+  code: string;
+  percentOff: number;
+  /** Cuántos meses dura el descuento desde el primer pago con la promo. */
+  months: number;
+  /** ISO 8601. Último momento para tomarla (exclusivo). */
+  endsAt: string;
+  /** `YYYY-MM-DD`, hora de Caracas: el último día para tomarla, como se le dice a la persona. */
+  lastDay: string;
+  /** Ya pagó un período con la promo. */
+  enrolled: boolean;
+  /** ISO 8601. Con `enrolled`: el primer período que ya no lleva descuento. */
+  discountUntil: string | null;
 }
 
 /** Lo que la UI necesita para mostrar el estado de la suscripción. */
@@ -147,6 +176,8 @@ export interface SubscriptionSummary {
   includedProjects: number;
   /** Lo que se le va a cobrar en la próxima renovación. */
   nextCharge: ChargeQuote | null;
+  /** `null`: no hay promoción para esta Empresa. */
+  promo: PromoSummary | null;
 }
 
 /**

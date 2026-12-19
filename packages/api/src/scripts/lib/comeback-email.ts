@@ -13,9 +13,10 @@ export interface ComebackContent {
   app?: { title: string; text: string; playUrl: string; imageUrl?: string; imageAlt?: string };
 }
 
-export function loadContent(): ComebackContent {
-  const raw = readFileSync(new URL('../trial-comeback.json', import.meta.url), 'utf8');
-  if (raw.includes('TODO')) throw new Error('trial-comeback.json tiene TODO: completalo antes de enviar.');
+/** El contenido de una campaña, en `src/scripts/<file>`. */
+export function loadContent(file = 'trial-comeback.json'): ComebackContent {
+  const raw = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+  if (raw.includes('TODO')) throw new Error(`${file} tiene TODO: complétalo antes de enviar.`);
   return JSON.parse(raw) as ComebackContent;
 }
 
@@ -74,8 +75,14 @@ export function buildBodyHtml(c: ComebackContent): string {
     ${ctaButton(c.cta)}`;
 }
 
-export function renderPreview(c: ComebackContent, unsubscribeUrl: string, appName: string): string {
+export function renderPreview(
+  c: ComebackContent,
+  unsubscribeUrl: string,
+  appName: string,
+  replyable = false,
+): string {
   return renderEmailLayout({
+    replyable,
     heading: c.subject,
     preheader: c.preheader,
     bodyHtml: buildBodyHtml(c),

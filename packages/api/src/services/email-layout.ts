@@ -31,6 +31,8 @@ export interface EmailBrand {
 export interface EmailLayoutOptions {
   /** Márgenes y rellenos más chicos: aprovecha el ancho en el celular. */
   compact?: boolean;
+  /** El cuerpo invita a escribir: el pie no dice "no respondas" (una sola voz, `docs/MAIL-CAMPAING.md`). */
+  replyable?: boolean;
   /** Logo blanco (PNG) para la franja negra de arriba, en lugar del nombre. Sólo http/https. */
   headerLogoUrl?: string;
   /** Imagen destacada arriba del título (campañas). Sólo http/https. */
@@ -232,7 +234,11 @@ export function renderEmailLayout(opts: EmailLayoutOptions): string {
             </tr>
             <tr>
               <td style="padding: ${pad.footer}; text-align: center; font-family: ${FONT}; font-size: 12px; line-height: 1.5; color: ${C.subtle};">
-                Este correo lo envió ${escapeHtml(appName)} automáticamente. No respondas a este mensaje.${unsubBlock}
+                ${
+                  opts.replyable
+                    ? `Este correo lo envió ${escapeHtml(appName)}. Si tienes dudas, responde a este mensaje.`
+                    : `Este correo lo envió ${escapeHtml(appName)} automáticamente. No respondas a este mensaje.`
+                }${unsubBlock}
               </td>
             </tr>
           </table>

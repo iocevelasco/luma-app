@@ -6,6 +6,8 @@ import {
   effectiveTrialEnd,
   nextPeriodStart,
   pricingFor,
+  promoDiscountFor,
+  promoSummary,
   quoteCharge,
   startTrial,
   subscriptionOffer,
@@ -52,6 +54,7 @@ function toFacts(
       .reduce((sum, line) => sum + line.quantity, 0),
     plan: p.plan,
     planVersion: p.planVersion,
+    promoCode: (p.lines ?? []).find((line) => line.kind === 'descuento')?.promoCode ?? null,
   }));
 
   if (!subscription) {
@@ -262,6 +265,7 @@ export async function quoteNextPeriod(
         ...previous,
         config: await configForVersion(previous.planVersion),
       },
+      discount: promoDiscountFor(facts, periodStart, now),
     }),
   };
 }
@@ -307,6 +311,8 @@ export async function summaryFor(
     resolvePricing(pricingFor(facts, now)),
     currentPlan(),
   ]);
+  // Lo que ofrece la pantalla se paga hoy: rige la promo de un período que arranca ahora.
+  const discount = promoDiscountFor(facts, now, now);
 
   return {
     status: state.status,
@@ -317,6 +323,7 @@ export async function summaryFor(
       projects,
       state,
       now,
+      discount,
     }),
     canWrite: state.canWrite,
     accessUntil: state.accessUntil?.toISOString() ?? null,
@@ -326,5 +333,6 @@ export async function summaryFor(
     activeProjects: activeProjectsAt(projects, now),
     includedProjects: pricing.config.includedProjects,
     nextCharge,
+    promo: state.status === 'ilimitado' ? null : promoSummary(facts, now),
   };
 }

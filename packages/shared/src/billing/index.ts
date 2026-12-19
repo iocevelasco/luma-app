@@ -39,6 +39,7 @@ import type {
   ChargeQuote,
   PlanCode,
   PlanConfig,
+  PromoSummary,
   StripeSubscriptionStatus,
   SubscriptionOffer,
   SubscriptionPaymentStatus,
@@ -147,6 +148,8 @@ export interface PaidPeriodFact {
   plan?: PlanCode;
   /** La lista de precios con la que se pagó. Sin dato: de antes del catálogo. */
   planVersion?: number | null;
+  /** La promoción con la que se pagó (la línea `descuento` del pago). */
+  promoCode?: string | null;
 }
 
 export interface StripeFact {
@@ -426,6 +429,8 @@ export interface ChargeInput {
     /** Lo creado en ese período se cobra a los precios de ese período. */
     config?: PlanConfig;
   } | null;
+  /** Una promoción que rige este período (`promoDiscountFor`). */
+  discount?: PromoDiscount | null;
 }
 
 /** El precio de la obra número `position`, según el escalón en que cae. */
@@ -535,12 +540,32 @@ export function quoteCharge(input: ChargeInput): ChargeQuote {
     }
   }
 
+  if (input.discount) {
+    const subtotal = lines.reduce((sum, line) => sum + line.amountUsd, 0);
+    lines.push({
+      kind: 'descuento',
+      quantity: 1,
+      unitUsd: 0,
+      amountUsd: -discountOf(subtotal, input.discount.percentOff),
+      promoCode: input.discount.code,
+      percentOff: input.discount.percentOff,
+    });
+  }
+
   return {
     periodStart: periodStart.toISOString(),
     periodEnd: periodEnd.toISOString(),
     lines,
     totalUsd: round2(lines.reduce((sum, line) => sum + line.amountUsd, 0)),
   };
+}
+
+function discountOf(amount: number, percentOff: number): number {
+  return round2((amount * percentOff) / 100);
+}
+
+function discounted(amount: number, discount: PromoDiscount | null | undefined): number {
+  return discount ? round2(amount - discountOf(amount, discount.percentOff)) : amount;
 }
 
 /**
@@ -555,21 +580,133 @@ export function subscriptionOffer(input: {
   projects: BillableProject[];
   state: SubscriptionState;
   now: Date;
+  /** La promoción que rige el próximo cobro de esta Empresa. */
+  discount?: PromoDiscount | null;
 }): SubscriptionOffer {
-  const { config, catalog, projects, state, now } = input;
+  const { config, catalog, projects, state, now, discount } = input;
   const proTotal = (charged: BillableProject[]) =>
-    quoteCharge({ periodStart: now, projects: charged, config: catalog, plan: 'pro', previousPeriod: null })
-      .totalUsd;
+    quoteCharge({
+      periodStart: now,
+      projects: charged,
+      config: catalog,
+      plan: 'pro',
+      previousPeriod: null,
+      discount,
+    }).totalUsd;
   const onUnlimited = state.status === 'ilimitado' || state.plan === 'unlimited';
   const position = activeProjectsAt(projects, now) + 1;
+  const unlimitedUsd = state.plan === 'unlimited' ? config.unlimitedPriceUsd : catalog.unlimitedPriceUsd;
 
   return {
     config,
     proTodayUsd: proTotal(projects),
     proWithNextProjectUsd: proTotal([...projects, { id: 'proxima-obra', createdAt: now, archivedAt: null }]),
-    nextProjectUsd: onUnlimited || position <= config.includedProjects ? 0 : extraUnitPrice(config, position),
-    unlimitedUsd: state.plan === 'unlimited' ? config.unlimitedPriceUsd : catalog.unlimitedPriceUsd,
+    nextProjectUsd:
+      onUnlimited || position <= config.includedProjects
+        ? 0
+        : discounted(extraUnitPrice(config, position), discount),
+    unlimitedUsd,
+    discount: discount
+      ? {
+          percentOff: discount.percentOff,
+          baseUsd: discounted(config.basePriceUsd, discount),
+          unlimitedUsd: unlimitedUsd === null ? null : discounted(unlimitedUsd, discount),
+        }
+      : null,
   };
+}
+
+// ─────────────────────────────── Promoción ───────────────────────────────
+
+export interface PromoCampaign {
+  code: string;
+  percentOff: number;
+  /** Cuántos períodos mensuales lleva el descuento, desde el primero pagado con la promo. */
+  months: number;
+  /** Desde cuándo se puede tomar, inclusive. */
+  startsAt: Date;
+  /** Hasta cuándo, exclusivo. */
+  endsAt: Date;
+  /** `YYYY-MM-DD` en Caracas: el último día, para los textos. */
+  lastDay: string;
+}
+
+export interface PromoDiscount {
+  code: string;
+  percentOff: number;
+}
+
+/**
+ * Lanzamiento: quien paga entre el 19 de diciembre de 2026 y el 28 de febrero
+ * de 2027 (hora de Caracas) lleva 50% en sus primeros 12 meses. Vale para todos
+ * los dueños —también para quien ya pagaba—, en Pro con sus extras y en
+ * Ilimitado.
+ *
+ * **Tomarla es pagar dentro de la ventana**: el pago congela la línea
+ * `descuento` y ese hecho es lo que se lee después. Un pago rechazado no cuenta;
+ * si lo rechazan después de la ventana, el próximo ya va sin descuento.
+ */
+export const LAUNCH_PROMO: PromoCampaign = {
+  code: 'lanzamiento-2027',
+  percentOff: 50,
+  months: 12,
+  startsAt: new Date('2026-12-19T04:00:00.000Z'),
+  endsAt: new Date('2027-03-01T04:00:00.000Z'),
+  lastDay: '2027-02-28',
+};
+
+function promoWindowOpen(promo: PromoCampaign, now: Date): boolean {
+  return now >= promo.startsAt && now < promo.endsAt;
+}
+
+/** Hasta cuándo rige el descuento de quien ya la tomó: 12 meses desde su primer período con la promo. */
+function promoUntil(facts: SubscriptionFacts, promo: PromoCampaign): Date | null {
+  const first = facts.periods
+    .filter((p) => p.promoCode === promo.code && p.status !== 'rechazado')
+    .reduce<PaidPeriodFact | null>((best, p) => (!best || p.start < best.start ? p : best), null);
+  return first ? addMonths(first.start, promo.months) : null;
+}
+
+/**
+ * ¿Lleva descuento el período que arranca en `periodStart`, si se paga `now`?
+ *
+ * - Ya la tomó: sí, mientras el período arranque antes de cumplir los meses.
+ *   Pasada la ventana igual: lo que se tomó se respeta.
+ * - No la tomó: sí, si paga dentro de la ventana (aunque el período arranque
+ *   después, como quien paga en la prueba).
+ * - La cortesía de un admin no paga: no hay nada que descontar.
+ */
+export function promoDiscountFor(
+  facts: SubscriptionFacts,
+  periodStart: Date,
+  now: Date,
+  promo: PromoCampaign = LAUNCH_PROMO,
+): PromoDiscount | null {
+  if (facts.unlimited) return null;
+  const until = promoUntil(facts, promo);
+  const applies = until ? periodStart < until : promoWindowOpen(promo, now);
+  return applies ? { code: promo.code, percentOff: promo.percentOff } : null;
+}
+
+/** La promoción como la muestra la UI. `null` si no hay ninguna para esta Empresa. */
+export function promoSummary(
+  facts: SubscriptionFacts,
+  now: Date,
+  promo: PromoCampaign = LAUNCH_PROMO,
+): PromoSummary | null {
+  if (facts.unlimited) return null;
+  const base = {
+    code: promo.code,
+    percentOff: promo.percentOff,
+    months: promo.months,
+    endsAt: promo.endsAt.toISOString(),
+    lastDay: promo.lastDay,
+  };
+  const until = promoUntil(facts, promo);
+  if (until) {
+    return now < until ? { ...base, enrolled: true, discountUntil: until.toISOString() } : null;
+  }
+  return promoWindowOpen(promo, now) ? { ...base, enrolled: false, discountUntil: null } : null;
 }
 
 /**

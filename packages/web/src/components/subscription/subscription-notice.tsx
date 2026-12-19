@@ -1,9 +1,11 @@
-import { AlertTriangle, Hourglass, Lock, Receipt, type LucideIcon } from 'lucide-react';
+import { format, parseISO } from 'date-fns';
+import { AlertTriangle, Hourglass, Lock, Receipt, Tag, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useCurrentProjectId } from '@/hooks/projects/use-current-project-id';
 import { useProject } from '@/hooks/projects/use-project-queries';
+import { useDateLocale } from '@/hooks/use-date-locale';
 import { useMySubscription } from '@/hooks/subscription/use-subscription-queries';
 import { ROUTES } from '@/lib/routes';
 import { subscriptionNotice, type NoticeTone } from '@/lib/subscription';
@@ -22,6 +24,7 @@ const ICON_BY_KEY: Record<string, LucideIcon> = {
   paymentFailed: AlertTriangle,
   expired: Lock,
   readOnlyProject: Lock,
+  promo: Tag,
 };
 
 function NoticeBar({
@@ -72,6 +75,7 @@ export function SubscriptionNotice() {
   const { data: subscription } = useMySubscription();
   const projectId = useCurrentProjectId();
   const { data: projectData } = useProject(projectId);
+  const locale = useDateLocale();
 
   if (pathname === ROUTES.SUBSCRIPTION) return null;
 
@@ -86,7 +90,10 @@ export function SubscriptionNotice() {
       <NoticeBar
         tone={notice.tone}
         icon={ICON_BY_KEY[notice.key]!}
-        message={t(`subscription.notice.${notice.key}`, { count: notice.count })}
+        message={t(`subscription.notice.${notice.key}`, {
+          count: notice.count,
+          date: notice.lastDay ? format(parseISO(notice.lastDay), 'd MMM', { locale }) : undefined,
+        })}
         action={{ label: t('subscription.notice.action'), to: ROUTES.SUBSCRIPTION }}
       />
     );

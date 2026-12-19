@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { CreditCard, ReceiptText } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
@@ -92,6 +92,7 @@ function StatusCard({
         {hasPendingPayment && subscription.status !== 'en_revision' && (
           <p>{t('subscription.pendingPayment')}</p>
         )}
+        {subscription.promo && <PromoLine promo={subscription.promo} />}
         {subscription.status === 'ilimitado' || paidUnlimited ? (
           <p className="text-muted-foreground">
             {t('subscription.unlimitedProjects', { active: subscription.activeProjects })}
@@ -109,6 +110,24 @@ function StatusCard({
         )}
       </CardContent>
     </Card>
+  );
+}
+
+/** La promoción: hasta cuándo se puede tomar o, si ya la tomó, hasta cuándo rige. */
+function PromoLine({ promo }: { promo: NonNullable<SubscriptionOverview['promo']> }) {
+  const { t } = useTranslation();
+  const locale = useDateLocale();
+  const formatDate = useFormatDate();
+  return (
+    <p className="text-tag-success-fg">
+      {promo.enrolled
+        ? t('subscription.promo.enrolled', { count: promo.percentOff, date: formatDate(promo.discountUntil) })
+        : t('subscription.promo.available', {
+            count: promo.percentOff,
+            months: promo.months,
+            date: format(parseISO(promo.lastDay), 'PP', { locale }),
+          })}
+    </p>
   );
 }
 
@@ -140,7 +159,12 @@ function NextChargeCard({
           <div key={index} className="flex justify-between gap-3">
             <span>
               {t(`subscription.nextCharge.lines.${line.kind}`, {
-                count: line.kind === 'prorrateo' ? (line.days ?? 0) : line.quantity,
+                count:
+                  line.kind === 'prorrateo'
+                    ? (line.days ?? 0)
+                    : line.kind === 'descuento'
+                      ? (line.percentOff ?? 0)
+                      : line.quantity,
                 included: includedProjects,
                 price: usd(line.unitUsd),
               })}

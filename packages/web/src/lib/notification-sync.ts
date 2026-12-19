@@ -17,6 +17,7 @@ const QUERIES_BY_TYPE: Record<NotificationType, readonly QueryKeys[]> = {
   eventualidad: [QueryKeys.milestones],
   // De la cuenta: la pantalla de suscripción se pide al abrirla.
   trial_extended: [],
+  promo_offer: [],
 };
 
 /**
