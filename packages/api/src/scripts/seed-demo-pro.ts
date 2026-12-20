@@ -14,7 +14,8 @@
  *
  * Re-ejecutable: borra todo lo que cuelga de esas obras (la misma lista que
  * usa la purga, `PROJECT_OWNED`) y lo que esta cuenta tiene en la Empresa, y lo
- * vuelve a crear con fechas relativas a hoy.
+ * vuelve a crear con fechas relativas a hoy. Si el plan ya no está vigente,
+ * registra otro mes pagado y aprobado: la demo nunca queda en sólo lectura.
  *
  * Usuarios de obra, todos con la contraseña `Demo12345!`:
  *   demo-pro-cogerente@luma.test    gerente (otro gerente, no el dueño)
@@ -457,36 +458,6 @@ async function createProAccount(): Promise<IUser> {
     trialEndsAt: new Date(trialStartedAt.getTime() + PLAN.trialDays * DAY),
   });
 
-  // Sin tasa no hay pago en bolívares: se usa la vigente o una de demostración.
-  const rate =
-    (await currentRate(now)) ??
-    (await ExchangeRate.create({ source: 'manual', usd: VES_PER_USD, valueDate: caracasDayKey(now), fetchedAt: now, lastSeenAt: now }));
-  const paidAt = new Date(now.getTime() - 10 * DAY);
-  const totalUsd = PLAN.basePriceUsd + PLAN.extraProjectPriceUsd;
-  const amountBs = usdToBolivares(totalUsd, rate.usd);
-  await SubscriptionPayment.create({
-    organization: organization._id,
-    method: 'pago_movil',
-    status: 'aprobado',
-    periodStart: paidAt,
-    periodEnd: addMonths(paidAt, 1),
-    lines: [
-      { kind: 'base', quantity: 1, unitUsd: PLAN.basePriceUsd, amountUsd: PLAN.basePriceUsd },
-      { kind: 'extra', quantity: 1, unitUsd: PLAN.extraProjectPriceUsd, amountUsd: PLAN.extraProjectPriceUsd },
-    ],
-    totalUsd,
-    bcvRate: rate.usd,
-    rateValueDate: rate.valueDate,
-    amountBs,
-    declaredAmountBs: amountBs,
-    bank: 'BANESCO',
-    reference: '90000001',
-    payerId: 'V-11111111',
-    paidOn: caracasDayKey(paidAt),
-    submittedAt: paidAt,
-    reviewedAt: new Date(paidAt.getTime() + 2 * 60 * 60 * 1000),
-  });
-
   for (const [i, name] of ['Baño Los Palos Grandes', 'Cocina Altamira', 'Local Chacao', 'Oficina El Rosal'].entries()) {
     await Project.create({
       organization: organization._id,
@@ -502,6 +473,52 @@ async function createProAccount(): Promise<IUser> {
   }
   console.log(`✅ Creé la cuenta ${OWNER_EMAIL} con su suscripción Pro y 4 obras.`);
   return user;
+}
+
+/**
+ * Deja el plan Pro (con 1 obra extra) vigente hoy. Si ya hay un pago aprobado
+ * que cubre hoy no toca nada; si no, registra otro mes aprobado que arranca
+ * donde terminó el último (o hace 10 días, si cortó antes), sin solaparse.
+ */
+async function ensurePaidPeriod(organization: Id): Promise<void> {
+  const now = new Date();
+  const approved = await SubscriptionPayment.find({ organization, status: 'aprobado' }).sort({ periodEnd: -1 });
+  if (approved.some((p) => p.periodStart <= now && now < p.periodEnd)) return;
+
+  const tenDaysAgo = new Date(now.getTime() - 10 * DAY);
+  const lastEnd = approved[0]?.periodEnd;
+  const paidAt = lastEnd && lastEnd > tenDaysAgo ? lastEnd : tenDaysAgo;
+
+  // Sin tasa no hay pago en bolívares: se usa la vigente o una de demostración.
+  const rate =
+    (await currentRate(now)) ??
+    (await ExchangeRate.create({ source: 'manual', usd: VES_PER_USD, valueDate: caracasDayKey(now), fetchedAt: now, lastSeenAt: now }));
+  const totalUsd = PLAN.basePriceUsd + PLAN.extraProjectPriceUsd;
+  const amountBs = usdToBolivares(totalUsd, rate.usd);
+  await SubscriptionPayment.create({
+    organization,
+    method: 'pago_movil',
+    status: 'aprobado',
+    periodStart: paidAt,
+    periodEnd: addMonths(paidAt, 1),
+    lines: [
+      { kind: 'base', quantity: 1, unitUsd: PLAN.basePriceUsd, amountUsd: PLAN.basePriceUsd },
+      { kind: 'extra', quantity: 1, unitUsd: PLAN.extraProjectPriceUsd, amountUsd: PLAN.extraProjectPriceUsd },
+    ],
+    totalUsd,
+    bcvRate: rate.usd,
+    rateValueDate: rate.valueDate,
+    amountBs,
+    declaredAmountBs: amountBs,
+    bank: 'BANESCO',
+    // Única entre los pagos vivos (índice `bank` + `reference`): una por mes.
+    reference: `9${caracasDayKey(paidAt).replaceAll('-', '').slice(1)}`,
+    payerId: 'V-11111111',
+    paidOn: caracasDayKey(paidAt),
+    submittedAt: paidAt,
+    reviewedAt: new Date(paidAt.getTime() + 2 * 60 * 60 * 1000),
+  });
+  console.log(`✅ Plan Pro pagado hasta ${caracasDayKey(addMonths(paidAt, 1))}.`);
 }
 
 async function main() {
@@ -533,6 +550,7 @@ async function main() {
   const membership = await OrganizationMember.findOne({ user: owner._id, role: 'owner' });
   if (!membership) throw new Error(`${OWNER_EMAIL} no es owner de ninguna Empresa.`);
   const organization = membership.organization as Id;
+  await ensurePaidPeriod(organization);
 
   const projects = await Project.find({ organization }).sort({ createdAt: 1 });
   if (projects.length < OBRAS.length) {
