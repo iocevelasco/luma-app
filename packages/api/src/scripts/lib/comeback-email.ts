@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import type { CampaignEmail } from '../../services/email.service.js';
 import { escapeHtml, renderEmailLayout } from '../../services/email-layout.js';
 
@@ -98,6 +98,21 @@ export function renderPreview(
  * las sirva. El archivo sale de `packages/web/public/brand/`, el mismo que usa
  * la URL pública cuando está desplegada.
  */
+/**
+ * Dónde está una imagen de `brand/`. En el repo, en `packages/web/public/brand/`;
+ * en la imagen de producción la web compilada vive en `packages/api/public/`
+ * (Dockerfile) y el script corre desde `dist/scripts/lib/`.
+ */
+function brandAsset(file: string): URL {
+  const candidates = [
+    new URL(`../../../public/brand/${file}`, import.meta.url),
+    new URL(`../../../../web/public/brand/${file}`, import.meta.url),
+  ];
+  const found = candidates.find((url) => existsSync(url));
+  if (!found) throw new Error(`No encontramos la imagen ${file} en public/brand.`);
+  return found;
+}
+
 export function inlineAssets(c: ComebackContent): {
   content: ComebackContent;
   attachments: NonNullable<CampaignEmail['attachments']>;
@@ -106,7 +121,7 @@ export function inlineAssets(c: ComebackContent): {
   const inline = (url: string | undefined, cid: string, type: string): string | undefined => {
     if (!url) return url;
     const file = url.split('/').pop() as string;
-    const data = readFileSync(new URL(`../../../../web/public/brand/${file}`, import.meta.url));
+    const data = readFileSync(brandAsset(file));
     attachments.push({ filename: file, content: data.toString('base64'), content_id: cid, content_type: type });
     return `cid:${cid}`;
   };

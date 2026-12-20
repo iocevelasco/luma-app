@@ -45,7 +45,10 @@ dueños, también quien ya pagaba: el descuento entra con su próximo pago. La r
 `descuento` y ese hecho es la inscripción (un pago rechazado no cuenta). **Stripe no la
 aplica**: la tarjeta está apagada; antes de prenderla, sumar un cupón. La landing la
 repite a mano (`pricing.promo.*`, `lib/promo.ts`, se esconde sola pasada la fecha).
-Campaña: `pnpm --filter @luma/api campaign:launch-promo` (aviso en la app + correo; `--only a@b.com,c@d.com` para enviar sólo a esos).
+Campaña (aviso en la app + correo): en el contenedor de `app`, desde `/app/packages/api`,
+`node dist/scripts/send-launch-promo.js` (simulacro), `--test-to a@b.com` (prueba),
+`--only a@b.com,c@d.com` y `--send`. En local, `pnpm --filter @luma/api campaign:launch-promo`
+con los mismos flags. La audiencia sale de la base: no hay listados en el repo.
 
 El ilimitado que asigna un admin desde Cuentas es otra cosa: se muestra como
 **Cortesía**, no se cobra y no vence.

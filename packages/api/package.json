@@ -6,7 +6,7 @@
   "main": "./dist/index.js",
   "scripts": {
     "dev": "SUBSCRIPTION_READ_ONLY=false tsx watch src/index.ts",
-    "build": "tsc",
+    "build": "tsc && cp src/scripts/*.json dist/scripts/",
     "start": "node dist/index.js",
     "clean": "rm -rf dist",
     "lint": "eslint .",
