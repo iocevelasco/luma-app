@@ -20,7 +20,7 @@ import { JWTService } from '../services/jwt.service.js';
 import { termsAcceptanceFields } from '../services/terms.service.js';
 import { notFound, passwordNotSet, termsRequired, wrongPassword } from '../utils/errors.js';
 import { verifyRecaptchaFromRequest } from '../services/recaptcha.service.js';
-import { isMobileClient } from '../utils/mobile-client.js';
+import { isMobileClient, sessionOptionsFor } from '../utils/mobile-client.js';
 import { isAccountActivated } from '../services/activation.service.js';
 import { createAccount } from '../services/signup.service.js';
 import {
@@ -140,9 +140,24 @@ export async function register(req: Request, res: Response) {
   }
 }
 
+/**
+ * La web manda el refresh en la cookie httpOnly. La app no puede leerla: lo
+ * guarda en el llavero y, al reabrir, lo manda en el cuerpo. Eso sólo vale
+ * con `X-Luma-Client-Key`; un pedido de la web no puede renovar con un token
+ * que alguien haya puesto en el JSON.
+ */
+function refreshTokenFrom(req: Request): string | undefined {
+  if (isMobileClient(req)) {
+    const fromBody = req.body?.refreshToken;
+    if (typeof fromBody === 'string' && fromBody.trim()) return fromBody.trim();
+  }
+  const cookie = req.cookies?.refresh_token;
+  return typeof cookie === 'string' && cookie ? cookie : undefined;
+}
+
 export async function refreshToken(req: Request, res: Response) {
   try {
-    const token = req.cookies?.refresh_token;
+    const token = refreshTokenFrom(req);
     if (!token) {
       return res.status(401).json({ success: false, error: 'No refresh token' });
     }
@@ -164,7 +179,7 @@ export async function refreshToken(req: Request, res: Response) {
         .json({ success: false, error: 'Tu sesión se cerró. Vuelve a entrar.', code: 'UNAUTHENTICATED' });
     }
 
-    return res.json({ success: true, data: issueSession(res, user) });
+    return res.json({ success: true, data: issueSession(res, user, sessionOptionsFor(req)) });
   } catch (error) {
     clearRefreshTokenCookie(res);
     return res.status(401).json({ success: false, error: errMsg(error) });

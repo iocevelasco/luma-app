@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { notifyNativeSessionEnded } from './native-bridge';
+import { notifyNativeSessionEnded, notifyNativeSessionRefreshed } from './native-bridge';
 
 describe('aviso a la app nativa', () => {
   afterEach(() => {
@@ -17,5 +17,16 @@ describe('aviso a la app nativa', () => {
     notifyNativeSessionEnded();
 
     expect(postMessage).toHaveBeenCalledWith(JSON.stringify({ type: 'session-ended' }));
+  });
+
+  it('dentro del WebView avisa el access token renovado', () => {
+    const postMessage = vi.fn();
+    window.ReactNativeWebView = { postMessage };
+
+    notifyNativeSessionRefreshed('nuevo');
+
+    expect(postMessage).toHaveBeenCalledWith(
+      JSON.stringify({ type: 'session-refreshed', accessToken: 'nuevo' }),
+    );
   });
 });

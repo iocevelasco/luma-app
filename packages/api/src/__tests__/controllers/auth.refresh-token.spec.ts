@@ -31,13 +31,31 @@ function account(tokenVersion?: number) {
   vi.mocked(User.findById).mockReturnValue({ select: vi.fn().mockResolvedValue(user) } as never);
 }
 
-async function refreshWith(token: string) {
+function mockRes() {
   const res = {} as Response;
   res.status = vi.fn().mockReturnValue(res);
   res.json = vi.fn().mockReturnValue(res);
   res.cookie = vi.fn().mockReturnValue(res);
   res.clearCookie = vi.fn().mockReturnValue(res);
-  await refreshToken({ cookies: { refresh_token: token } } as never, res);
+  return res;
+}
+
+async function refreshWith(token: string) {
+  const res = mockRes();
+  await refreshToken({ cookies: { refresh_token: token }, get: () => undefined } as never, res);
+  return res;
+}
+
+async function refreshFromApp(refreshTokenValue: string, clientKey?: string) {
+  const res = mockRes();
+  await refreshToken(
+    {
+      body: { refreshToken: refreshTokenValue },
+      cookies: {},
+      get: (name: string) => (name.toLowerCase() === 'x-luma-client-key' ? clientKey : undefined),
+    } as never,
+    res,
+  );
   return res;
 }
 
@@ -68,5 +86,37 @@ describe('refreshToken — una sesión cerrada no se renueva', () => {
     const res = await refreshWith(JWTService.generateRefreshToken(base));
 
     expect(res.status).not.toHaveBeenCalled();
+  });
+});
+
+describe('refreshToken — la app manda el refresh en el cuerpo', () => {
+  const CLIENT_KEY = 'clave-de-la-app';
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    process.env.MOBILE_CLIENT_KEY = CLIENT_KEY;
+  });
+
+  it('con la clave de la app renueva sin cookie y devuelve el refresh nuevo', async () => {
+    account(0);
+    const res = await refreshFromApp(JWTService.generateRefreshToken({ ...base, tv: 0 }), CLIENT_KEY);
+
+    expect(res.status).not.toHaveBeenCalled();
+    const data = vi.mocked(res.json).mock.calls[0]![0].data as {
+      accessToken: string;
+      refreshToken?: string;
+    };
+    expect(JWTService.verifyAccessToken(data.accessToken).tv).toBe(0);
+    expect(data.refreshToken).toEqual(expect.any(String));
+    expect(res.cookie).toHaveBeenCalledWith('refresh_token', data.refreshToken, expect.any(Object));
+  });
+
+  it('sin la clave de la app el cuerpo no alcanza para renovar', async () => {
+    account(0);
+    const res = await refreshFromApp(JWTService.generateRefreshToken({ ...base, tv: 0 }));
+
+    expect(res.status).toHaveBeenCalledWith(401);
+    expect(vi.mocked(res.json).mock.calls[0]![0]).toMatchObject({ error: 'No refresh token' });
+    expect(res.cookie).not.toHaveBeenCalled();
   });
 });

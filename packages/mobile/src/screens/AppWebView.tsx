@@ -10,11 +10,12 @@ import WebView, { type WebViewNavigation } from 'react-native-webview';
 import { clearRefreshCookie, plantRefreshCookie } from '../lib/cookies';
 import {
   clearStoredSession,
-  isSessionEndedMessage,
+  saveSession,
   sessionBootstrapScript,
   sessionClearScript,
   type Session,
 } from '../lib/session';
+import { readSessionMessage } from '../lib/session-message';
 import { useTopInset } from '../lib/safe-top';
 import { copy } from '../copy/es';
 import { colors } from '../theme';
@@ -25,14 +26,21 @@ export function AppWebView({
   target,
   session,
   onSessionEnded,
+  onSessionRefreshed,
 }: {
   target: WebTarget;
   session: Session;
   onSessionEnded: () => void;
+  onSessionRefreshed: (accessToken: string) => void;
 }) {
   const webRef = useRef<WebView<object>>(null);
   const closing = useRef(false);
   const canGoBack = useRef(false);
+  // El script se arma una vez: si el access se renueva, cambiar esta prop
+  // recargaría el WebView en medio de la sesión.
+  const bootScript = useRef(sessionBootstrapScript(session)).current;
+  const sessionRef = useRef(session);
+  sessionRef.current = session;
   const [ready, setReady] = useState(false);
   const [cookieError, setCookieError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -113,9 +121,16 @@ export function AppWebView({
         style={styles.web}
         sharedCookiesEnabled
         thirdPartyCookiesEnabled
-        injectedJavaScriptBeforeContentLoaded={sessionBootstrapScript(session)}
+        injectedJavaScriptBeforeContentLoaded={bootScript}
         onMessage={(event) => {
-          if (isSessionEndedMessage(event.nativeEvent.data)) close();
+          const message = readSessionMessage(event.nativeEvent.data);
+          if (message?.type === 'session-ended') close();
+          if (message?.type === 'session-refreshed') {
+            const next = { ...sessionRef.current, accessToken: message.accessToken };
+            sessionRef.current = next;
+            void saveSession(next).catch(() => undefined);
+            onSessionRefreshed(message.accessToken);
+          }
         }}
         onNavigationStateChange={onNavigation}
         onShouldStartLoadWithRequest={(request) => {
