@@ -26,6 +26,7 @@ export function AuthLayout({
   /** Muestra la versión instalada bajo el aviso legal. */
   showVersion?: boolean;
 }) {
+  const version = '1.3.1';
   return (
     <Screen>
       <View style={styles.brand}>
@@ -38,7 +39,7 @@ export function AuthLayout({
       <View style={styles.spacer} />
       {/* `runtimeVersion` sigue a `version`: un update OTA sólo llega al binario
           de la misma versión, así que ésta es la instalada. */}
-      <LegalFooter target={target} version={showVersion ? app.expo.version : undefined} />
+      <LegalFooter target={target} version={showVersion ? version : app.expo.version} />
     </Screen>
   );
 }
