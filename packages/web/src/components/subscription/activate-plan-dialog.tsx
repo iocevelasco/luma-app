@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { useCardCheckout } from '@/components/subscription/card-checkout-dialog';
 import { NoPaymentMethods } from '@/components/subscription/no-payment-methods';
 import { formatMoney } from '@/lib/format-money';
+import { isNativeApp } from '@/lib/native-bridge';
 import { ROUTES } from '@/lib/routes';
 import type { SubscriptionOverview } from '@luma/shared';
 
@@ -38,6 +39,7 @@ export function ActivatePlanDialog({
   });
   const { offer } = subscription;
   const usd = (amount: number) => formatMoney(amount, 'USD', i18n.language);
+  const nativeApp = isNativeApp();
 
   return (
     <>
@@ -55,14 +57,18 @@ export function ActivatePlanDialog({
           <p className="rounded-2xl border border-border bg-background px-4 py-3 text-sm">
             {t('subscription.activate.total', { amount: offer.proWithNextProjectUsd })}
           </p>
-          {!subscription.paymentOptions.bolivares &&
+          {nativeApp ? (
+            <p className="text-sm text-muted-foreground">{t('subscription.pay.onWeb')}</p>
+          ) : (
+            !subscription.paymentOptions.bolivares &&
             !subscription.paymentOptions.binance &&
-            !subscription.paymentOptions.card && <NoPaymentMethods />}
+            !subscription.paymentOptions.card && <NoPaymentMethods />
+          )}
           <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
             <Button variant="outline" onClick={() => onOpenChange(false)}>
               {t('subscription.activate.cancel')}
             </Button>
-            {subscription.paymentOptions.bolivares && (
+            {!nativeApp && subscription.paymentOptions.bolivares && (
               <Button
                 variant="secondary"
                 onClick={() => {
@@ -74,7 +80,7 @@ export function ActivatePlanDialog({
                 {t('subscription.activate.bolivares')}
               </Button>
             )}
-            {subscription.paymentOptions.binance && (
+            {!nativeApp && subscription.paymentOptions.binance && (
               <Button
                 variant="secondary"
                 onClick={() => {
@@ -86,7 +92,7 @@ export function ActivatePlanDialog({
                 {t('subscription.activate.binance')}
               </Button>
             )}
-            {subscription.paymentOptions.card && (
+            {!nativeApp && subscription.paymentOptions.card && (
               <Button
                 onClick={() =>
                   checkout.start({ activateNow: true, includeNextProject: true }, () =>
@@ -102,7 +108,7 @@ export function ActivatePlanDialog({
           </div>
         </div>
       </ResponsiveDialog>
-      {checkout.dialog}
+      {!nativeApp && checkout.dialog}
     </>
   );
 }

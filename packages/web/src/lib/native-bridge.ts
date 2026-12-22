@@ -13,6 +13,11 @@ declare global {
   }
 }
 
+/** La SPA está dentro del WebView de la app, no en el navegador. */
+export function isNativeApp(): boolean {
+  return typeof window !== 'undefined' && Boolean(window.ReactNativeWebView);
+}
+
 function postToNative(message: Record<string, string>): void {
   const bridge = window.ReactNativeWebView;
   if (!bridge) return;

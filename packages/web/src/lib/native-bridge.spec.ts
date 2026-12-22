@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { notifyNativeSessionEnded, notifyNativeSessionRefreshed } from './native-bridge';
+import { isNativeApp, notifyNativeSessionEnded, notifyNativeSessionRefreshed } from './native-bridge';
 
 describe('aviso a la app nativa', () => {
   afterEach(() => {
@@ -7,7 +7,13 @@ describe('aviso a la app nativa', () => {
   });
 
   it('en el navegador no hay a quién avisar', () => {
+    expect(isNativeApp()).toBe(false);
     expect(() => notifyNativeSessionEnded()).not.toThrow();
+  });
+
+  it('dentro del WebView la app se reconoce', () => {
+    window.ReactNativeWebView = { postMessage: vi.fn() };
+    expect(isNativeApp()).toBe(true);
   });
 
   it('dentro del WebView avisa que la sesión terminó', () => {

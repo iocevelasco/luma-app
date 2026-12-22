@@ -30,6 +30,7 @@ import {
 } from '@/hooks/subscription/use-subscription-queries';
 import { useDateLocale } from '@/hooks/use-date-locale';
 import { formatBolivares, formatMoney } from '@/lib/format-money';
+import { isNativeApp } from '@/lib/native-bridge';
 import { hasLiveCard } from '@/lib/subscription';
 import { cn } from '@/lib/utils';
 
@@ -292,6 +293,7 @@ export function SubscriptionPage() {
     }
   }, [waitingStripe, subscription, invalidate]);
 
+  const nativeApp = isNativeApp();
   const upgrading =
     subscription?.status === 'prueba' && !hasLiveCard(subscription) && !hasPendingPayment;
   const inReview = subscription?.status === 'en_revision' || hasPendingPayment;
@@ -350,15 +352,22 @@ export function SubscriptionPage() {
                 {showPlans && (
                   <section className="flex flex-col gap-4">
                     <h2 className="text-center font-mono text-base">{t('subscription.plans.title')}</h2>
-                    {inReview && (
+                    {nativeApp ? (
                       <p className="text-center text-sm text-muted-foreground">
-                        {t('subscription.pay.inReview')}
+                        {t('subscription.pay.onWeb')}
                       </p>
+                    ) : (
+                      inReview && (
+                        <p className="text-center text-sm text-muted-foreground">
+                          {t('subscription.pay.inReview')}
+                        </p>
+                      )
                     )}
                     <PlanCards
                       subscription={subscription}
                       upgrading={upgrading}
                       inReview={inReview}
+                      payable={!nativeApp}
                       onChoose={setCheckoutPlan}
                       onManageCard={() => portal.open()}
                       managePending={portal.isPending}
@@ -370,7 +379,7 @@ export function SubscriptionPage() {
           </div>
         )}
       </PageLayout>
-      {subscription && (
+      {subscription && !nativeApp && (
         <CheckoutDrawer
           plan={checkoutPlan}
           onClose={() => setCheckoutPlan(null)}
@@ -391,19 +400,23 @@ export function SubscriptionPage() {
           }}
         />
       )}
-      <BolivaresPaymentDrawer
-        open={bolivaresMode !== null}
-        onOpenChange={(open) => !open && setBolivaresMode(null)}
-        activateNow={bolivaresMode?.activateNow ?? false}
-        plan={bolivaresMode?.plan}
-      />
-      <BinancePaymentDrawer
-        open={binanceMode !== null}
-        onOpenChange={(open) => !open && setBinanceMode(null)}
-        activateNow={binanceMode?.activateNow ?? false}
-        plan={binanceMode?.plan}
-      />
-      {cardCheckout.dialog}
+      {!nativeApp && (
+        <>
+          <BolivaresPaymentDrawer
+            open={bolivaresMode !== null}
+            onOpenChange={(open) => !open && setBolivaresMode(null)}
+            activateNow={bolivaresMode?.activateNow ?? false}
+            plan={bolivaresMode?.plan}
+          />
+          <BinancePaymentDrawer
+            open={binanceMode !== null}
+            onOpenChange={(open) => !open && setBinanceMode(null)}
+            activateNow={binanceMode?.activateNow ?? false}
+            plan={binanceMode?.plan}
+          />
+        </>
+      )}
+      {!nativeApp && cardCheckout.dialog}
     </>
   );
 }

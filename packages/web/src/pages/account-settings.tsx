@@ -15,6 +15,7 @@ import {
   useCurrentUser,
   useForgotPassword,
 } from '@/hooks/auth/use-auth-queries';
+import { landingLegalUrl } from '@/lib/landing-url';
 import { useAuth } from '@/providers/auth-provider';
 
 export function AccountSettingsPage() {
@@ -187,6 +188,18 @@ export function AccountSettingsPage() {
       {user && <GoogleAccountCard user={user} />}
 
       <CalendarFeedCard />
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">{t('auth.account.deleteTitle')}</CardTitle>
+          <CardDescription>{t('auth.account.deleteBody')}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button asChild variant="outline">
+            <a href={landingLegalUrl('baja-servicio')}>{t('auth.account.deleteAction')}</a>
+          </Button>
+        </CardContent>
+      </Card>
     </div>
   );
 }

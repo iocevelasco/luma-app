@@ -460,7 +460,10 @@
       "passwordChanged": "Contraseña actualizada.",
       "changeEmail": "Cambiar correo",
       "newEmail": "Nuevo correo",
-      "emailChangeSent": "Te hemos enviado un correo a la nueva dirección."
+      "emailChangeSent": "Te hemos enviado un correo a la nueva dirección.",
+      "deleteTitle": "Eliminar cuenta",
+      "deleteBody": "Completa el formulario de baja. La solicitud queda registrada y los datos personales se borran a los 90 días.",
+      "deleteAction": "Ir al formulario"
     },
     "errors": {
       "login": "No pudimos iniciar sesión. Revisa tu correo y contraseña.",
@@ -2019,7 +2022,8 @@
       "none": "Ahora mismo no podemos recibir pagos. Tus obras y datos siguen guardados; vuelve a intentarlo más tarde.",
       "switchUnlimited": "Pasar a Ilimitado",
       "switchPro": "Volver a Pro",
-      "inReview": "Ya tienes un pago en revisión: espera a que lo revisemos."
+      "inReview": "Ya tienes un pago en revisión: espera a que lo revisemos.",
+      "onWeb": "El pago de la suscripción se hace desde la web de Luma, en el navegador."
     },
     "history": {
       "title": "Historial de pagos",
