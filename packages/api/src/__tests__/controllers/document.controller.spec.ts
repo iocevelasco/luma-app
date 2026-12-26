@@ -225,6 +225,15 @@ describe('createProjectDocument', () => {
     expect(payload.data.document.uploadedByName).toBe('Gerente');
   });
 
+  it('si la ficha no se guarda, borra el archivo ya subido (no queda huérfano)', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.mocked(ProjectDocument.create).mockRejectedValue(new Error('mongo caído'));
+    vi.mocked(deleteObject).mockResolvedValue(undefined as never);
+
+    await expect(createProjectDocument(pdfUpload(), mockRes())).rejects.toThrow('mongo caído');
+    expect(deleteObject).toHaveBeenCalledWith('documents/project-1/abc.pdf');
+  });
+
   it('si la firma falla, el documento ya guardado sale igual (sin url), no un 500', async () => {
     // Un 500 acá invitaba a subirlo otra vez: el documento ya existía.
     vi.mocked(ProjectDocument.create).mockResolvedValue(fakeDoc() as never);

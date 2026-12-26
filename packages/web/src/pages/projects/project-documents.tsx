@@ -49,7 +49,9 @@ export function ProjectDocumentsPage() {
           </div>
         )}
       >
+        {/* Una instancia por obra: la fila de subidas no puede seguir en otra. */}
         <DocumentFileManager
+          key={projectId}
           projectId={projectId!}
           documents={documents}
           canWrite={can('document.write')}

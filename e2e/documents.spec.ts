@@ -56,7 +56,10 @@ function row(page: Page, name: string) {
 }
 
 async function openFolder(page: Page, category: 'render' | 'plano') {
+  // El aviso de "sin media-service" llega con la lista: esperarla antes de decidir si se salta.
+  const list = page.waitForResponse((r) => /\/api\/projects\/[^/]+\/documents(\?|$)/.test(r.url()) && r.request().method() === 'GET');
   await page.goto(`${projectUrl}/documentacion?category=${category}`);
+  await list;
   await expect(page.getByText('Volver a la carpeta anterior')).toBeVisible();
   test.skip(
     await page.getByText(/la carga de archivos no está disponible/i).isVisible(),

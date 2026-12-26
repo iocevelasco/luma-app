@@ -175,18 +175,27 @@ export async function createProjectDocument(req: Request, res: Response) {
     throw storageUploadError(error);
   }
 
-  const doc = await ProjectDocument.create({
-    project: project._id,
-    ...parsed.data,
-    key,
-    // `originalname` llega del navegador: se guarda como etiqueta para que
-    // la persona reconozca lo que subió, nunca como ruta — el nombre real en
-    // el bucket es un uuid.
-    fileName: file.originalname,
-    contentType: type.contentType,
-    sizeBytes: file.size,
-    uploadedBy: req.user.sub,
-  });
+  let doc: IProjectDocument;
+  try {
+    doc = await ProjectDocument.create({
+      project: project._id,
+      ...parsed.data,
+      key,
+      // `originalname` llega del navegador: se guarda como etiqueta para que
+      // la persona reconozca lo que subió, nunca como ruta — el nombre real en
+      // el bucket es un uuid.
+      fileName: file.originalname,
+      contentType: type.contentType,
+      sizeBytes: file.size,
+      uploadedBy: req.user.sub,
+    });
+  } catch (error) {
+    // Sin ficha nadie lo vería ni lo purgaría: el archivo se borra del bucket.
+    await deleteObject(key).catch((cleanup: unknown) =>
+      console.error('❌ [DOCUMENT] no se pudo borrar el archivo huérfano:', cleanup),
+    );
+    throw error;
+  }
 
   const uploader = await User.findById(req.user.sub).select('name');
 
