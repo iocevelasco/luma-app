@@ -2,18 +2,20 @@ import { pipeline } from 'node:stream/promises';
 import type { NextFunction, Request, Response } from 'express';
 import {
   createProjectDocumentSchema,
+  sniffDocumentMimeType,
+  sniffIsHeic,
   updateProjectDocumentSchema,
   type ProjectDocument as ProjectDocumentDTO,
 } from '@luma/shared';
 import { STORAGE_CONFIG } from '../config/app.config.js';
 import { ProjectDocument, type IProjectDocument } from '../models/ProjectDocument.js';
 import { User } from '../models/User.js';
-import { notFound, serviceUnavailable } from '../utils/errors.js';
+import { badRequest, notFound, serviceUnavailable, unauthenticated } from '../utils/errors.js';
 import type { IProject } from '../models/Project.js';
 import {
   deleteObject,
   openObject,
-  signObjectUrl,
+  signObjectUrlOrNull,
   StorageNotConfiguredError,
   uploadProjectDocument,
 } from '../services/storage.service.js';
@@ -30,6 +32,36 @@ const DOCUMENT_MIME_TO_EXTENSION: Record<string, string> = {
   'image/webp': '.webp',
 };
 
+const STORAGE_NOT_CONFIGURED =
+  'La carga de documentación todavía no está configurada en este entorno.';
+
+/**
+ * El tipo real del archivo y la extensión con que se guarda, o `null` si no es
+ * un PDF ni una imagen aceptada.
+ *
+ * Se decide por los primeros bytes y no por `file.mimetype`, que es el
+ * `Content-Type` que puso el navegador: en Windows, Android o iCloud llega
+ * vacío o como `application/octet-stream`, y un render .jpg válido se
+ * rechazaba según desde qué equipo se eligiera. Mismo criterio que los
+ * comprobantes (`receipt-upload.middleware.ts`).
+ */
+function resolveDocumentType(buffer: Buffer): { contentType: string; extension: string } | null {
+  const contentType = sniffDocumentMimeType(buffer);
+  const extension = contentType ? DOCUMENT_MIME_TO_EXTENSION[contentType] : undefined;
+  return contentType && extension ? { contentType, extension } : null;
+}
+
+/**
+ * Lo que se le dice a quien sube cuando el media-service no guardó el archivo.
+ * El detalle (un 413, un `fetch failed`) va al log: hacia afuera sólo sirve
+ * saber que el archivo no quedó y que se puede volver a intentar.
+ */
+function storageUploadError(error: unknown) {
+  if (error instanceof StorageNotConfiguredError) return serviceUnavailable(STORAGE_NOT_CONFIGURED);
+  console.error('❌ [DOCUMENT] el media-service no guardó el archivo:', error);
+  return serviceUnavailable('No pudimos guardar el archivo. Vuelve a intentarlo en un momento.');
+}
+
 function errMsg(error: unknown): string {
   return error instanceof Error ? error.message : 'Error inesperado';
 }
@@ -38,6 +70,11 @@ function errMsg(error: unknown): string {
  * Firma la `key` al vuelo y resuelve quién lo subió. La `key` interna nunca
  * sale en la respuesta: es la ruta real en el bucket y no le sirve a nadie
  * del lado del navegador.
+ *
+ * Una firma que falla (el media-service caído o lento) deja ese documento sin
+ * `url` en vez de lanzar: con `Promise.all` sobre la lista, una sola firma
+ * volteaba la Documentación entera con un 500. Y en el alta, el documento ya
+ * quedó guardado: un 500 ahí invitaba a subirlo de nuevo y duplicarlo.
  *
  * `uploaderName` se pasa desde afuera para que el listado resuelva todos los
  * nombres en una consulta en vez de una por documento.
@@ -56,7 +93,7 @@ async function toDocumentDTO(
     fileName: doc.fileName,
     contentType: doc.contentType,
     sizeBytes: doc.sizeBytes,
-    url: await signObjectUrl(doc.key),
+    url: await signObjectUrlOrNull(doc.key),
     uploadedBy: String(doc.uploadedBy),
     uploadedByName: uploaderName,
     createdAt: doc.createdAt.toISOString(),
@@ -101,70 +138,61 @@ export async function listProjectDocuments(req: Request, res: Response) {
  * Requiere `requireProjectAccess` + el `requireCapability(...)` que declara el router antes.
  * Multipart con un único campo `file` (`upload.single('file')` en la ruta);
  * el resto de la ficha viaja como campos de texto del mismo form.
+ *
+ * Lanza: la ruta lo envuelve en `wrapAsync` y el `errorHandler` arma la respuesta.
  */
 export async function createProjectDocument(req: Request, res: Response) {
-  if (!req.user) {
-    return res.status(401).json({ success: false, error: 'Authentication required' });
-  }
+  if (!req.user) throw unauthenticated();
 
   const file = req.file;
-  if (!file) {
-    return res.status(400).json({ success: false, error: 'Falta el archivo' });
+  if (!file) throw badRequest('Falta el archivo.');
+
+  const type = resolveDocumentType(file.buffer);
+  if (!type) {
+    throw badRequest(
+      sniffIsHeic(file.buffer)
+        ? 'Esa foto está en formato HEIC. Elígela desde Fotos o expórtala como JPG y vuelve a subirla.'
+        : 'Formato no soportado. Sube un PDF o una imagen .jpg, .png o .webp.',
+    );
   }
 
-  const extension = DOCUMENT_MIME_TO_EXTENSION[file.mimetype];
-  if (!extension) {
-    return res.status(400).json({
-      success: false,
-      error: 'Formato no soportado. Sube un PDF o una imagen .jpg, .png o .webp',
-    });
-  }
-
+  // Antes de subir: validar después deja basura en el bucket cada vez que
+  // alguien manda un título vacío.
   const parsed = createProjectDocumentSchema.safeParse(req.body);
-  if (!parsed.success) {
-    return res
-      .status(400)
-      .json({ success: false, error: 'Datos inválidos', details: parsed.error.issues });
-  }
+  if (!parsed.success) throw badRequest('Datos inválidos.', parsed.error.issues);
 
+  const project = req.project as IProject;
+
+  let key: string;
   try {
-    const project = req.project as IProject;
-
-    const { key } = await uploadProjectDocument({
+    ({ key } = await uploadProjectDocument({
       projectId: String(project._id),
       buffer: file.buffer,
-      contentType: file.mimetype,
-      extension,
-    });
-
-    const doc = await ProjectDocument.create({
-      project: project._id,
-      ...parsed.data,
-      key,
-      // `originalname` llega del navegador: se guarda como etiqueta para que
-      // la persona reconozca lo que subió, nunca como ruta — el nombre real en
-      // el bucket es un uuid.
-      fileName: file.originalname,
-      contentType: file.mimetype,
-      sizeBytes: file.size,
-      uploadedBy: req.user.sub,
-    });
-
-    const uploader = await User.findById(req.user.sub).select('name');
-
-    return res
-      .status(201)
-      .json({ success: true, data: { document: await toDocumentDTO(doc, uploader?.name ?? '') } });
+      contentType: type.contentType,
+      extension: type.extension,
+    }));
   } catch (error) {
-    if (error instanceof StorageNotConfiguredError) {
-      return res.status(503).json({
-        success: false,
-        error: 'La carga de documentación todavía no está configurada en este entorno',
-      });
-    }
-    console.error('❌ [DOCUMENT] createProjectDocument:', error);
-    return res.status(500).json({ success: false, error: errMsg(error) });
+    throw storageUploadError(error);
   }
+
+  const doc = await ProjectDocument.create({
+    project: project._id,
+    ...parsed.data,
+    key,
+    // `originalname` llega del navegador: se guarda como etiqueta para que
+    // la persona reconozca lo que subió, nunca como ruta — el nombre real en
+    // el bucket es un uuid.
+    fileName: file.originalname,
+    contentType: type.contentType,
+    sizeBytes: file.size,
+    uploadedBy: req.user.sub,
+  });
+
+  const uploader = await User.findById(req.user.sub).select('name');
+
+  return res
+    .status(201)
+    .json({ success: true, data: { document: await toDocumentDTO(doc, uploader?.name ?? '') } });
 }
 
 /**
@@ -255,7 +283,7 @@ export async function getProjectDocumentFile(req: Request, res: Response, next: 
       file = await openObject(doc.key);
     } catch (error) {
       if (error instanceof StorageNotConfiguredError) {
-        throw serviceUnavailable('La carga de documentación todavía no está configurada en este entorno.');
+        throw serviceUnavailable(STORAGE_NOT_CONFIGURED);
       }
       throw error;
     }

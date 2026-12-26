@@ -22,6 +22,11 @@
    apunta a unos keyframes que no existen, nunca termina y el overlay se queda "saliendo" para siempre. */
 @import '../../node_modules/@heroui/styles/dist/base/overlay-motion.css' layer(base);
 @import '../../node_modules/@heroui/styles/dist/components/button.css' layer(components);
+/* Antes que los componentes que lo ubican (drawer, toast): `.close-button` declara `position: relative`
+   con la misma especificidad que `.drawer__close-trigger` o `.toast__close-button` (`absolute`), y gana
+   el que se importa después. Importado tarde, la X del panel lateral caía en la esquina de abajo,
+   medio afuera de la pantalla. Es el orden del `index.css` de HeroUI. */
+@import '../../node_modules/@heroui/styles/dist/components/close-button.css' layer(components);
 @import '../../node_modules/@heroui/styles/dist/components/input.css' layer(components);
 @import '../../node_modules/@heroui/styles/dist/components/textarea.css' layer(components);
 @import '../../node_modules/@heroui/styles/dist/components/label.css' layer(components);
@@ -42,7 +47,6 @@
 @import '../../node_modules/@heroui/styles/dist/components/radio-group.css' layer(components);
 @import '../../node_modules/@heroui/styles/dist/components/radio.css' layer(components);
 @import '../../node_modules/@heroui/styles/dist/components/drawer.css' layer(components);
-@import '../../node_modules/@heroui/styles/dist/components/close-button.css' layer(components);
 @import '../../node_modules/@heroui/styles/dist/components/alert-dialog.css' layer(components);
 @import '../../node_modules/@heroui/styles/dist/components/modal.css' layer(components);
 @import '../../node_modules/@heroui/styles/dist/components/menu-section.css' layer(components);

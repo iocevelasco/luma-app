@@ -14,12 +14,12 @@
 
 /**
  * Los cinco tipos que enumera la matriz, el cambio de proyecto del gerente, la
- * reunión —ver `'reunion'`— y los dos que pidieron los usuarios al usarla:
- * una decisión tomada y el inicio de un proceso.
+ * reunión —ver `'reunion'`— y los que pidieron los usuarios al usarla: una
+ * decisión tomada, el inicio de un proceso y un accidente laboral.
  *
- * Los valores nuevos (`decision_made`, `process_started`) van en inglés a
- * propósito: lo que ve la persona sigue en castellano por i18n. Los anteriores
- * se quedan como están; renombrarlos pide migrar lo ya guardado.
+ * Los valores nuevos (`decision_made`, `process_started`, `work_accident`) van
+ * en inglés a propósito: lo que ve la persona sigue en castellano por i18n. Los
+ * anteriores se quedan como están; renombrarlos pide migrar lo ya guardado.
  */
 export type MilestoneType =
   /** Concluir una etapa fundamental. */
@@ -30,6 +30,8 @@ export type MilestoneType =
   | 'permisologia'
   /** Se encuentra un vicio oculto. */
   | 'vicio_oculto'
+  /** Alguien se lastimó trabajando en la obra. */
+  | 'work_accident'
   /** Retraso por alguna razón de peso mayor. */
   | 'retraso'
   /** Cambio fundamental del proyecto. */
@@ -51,6 +53,7 @@ export const MILESTONE_TYPES: readonly MilestoneType[] = [
   'compra_significativa',
   'permisologia',
   'vicio_oculto',
+  'work_accident',
   'retraso',
   'cambio_proyecto',
   'decision_made',

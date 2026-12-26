@@ -51,49 +51,53 @@ export function TeamDirectory() {
         : undefined;
 
   return (
-    <PageLayout
-      empty={currentEmpty}
-      toolbar={
-        // Las pestañas van en su propio `Tabs`: con `PageLayout` adentro, React Aria arma la
-        // colección renderizando los hijos dos veces y el dock (un portal) salía duplicado.
-        <Tabs value={tab} onValueChange={(value) => setTab(value as TeamTab)}>
-          <TabsList>
-            <TabsTrigger value="crew" icon={HardHat}>
-              {t('team.groupCrew')} ({crewCount})
-            </TabsTrigger>
-            <TabsTrigger value="staff" icon={Briefcase}>
-              {t('team.groupStaff')} ({staffCount})
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
-      }
-      action={
-        <Button
-          onClick={() => {
-            if (tab === 'crew') {
-              setEditingCrew(null);
+    <>
+      <PageLayout
+        empty={currentEmpty}
+        toolbar={
+          // Las pestañas van en su propio `Tabs`: con `PageLayout` adentro, React Aria arma la
+          // colección renderizando los hijos dos veces y el dock (un portal) salía duplicado.
+          <Tabs value={tab} onValueChange={(value) => setTab(value as TeamTab)}>
+            <TabsList>
+              <TabsTrigger value="crew" icon={HardHat}>
+                {t('team.groupCrew')} ({crewCount})
+              </TabsTrigger>
+              <TabsTrigger value="staff" icon={Briefcase}>
+                {t('team.groupStaff')} ({staffCount})
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+        }
+        action={
+          <Button
+            onClick={() => {
+              if (tab === 'crew') {
+                setEditingCrew(null);
+                setCrewDrawerOpen(true);
+              } else {
+                setInviteOpen(true);
+              }
+            }}
+          >
+            <Plus className="size-4" />
+            {tab === 'crew' ? t('team.addCrew') : t('team.addStaff')}
+          </Button>
+        }
+      >
+        {tab === 'crew' ? (
+          <CrewList
+            onEdit={(member) => {
+              setEditingCrew(member);
               setCrewDrawerOpen(true);
-            } else {
-              setInviteOpen(true);
-            }
-          }}
-        >
-          <Plus className="size-4" />
-          {tab === 'crew' ? t('team.addCrew') : t('team.addStaff')}
-        </Button>
-      }
-    >
-      {tab === 'crew' ? (
-        <CrewList
-          onEdit={(member) => {
-            setEditingCrew(member);
-            setCrewDrawerOpen(true);
-          }}
-        />
-      ) : (
-        <StaffList />
-      )}
+            }}
+          />
+        ) : (
+          <StaffList />
+        )}
+      </PageLayout>
 
+      {/* Fuera del `PageLayout`: con la pestaña vacía muestra el vacío en lugar de los hijos, y
+        el botón de sumar abría un formulario que no estaba montado (no pasaba nada). */}
       <InviteMemberDialog open={inviteOpen} onOpenChange={setInviteOpen} />
       <CrewDrawer
         member={editingCrew}
@@ -103,6 +107,6 @@ export function TeamDirectory() {
           if (!open) setEditingCrew(null);
         }}
       />
-    </PageLayout>
+    </>
   );
 }

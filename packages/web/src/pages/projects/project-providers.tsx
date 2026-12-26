@@ -329,7 +329,7 @@ function ProviderActivitiesDialog({
 
           <div className="flex flex-wrap items-center gap-2">
             <Select value={selectedActivityId} onValueChange={setSelectedActivityId}>
-              <SelectTrigger className="w-56">
+              <SelectTrigger className="w-full sm:w-56">
                 <SelectValue placeholder={t('provider.list.assignActivityPlaceholder')} />
               </SelectTrigger>
               <SelectContent>

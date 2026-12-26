@@ -7,6 +7,7 @@ import type {
 } from '@luma/shared';
 import { format } from 'date-fns';
 import {
+  Ambulance,
   ChevronDown,
   CircleCheck,
   EyeOff,
@@ -62,6 +63,7 @@ const TYPE_ICON: Record<MilestoneType, LucideIcon> = {
   compra_significativa: Package,
   permisologia: FileWarning,
   vicio_oculto: TriangleAlert,
+  work_accident: Ambulance,
   retraso: Clock,
   cambio_proyecto: Shuffle,
   decision_made: Gavel,

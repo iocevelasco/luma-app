@@ -18,6 +18,7 @@ export const milestoneTypeSchema = z.enum(
     'compra_significativa',
     'permisologia',
     'vicio_oculto',
+    'work_accident',
     'retraso',
     'cambio_proyecto',
     'decision_made',
