@@ -16,7 +16,7 @@ describe('milestoneTypeSchema', () => {
     expect([...milestoneTypeSchema.options].sort()).toEqual([...MILESTONE_TYPES].sort());
   });
 
-  it.each(['decision_made', 'process_started'])('acepta el tipo %s', (type) => {
+  it.each(['decision_made', 'process_started', 'work_accident'])('acepta el tipo %s', (type) => {
     const parsed = createMilestoneSchema.safeParse({ ...BASE, type });
     expect(parsed.success).toBe(true);
   });

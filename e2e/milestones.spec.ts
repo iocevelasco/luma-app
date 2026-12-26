@@ -172,13 +172,14 @@ test.describe('Hitos y reuniones', () => {
     await expect(page.getByText('Algo a medio escribir')).toHaveCount(0);
   });
 
-  test('se reportan los tipos «Decisión tomada» e «Inicio de proceso»', async ({ page }) => {
+  test('se reportan los tipos «Decisión tomada», «Inicio de proceso» y «Accidente laboral»', async ({ page }) => {
     await loginWith(page, OWNER_EMAIL, PASSWORD);
     await page.goto(milestonesUrl);
 
     for (const [type, title] of [
       [/^decisión tomada$/i, `Se eligió el porcelanato ${RUN_ID}`],
       [/^inicio de proceso$/i, `Arranca la mampostería ${RUN_ID}`],
+      [/^accidente laboral$/i, `Corte en la mano del ayudante ${RUN_ID}`],
     ] as const) {
       const panel = await openNewMilestone(page, type, /^interno/i);
       await panel.locator('#milestone-title').fill(title);
