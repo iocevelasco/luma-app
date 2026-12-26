@@ -94,7 +94,8 @@ export function FormDrawer({
         className={cn(
           // Ancho completo en celular: media pantalla en un teléfono no
           // alcanza para un formulario, y la obra se opera desde el celular.
-          'flex w-full flex-col gap-0 p-0 sm:w-[50vw]',
+          // `max-w-none` porque HeroUI topa el panel lateral en 85vw.
+          'flex w-full max-w-none flex-col gap-0 p-0 sm:w-[50vw]',
           WIDTH_BY_SIZE[resolvedSize],
         )}
       >

@@ -2,8 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Request, Response } from 'express';
 
 /**
- * Cubre lo que no puede vivir en Zod: validación del tipo de archivo, el 503
- * explícito cuando el storage no está configurado (en vez de un 500 opaco),
+ * Cubre lo que no puede vivir en Zod: validación del tipo de archivo (por sus
+ * bytes, no por lo que dice el navegador), el 503 explícito cuando el storage
+ * no está configurado o no guardó el archivo (en vez de un 500 opaco),
  * que el archivo se borre del bucket junto con el documento, y que la `key`
  * interna nunca salga en una respuesta. Mismo patrón de mocking que
  * `activity-evidence.controller.spec.ts`.
@@ -23,14 +24,19 @@ vi.mock('../../services/storage.service.js', () => ({
   StorageNotConfiguredError: class StorageNotConfiguredError extends Error {},
   uploadProjectDocument: vi.fn(),
   deleteObject: vi.fn(),
-  signObjectUrl: vi.fn(),
+  signObjectUrlOrNull: vi.fn(),
   openObject: vi.fn(),
 }));
 
 const { ProjectDocument } = await import('../../models/ProjectDocument.js');
 const { User } = await import('../../models/User.js');
-const { uploadProjectDocument, deleteObject, signObjectUrl, openObject, StorageNotConfiguredError } =
-  await import('../../services/storage.service.js');
+const {
+  uploadProjectDocument,
+  deleteObject,
+  signObjectUrlOrNull,
+  openObject,
+  StorageNotConfiguredError,
+} = await import('../../services/storage.service.js');
 const {
   createProjectDocument,
   deleteProjectDocument,
@@ -68,18 +74,29 @@ function fakeDoc(overrides: Record<string, unknown> = {}) {
   return doc;
 }
 
-function pdfUpload(body: Record<string, string> = {}): Request {
+/** Los primeros bytes de cada formato: el tipo se decide por ellos. */
+const PDF_BYTES = Buffer.from('%PDF-1.7\n%\xe2\xe3\xcf\xd3\n1 0 obj\n');
+const JPEG_BYTES = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00]);
+const HEIC_BYTES = Buffer.concat([
+  Buffer.from([0x00, 0x00, 0x00, 0x18]),
+  Buffer.from('ftypheic'),
+  Buffer.alloc(8),
+]);
+
+function upload(
+  file: { mimetype: string; originalname: string; buffer: Buffer },
+  body: Record<string, string> = {},
+): Request {
   return {
     user: { sub: 'user-1' },
     project: { _id: 'project-1' },
-    file: {
-      mimetype: 'application/pdf',
-      originalname: 'permiso.pdf',
-      size: 1024,
-      buffer: Buffer.from('x'),
-    },
+    file: { size: 1024, ...file },
     body: { category: 'permiso_edificio', title: 'Permiso de la torre', ...body },
   } as unknown as Request;
+}
+
+function pdfUpload(body: Record<string, string> = {}): Request {
+  return upload({ mimetype: 'application/pdf', originalname: 'permiso.pdf', buffer: PDF_BYTES }, body);
 }
 
 function mockUserLookups(name = 'Gerente') {
@@ -94,61 +111,103 @@ function mockUserLookups(name = 'Gerente') {
 beforeEach(() => {
   vi.clearAllMocks();
   mockUserLookups();
-  vi.mocked(signObjectUrl).mockResolvedValue('https://bucket.example/firmada');
+  vi.mocked(signObjectUrlOrNull).mockResolvedValue('https://bucket.example/firmada');
   vi.mocked(uploadProjectDocument).mockResolvedValue({ key: 'documents/project-1/abc.pdf' });
 });
 
 describe('createProjectDocument', () => {
+  // Lanza: la ruta lo envuelve en `wrapAsync` y el `errorHandler` responde.
+
   it('400 si no vino archivo', async () => {
     const req = { ...pdfUpload(), file: undefined } as unknown as Request;
-    const res = mockRes();
 
-    await createProjectDocument(req, res);
-
-    expect(res.status).toHaveBeenCalledWith(400);
+    await expect(createProjectDocument(req, mockRes())).rejects.toMatchObject({ status: 400 });
     expect(ProjectDocument.create).not.toHaveBeenCalled();
   });
 
   it('400 si el formato no está soportado', async () => {
     // Un .dwg de AutoCAD entra por acá: el navegador no lo puede mostrar, así
     // que el error tiene que ser explícito y no un archivo que nadie abre.
-    const req = pdfUpload();
-    (req as unknown as { file: { mimetype: string } }).file.mimetype =
-      'application/acad';
+    const req = upload({
+      mimetype: 'application/acad',
+      originalname: 'planta.dwg',
+      buffer: Buffer.from('AC1032'),
+    });
+
+    await expect(createProjectDocument(req, mockRes())).rejects.toMatchObject({ status: 400 });
+    expect(uploadProjectDocument).not.toHaveBeenCalled();
+  });
+
+  it('decide el formato por los bytes: un .jpg sin tipo (Windows, Android) se guarda como JPEG', async () => {
+    // El navegador manda `application/octet-stream` cuando el sistema no le
+    // dice qué es el archivo. Antes eso era "formato no soportado".
+    vi.mocked(ProjectDocument.create).mockResolvedValue(fakeDoc() as never);
+    const req = upload(
+      { mimetype: 'application/octet-stream', originalname: 'render-1.jpg', buffer: JPEG_BYTES },
+      { category: 'render', title: 'Render 1' },
+    );
     const res = mockRes();
 
     await createProjectDocument(req, res);
 
-    expect(res.status).toHaveBeenCalledWith(400);
+    expect(uploadProjectDocument).toHaveBeenCalledWith(
+      expect.objectContaining({ contentType: 'image/jpeg', extension: '.jpg' }),
+    );
+    expect(ProjectDocument.create).toHaveBeenCalledWith(
+      expect.objectContaining({ contentType: 'image/jpeg', fileName: 'render-1.jpg' }),
+    );
+    expect(res.status).toHaveBeenCalledWith(201);
+  });
+
+  it('un archivo que dice ser imagen pero no lo es se rechaza', async () => {
+    const req = upload({ mimetype: 'image/jpeg', originalname: 'foto.jpg', buffer: Buffer.from('hola') });
+
+    await expect(createProjectDocument(req, mockRes())).rejects.toMatchObject({ status: 400 });
     expect(uploadProjectDocument).not.toHaveBeenCalled();
   });
 
+  it('una foto HEIC se rechaza con un mensaje que dice qué hacer', async () => {
+    const req = upload({ mimetype: 'image/heic', originalname: 'IMG_0001.HEIC', buffer: HEIC_BYTES });
+
+    await expect(createProjectDocument(req, mockRes())).rejects.toMatchObject({
+      status: 400,
+      message: expect.stringContaining('HEIC'),
+    });
+  });
+
   it('400 si la categoría no es una de la matriz', async () => {
-    const res = mockRes();
-
-    await createProjectDocument(pdfUpload({ category: 'contrato' }), res);
-
-    expect(res.status).toHaveBeenCalledWith(400);
+    await expect(
+      createProjectDocument(pdfUpload({ category: 'contrato' }), mockRes()),
+    ).rejects.toMatchObject({ status: 400 });
     expect(uploadProjectDocument).not.toHaveBeenCalled();
   });
 
   it('no sube nada al bucket si la ficha es inválida', async () => {
     // El orden importa: validar después de subir deja basura en el bucket
     // cada vez que alguien manda un título vacío.
-    const res = mockRes();
-
-    await createProjectDocument(pdfUpload({ title: '   ' }), res);
-
+    await expect(createProjectDocument(pdfUpload({ title: '   ' }), mockRes())).rejects.toThrow();
     expect(uploadProjectDocument).not.toHaveBeenCalled();
   });
 
   it('503 explícito si el storage no está configurado', async () => {
     vi.mocked(uploadProjectDocument).mockRejectedValue(new StorageNotConfiguredError());
-    const res = mockRes();
 
-    await createProjectDocument(pdfUpload(), res);
+    await expect(createProjectDocument(pdfUpload(), mockRes())).rejects.toMatchObject({
+      status: 503,
+    });
+  });
 
-    expect(res.status).toHaveBeenCalledWith(503);
+  it('503 si el media-service no guardó el archivo, sin contar el detalle', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.mocked(uploadProjectDocument).mockRejectedValue(
+      new Error('media-service: no se pudo subir el archivo (502): error al guardar el archivo'),
+    );
+
+    const error = await createProjectDocument(pdfUpload(), mockRes()).catch((e: unknown) => e);
+
+    expect(error).toMatchObject({ status: 503 });
+    expect((error as Error).message).not.toContain('media-service');
+    expect(ProjectDocument.create).not.toHaveBeenCalled();
   });
 
   it('guarda y responde 201 sin exponer la key interna', async () => {
@@ -164,6 +223,28 @@ describe('createProjectDocument', () => {
     expect(payload.data.document).not.toHaveProperty('key');
     expect(payload.data.document.url).toBe('https://bucket.example/firmada');
     expect(payload.data.document.uploadedByName).toBe('Gerente');
+  });
+
+  it('si la ficha no se guarda, borra el archivo ya subido (no queda huérfano)', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.mocked(ProjectDocument.create).mockRejectedValue(new Error('mongo caído'));
+    vi.mocked(deleteObject).mockResolvedValue(undefined as never);
+
+    await expect(createProjectDocument(pdfUpload(), mockRes())).rejects.toThrow('mongo caído');
+    expect(deleteObject).toHaveBeenCalledWith('documents/project-1/abc.pdf');
+  });
+
+  it('si la firma falla, el documento ya guardado sale igual (sin url), no un 500', async () => {
+    // Un 500 acá invitaba a subirlo otra vez: el documento ya existía.
+    vi.mocked(ProjectDocument.create).mockResolvedValue(fakeDoc() as never);
+    vi.mocked(signObjectUrlOrNull).mockResolvedValue(null);
+    const res = mockRes();
+
+    await createProjectDocument(pdfUpload(), res);
+
+    expect(res.status).toHaveBeenCalledWith(201);
+    const payload = vi.mocked(res.json).mock.calls[0][0] as { data: { document: { url: unknown } } };
+    expect(payload.data.document.url).toBeNull();
   });
 });
 
@@ -181,13 +262,16 @@ describe('listProjectDocuments', () => {
     };
     expect(payload.data.documents).toHaveLength(2);
     expect(typeof payload.data.uploadsEnabled).toBe('boolean');
-    expect(signObjectUrl).toHaveBeenCalledTimes(2);
+    expect(signObjectUrlOrNull).toHaveBeenCalledTimes(2);
     // Una sola consulta de usuarios para toda la lista, no una por documento.
     expect(User.find).toHaveBeenCalledTimes(1);
   });
 
-  it('un documento sin storage configurado sale con url null, no rompe la lista', async () => {
-    vi.mocked(signObjectUrl).mockResolvedValue(null);
+  it('un documento que no se pudo firmar sale con url null, no rompe la lista', async () => {
+    // `signObjectUrlOrNull` da `null` sin storage configurado y también si el
+    // media-service falla: con la firma que lanza, un solo documento volteaba
+    // la Documentación entera con un 500.
+    vi.mocked(signObjectUrlOrNull).mockResolvedValue(null);
     vi.mocked(ProjectDocument.find).mockReturnValue({
       sort: vi.fn().mockResolvedValue([fakeDoc()]),
     } as never);

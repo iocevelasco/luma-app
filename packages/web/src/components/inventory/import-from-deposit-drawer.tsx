@@ -177,7 +177,7 @@ function DepositPickRow({
       <Input
         id={inputId}
         inputMode="decimal"
-        className="w-28"
+        className="w-full sm:w-28"
         placeholder="0"
         aria-label={t('inventory.deposit.importQuantity', { name: line.name })}
         value={value}

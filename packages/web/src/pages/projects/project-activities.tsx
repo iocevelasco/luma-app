@@ -222,7 +222,7 @@ function ActivityFormFields({
         )}
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor={`${idPrefix}-start`}>{t('activity.fields.startDate')}</Label>
           <Input aria-invalid={Boolean(errors.startDate)} id={`${idPrefix}-start`} type="date" {...register('startDate')} />
@@ -622,7 +622,7 @@ function ActivityProvidersSection({
       {canAssign && (
         <div className="flex flex-wrap items-center gap-2">
           <Select value={selectedProviderId} onValueChange={setSelectedProviderId}>
-            <SelectTrigger className="w-56">
+            <SelectTrigger className="w-full sm:w-56">
               <SelectValue placeholder={t('activity.detail.assignProviderPlaceholder')} />
             </SelectTrigger>
             <SelectContent>
@@ -884,7 +884,7 @@ function ActivityDetailModal({
                           moveActivity.mutate({ activityId: activity.id, status: next as ActivityStatus })
                         }
                       >
-                        <SelectTrigger className="h-8 w-48" aria-label={t('activity.fields.status')}>
+                        <SelectTrigger className="h-8 w-full sm:w-48" aria-label={t('activity.fields.status')}>
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>

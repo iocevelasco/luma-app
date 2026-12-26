@@ -497,6 +497,22 @@ select:-webkit-autofill {
       background: transparent;
     }
   }
+  /*
+    iOS dibuja los campos de fecha y hora con su control nativo, que ignora el
+    ancho del campo: quedaba angosto y partía la fecha en dos líneas. Sin la
+    apariencia nativa se comporta como los demás campos y ocupa todo el ancho;
+    al tocarlo abre el mismo selector del sistema. `-webkit-touch-callout` sólo
+    existe en el WebKit de iOS: el resto de los navegadores no cambia.
+  */
+  @supports (-webkit-touch-callout: none) {
+    input:is([type='date'], [type='time'], [type='datetime-local'], [type='month']) {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    input::-webkit-date-and-time-value {
+      text-align: start;
+    }
+  }
   body {
     @apply bg-background text-foreground font-sans;
     -webkit-font-smoothing: antialiased;
@@ -608,6 +624,24 @@ select:-webkit-autofill {
 .luma-filemanager .wx-card-preview,
 .luma-filemanager .wx-img-wrapper img {
   object-fit: cover;
+}
+
+/*
+  En el celular el explorador queda angosto y la librería no deja elegir columnas
+  (nombre flexible, tamaño 100px, fecha 120px): al nombre le quedaban unos 100px y
+  se leía «rende…». Sin el tamaño, el nombre ocupa ese lugar; la fecha queda.
+  La vista de dos paneles parte en dos ese mismo ancho y no se lee nada: no se
+  ofrece. Mismo corte que `md`, por ancho de pantalla: una consulta por contenedor
+  le daría al explorador una contención que atrapa la insignia fija de subida.
+*/
+@media (width < 48rem) {
+  /* La librería escribe los ids de texto con «:» delante; `.wx-cell` le gana a su
+     `.wx-cell.wx-…` (misma especificidad, pero su hoja carga después). */
+  .luma-filemanager .wx-cell[data-header-id=':size'],
+  .luma-filemanager .wx-cell[data-col-id=':size'],
+  .luma-filemanager .wx-modes .wx-segment:last-child {
+    display: none;
+  }
 }
 
 /*

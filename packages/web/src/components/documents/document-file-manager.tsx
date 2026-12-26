@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { Locale } from '@svar-ui/react-core';
 import {
   Filemanager,
@@ -10,22 +10,19 @@ import {
   type TContextMenuType,
 } from '@svar-ui/react-filemanager';
 import '@svar-ui/react-filemanager/all.css';
-import {
-  DOCUMENT_MAX_BYTES,
-  DOCUMENT_MIME_TYPES,
-  isSpaceScoped,
-  type ProjectDocument,
-} from '@luma/shared';
+import { isSpaceScoped, type ProjectDocument } from '@luma/shared';
+import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/lib/toast';
 import {
-  useCreateProjectDocument,
   useDeleteProjectDocuments,
   useUpdateProjectDocuments,
 } from '@/hooks/documents/use-document-queries';
+import { useDocumentUploads } from '@/hooks/documents/use-document-uploads';
 import { useGoogleDrive } from '@/hooks/documents/use-google-drive';
 import { Badge } from '@/components/ui/badge';
 import { errorMessage } from '@/lib/error-message';
+import { checkReceiptFile } from '@/lib/receipt-file';
 import { cn } from '@/lib/utils';
 import '@/lib/svar-icons';
 import {
@@ -102,6 +99,53 @@ const HIDDEN_MENU_IDS = new Set([
 /** Lo único que se puede hacer con una carpeta de categoría: abrirla y subir adentro. */
 const CATEGORY_FOLDER_HIDDEN_IDS = new Set(['rename', 'delete', 'move']);
 
+/**
+ * La grilla de la librería hace `focus()` sobre su contenedor en cada mousedown,
+ * sin `preventScroll`. Si el explorador no entra entero en pantalla (una laptop,
+ * con el aviso de la suscripción arriba), el navegador desplaza la página para
+ * mostrarlo: la fila se corre bajo el puntero, el clic cae en otro lado y el
+ * primer doble clic no abre la vista previa. Se anota dónde estaba cada
+ * contenedor antes del mousedown y se lo devuelve ahí apenas la librería
+ * terminó con el suyo, antes de que se pinte nada.
+ */
+function useKeepScrollOnMouseDown() {
+  const saved = useRef<Array<[Element, number, number]>>([]);
+  const onMouseDownCapture = useCallback((event: MouseEvent<HTMLElement>) => {
+    const positions: Array<[Element, number, number]> = [];
+    for (let el = event.currentTarget.parentElement; el; el = el.parentElement) {
+      positions.push([el, el.scrollTop, el.scrollLeft]);
+    }
+    saved.current = positions;
+  }, []);
+  const onMouseDown = useCallback(() => {
+    for (const [el, top, left] of saved.current) {
+      if (el.scrollTop !== top) el.scrollTop = top;
+      if (el.scrollLeft !== left) el.scrollLeft = left;
+    }
+    saved.current = [];
+  }, []);
+  return { onMouseDownCapture, onMouseDown };
+}
+
+/** Los meses en el idioma de la persona ("26 dic 2026", no "26 Dec 2026"). */
+function monthNames(language: string) {
+  const names = (month: 'short' | 'long') => {
+    const format = new Intl.DateTimeFormat(language, { month, timeZone: 'UTC' });
+    // Algunos idiomas abrevian con punto ("dic."): la fecha ya lo separa con espacios.
+    return Array.from({ length: 12 }, (_, index) =>
+      format.format(new Date(Date.UTC(2026, index, 1))).replace('.', ''),
+    );
+  };
+  return { monthShort: names('short'), monthFull: names('long') };
+}
+
+/** Por qué un archivo elegido no se sube (ver `checkReceiptFile`). */
+const UPLOAD_ERROR_KEY = {
+  type: 'document.errors.fileType',
+  heic: 'document.errors.heic',
+  size: 'document.errors.fileSize',
+} as const;
+
 interface DocumentFileManagerProps {
   projectId: string;
   documents: ProjectDocument[];
@@ -133,8 +177,9 @@ export function DocumentFileManager({
   initialCategory,
   className,
 }: DocumentFileManagerProps) {
-  const { t } = useTranslation();
-  const createDocument = useCreateProjectDocument(projectId);
+  const { t, i18n } = useTranslation();
+  const keepScroll = useKeepScrollOnMouseDown();
+  const uploads = useDocumentUploads(projectId);
   const updateDocuments = useUpdateProjectDocuments(projectId);
   const deleteDocuments = useDeleteProjectDocuments(projectId);
   const drive = useGoogleDrive(projectId);
@@ -159,15 +204,19 @@ export function DocumentFileManager({
       filemanager: Object.fromEntries(
         SVAR_WORDS.map(([original, key]) => [original, t(`document.fm.words.${key}`)]),
       ),
+      // Los botones de los diálogos de la librería (confirmar un borrado) y los
+      // meses de la columna Fecha salen de su base, no del explorador.
+      core: { ok: t('document.fm.words.ok'), cancel: t('document.fm.words.cancel') },
+      calendar: monthNames(i18n.language),
     }),
-    [t],
+    [t, i18n.language],
   );
 
   // Los handlers se registran una vez (`init`); leen siempre lo último desde acá.
   const latest = useRef({
     tree,
     draftSpaces,
-    createDocument,
+    upload: uploads.upload,
     updateDocuments,
     deleteDocuments,
     uploadsEnabled,
@@ -177,7 +226,7 @@ export function DocumentFileManager({
   latest.current = {
     tree,
     draftSpaces,
-    createDocument,
+    upload: uploads.upload,
     updateDocuments,
     deleteDocuments,
     uploadsEnabled,
@@ -282,7 +331,7 @@ export function DocumentFileManager({
 
     api.intercept('create-file', ({ file, parent }) => {
       try {
-        const { tree, draftSpaces, createDocument, uploadsEnabled: canUpload, t } = latest.current;
+        const { tree, draftSpaces, upload: enqueue, uploadsEnabled: canUpload, t } = latest.current;
         const target = tree.folders.get(parent);
 
         if (!file) return false;
@@ -313,29 +362,24 @@ export function DocumentFileManager({
           return false;
         }
 
-        const upload = file.file;
-        if (!upload) return false;
-        if (!DOCUMENT_MIME_TYPES.includes(upload.type)) {
-          fail('document.errors.fileType');
-          return false;
-        }
-        if (upload.size > DOCUMENT_MAX_BYTES) {
-          fail('document.errors.fileSize');
+        const picked = file.file;
+        if (!picked) return false;
+        // Mismas reglas que un comprobante (PDF o imagen, 20MB) y sin confiar
+        // sólo en `file.type`: en Windows y Android un .jpg puede llegar sin tipo.
+        const check = checkReceiptFile(picked);
+        if (!check.ok) {
+          fail(UPLOAD_ERROR_KEY[check.reason]);
           return false;
         }
 
-        createDocument
-          .mutateAsync({
-            category: target.category,
-            space: target.space,
-            title: titleFromName(upload.name, upload.name) || upload.name,
-            notes: undefined,
-            file: upload,
-          })
-          .catch((error: unknown) => {
-            const message = errorMessage(error, t);
-            if (message) toast.error(message);
-          });
+        // A la fila de subidas: el progreso, el aviso y la recarga son por tanda.
+        enqueue({
+          category: target.category,
+          space: target.space,
+          title: titleFromName(picked.name, picked.name) || picked.name,
+          notes: undefined,
+          file: check.file,
+        });
         return false;
       } catch (error) {
         const message = errorMessage(error, latest.current.t);
@@ -477,6 +521,20 @@ export function DocumentFileManager({
       )?.[0]
     : undefined;
 
+  // Lo que está en curso. "Subiendo 2 de 5" nombra el que va en camino: con la
+  // conexión de una obra un render tarda, y sin esto la carpeta no se mueve.
+  const status = uploads.progress
+    ? t('document.upload.progress', {
+        current: Math.min(uploads.progress.done + 1, uploads.progress.total),
+        total: uploads.progress.total,
+      })
+    : drive.progress
+      ? t(`document.drive.progress.${drive.progress.kind}`, {
+          done: drive.progress.done,
+          total: drive.progress.total,
+        })
+      : null;
+
   // Estable a propósito: la librería vuelve a aplicar `panels` cada vez que la
   // referencia cambia, y la persona saltaría a la raíz con cada recarga de la lista.
   const panels = useMemo(
@@ -492,9 +550,12 @@ export function DocumentFileManager({
         'luma-filemanager relative min-h-0 min-w-0 overflow-hidden rounded-lg bg-card shadow-surface [&_.wx-theme]:h-full',
         className,
       )}
+      {...keepScroll}
     >
       <Willow fonts={false}>
-        <Locale words={words} optional>
+        {/* Sin `optional`: con él, la base en inglés le gana a estas palabras
+            en lo que comparten (los botones, los meses). */}
+        <Locale words={words}>
           <Filemanager
             data={tree.entities}
             readonly={!canWrite}
@@ -507,16 +568,17 @@ export function DocumentFileManager({
           />
         </Locale>
       </Willow>
-      {drive.progress && (
+      {status && (
+        // Flota donde va la acción principal de una pantalla (`PageLayout`):
+        // ésta no tiene. Abajo del explorador quedaba fuera de la vista: en una
+        // laptop su borde cae bajo el pliegue y en mobile lo tapa la barra.
         <Badge
           role="status"
           aria-live="polite"
-          className="absolute bottom-3 left-1/2 -translate-x-1/2"
+          className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-1/2 z-30 -translate-x-1/2 shadow-lg md:bottom-8"
         >
-          {t(`document.drive.progress.${drive.progress.kind}`, {
-            done: drive.progress.done,
-            total: drive.progress.total,
-          })}
+          <Loader2 className="animate-spin" aria-hidden />
+          {status}
         </Badge>
       )}
       <DocumentPreview

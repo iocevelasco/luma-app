@@ -1275,14 +1275,21 @@
       "render": "Renders",
       "otra": "Otros"
     },
-    "created": "Documento subido",
     "updated": "Documento actualizado",
     "deleted": "Documento eliminado",
     "errors": {
       "fileType": "Formato no admitido. Sube un PDF o una imagen .jpg, .png o .webp.",
-      "fileSize": "El archivo es demasiado grande (máximo 20MB)."
+      "fileSize": "El archivo es demasiado grande (máximo 20MB).",
+      "heic": "Esa foto está en formato HEIC. Elígela desde Fotos o expórtala como JPG y vuelve a subirla."
     },
     "uploadsDisabled": "La carga de archivos no está disponible en este entorno. Puedes ver lo que ya hay, pero no subir nada nuevo.",
+    "upload": {
+      "progress": "Subiendo {{current}} de {{total}}…",
+      "done_one": "{{count}} documento subido.",
+      "done_other": "{{count}} documentos subidos.",
+      "failed_one": "«{{name}}» no se ha subido: {{reason}}",
+      "failed_other": "{{count}} documentos no se han subido ({{names}}): {{reason}}"
+    },
     "fm": {
       "crashed": "El explorador de documentos se detuvo. Puedes reintentar.",
       "words": {
@@ -1388,6 +1395,7 @@
       "compra_significativa": "Compra significativa",
       "permisologia": "Problema de permisología",
       "vicio_oculto": "Vicio oculto",
+      "work_accident": "Accidente laboral",
       "retraso": "Retraso",
       "cambio_proyecto": "Cambio en el proyecto",
       "decision_made": "Decisión tomada",

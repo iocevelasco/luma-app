@@ -1275,14 +1275,21 @@
       "render": "Renders",
       "otra": "Outros"
     },
-    "created": "Documento enviado",
     "updated": "Documento atualizado",
     "deleted": "Documento excluído",
     "errors": {
       "fileType": "Formato não suportado. Envie um PDF ou imagem .jpg, .png ou .webp.",
-      "fileSize": "O arquivo é muito grande (máximo 20MB)."
+      "fileSize": "O arquivo é muito grande (máximo 20MB).",
+      "heic": "Essa foto está no formato HEIC. Escolha-a pela galeria de Fotos ou exporte-a como JPG e envie de novo."
     },
     "uploadsDisabled": "O envio de arquivos não está disponível neste ambiente. Você pode ver o que já existe, mas não enviar nada novo.",
+    "upload": {
+      "progress": "Enviando {{current}} de {{total}}…",
+      "done_one": "{{count}} documento enviado.",
+      "done_other": "{{count}} documentos enviados.",
+      "failed_one": "«{{name}}» não foi enviado: {{reason}}",
+      "failed_other": "{{count}} documentos não foram enviados ({{names}}): {{reason}}"
+    },
     "fm": {
       "crashed": "O explorador de documentos parou. Você pode tentar de novo.",
       "words": {
@@ -1388,6 +1395,7 @@
       "compra_significativa": "Compra significativa",
       "permisologia": "Problema de licenciamento",
       "vicio_oculto": "Vício oculto",
+      "work_accident": "Acidente de trabalho",
       "retraso": "Atraso",
       "cambio_proyecto": "Mudança no projeto",
       "decision_made": "Decisão tomada",

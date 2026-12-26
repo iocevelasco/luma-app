@@ -10,6 +10,9 @@ import { requiresApi } from './helpers/api';
  * obra B el drawer lo ofrece mientras se tipea —sin tildes ni mayúsculas— y
  * se lo suma sin crear otro. Si igual se intenta crearlo de nuevo, el
  * servidor lo frena y el banner ofrece la salida.
+ *
+ * Una Empresa recién creada suma su primer empleado desde el vacío de
+ * Empleados: el botón está ahí y el formulario tiene que abrir.
  */
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -130,5 +133,27 @@ test.describe('empleados sin duplicar entre obras', () => {
     await expect(banner.getByRole('button', { name: /sumar a esta obra/i })).toHaveCount(0);
     await banner.getByRole('button', { name: /es otra persona/i }).click();
     await expect(drawer).toBeHidden();
+  });
+});
+
+test.describe('la Empresa sin empleados', () => {
+  test('suma su primer empleado desde el vacío de Empleados', async ({ page }) => {
+    const ownerEmail = `e2e-crew-empty-${RUN_ID}@luma.test`;
+    const workerName = `Primer empleado ${RUN_ID}`;
+
+    await registerWith(page, `Empresa vacía E2E ${RUN_ID}`, ownerEmail, PASSWORD);
+    await loginWith(page, ownerEmail, PASSWORD);
+
+    await page.goto(appUrl('/admin/empleados'));
+    await expect(page.getByRole('heading', { name: /todavía no hay empleados/i })).toBeVisible();
+    // Con la lista vacía el botón va dentro del vacío: el formulario no puede depender de la lista.
+    await page.getByRole('button', { name: /sumar personal de obra/i }).click();
+
+    const drawer = page.getByRole('dialog');
+    await expect(drawer).toBeVisible();
+    await drawer.locator('#directory-crew-name').fill(workerName);
+    await drawer.getByRole('button', { name: /crear empleado/i }).click();
+    await expect(drawer).toBeHidden();
+    await expect(page.getByRole('main').getByText(workerName)).toBeVisible();
   });
 });

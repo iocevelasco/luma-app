@@ -4,6 +4,7 @@ import multer from 'multer';
 import { DOCUMENT_MAX_BYTES } from '@luma/shared';
 import { isAuthenticated } from '../middleware/auth.middleware.js';
 import { requireCapability, requireProjectAccess } from '../middleware/project.middleware.js';
+import { wrapAsync } from '../utils/errors.js';
 import {
   createProjectDocument,
   deleteProjectDocument,
@@ -53,7 +54,7 @@ documentRouter.post(
   requireCapability('document.write'),
   upload.single('file'),
   handleUploadError,
-  createProjectDocument,
+  wrapAsync(createProjectDocument),
 );
 documentRouter.patch(
   '/:documentId',
