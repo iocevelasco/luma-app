@@ -20,7 +20,9 @@ import { E2E_LOCALE } from './helpers/locale';
  *    igual: el tipo lo decide el contenido, no el navegador.
  * 3. La vista previa abre la imagen, y un plano en PDF se ve en el visor.
  * 4. Un formato que no se admite se rechaza antes de subir, con el motivo.
- * 5. Lo subido se elimina desde el explorador.
+ * 5. En el celular el explorador se lee (nombre entero, sin vista dividida) y
+ *    el botón de carpetas, que lleva a «Agregar», tiene su ícono.
+ * 6. Lo subido se elimina desde el explorador.
  *
  * Sube archivos de verdad al media-service del entorno: el último paso los borra.
  */
@@ -163,6 +165,40 @@ test.describe('Documentación', () => {
     ]);
     await expect(page.getByText(/formato no soportado/i)).toBeVisible();
     await expect(row(page, 'notas')).toHaveCount(0);
+  });
+
+  test('en el celular el explorador se lee entero y deja llegar a «Subir documento»', async ({ page }) => {
+    // Ancho de un iPhone: el explorador pasa a su modo angosto (menos de 768px).
+    await page.setViewportSize({ width: 375, height: 812 });
+    await loginWith(page, OWNER_EMAIL, PASSWORD);
+    await openFolder(page, 'render');
+
+    // Sin la columna de tamaño el nombre entra entero: antes quedaba «rende…».
+    await expect(page.locator('.luma-filemanager [data-header-id=":size"]')).toBeHidden();
+    await expect(page.locator('.luma-filemanager [data-header-id=":date"]')).toBeVisible();
+    const name = row(page, 'render-cocina').locator('.wx-name');
+    await expect.poll(() => name.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+
+    // La vista de dos paneles no se ofrece: partía en dos el ancho del teléfono.
+    const modes = page.locator('.luma-filemanager .wx-modes .wx-segment');
+    await expect(modes).toHaveCount(3);
+    await expect(modes.nth(0)).toBeVisible();
+    await expect(modes.nth(1)).toBeVisible();
+    await expect(modes.nth(2)).toBeHidden();
+
+    // Nada se sale de la pantalla.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+    // En el teléfono el árbol de carpetas (y «Agregar») vive detrás de este botón,
+    // que quedaba en blanco: sin ícono, no había cómo subir nada.
+    const folders = page.locator('.luma-filemanager [data-id=":toggle-tree"] i');
+    await expect(folders).toBeVisible();
+    expect(await folders.evaluate((el) => getComputedStyle(el, '::before').maskImage)).toContain('url(');
+    await folders.click();
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByText('Agregar', { exact: true }).click();
+    await page.getByText('Subir documento', { exact: true }).click();
+    expect((await chooser).isMultiple()).toBe(true);
   });
 
   test('lo subido se elimina desde el explorador', async ({ page }) => {

@@ -216,7 +216,7 @@ export function ActivityAttendance({
                   setAdding(false);
                 }}
               >
-                <SelectTrigger className="w-56">
+                <SelectTrigger className="w-full sm:w-56">
                   <SelectValue placeholder={t('labor.crew.pickPerson')} />
                 </SelectTrigger>
                 <SelectContent>
@@ -362,7 +362,7 @@ function CrewRow({
       {covering && (
         <div className="flex flex-wrap items-center gap-2 pl-10">
           <Select onValueChange={onPickCover}>
-            <SelectTrigger className="w-56">
+            <SelectTrigger className="w-full sm:w-56">
               <SelectValue placeholder={t('labor.crew.pickCover')} />
             </SelectTrigger>
             <SelectContent>
