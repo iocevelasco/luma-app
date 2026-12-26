@@ -1285,7 +1285,7 @@
       "done_one": "{{count}} documento enviado.",
       "done_other": "{{count}} documentos enviados.",
       "failed_one": "«{{name}}» não foi enviado: {{reason}}",
-      "failed_other": "{{count}} documentos não foram enviados: {{reason}}"
+      "failed_other": "{{count}} documentos não foram enviados ({{names}}): {{reason}}"
     },
     "fm": {
       "crashed": "O explorador de documentos parou. Você pode tentar de novo.",

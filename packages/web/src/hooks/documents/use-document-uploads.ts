@@ -76,6 +76,7 @@ export function useDocumentUploads(projectId: string) {
         t('document.upload.failed', {
           count: failures.length,
           name: first.name,
+          names: failures.map((failure) => failure.name).join(', '),
           reason: errorMessage(first.error, t) ?? t('errors.internal'),
         }),
       );

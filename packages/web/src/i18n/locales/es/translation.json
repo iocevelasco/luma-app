@@ -1285,7 +1285,7 @@
       "done_one": "{{count}} documento subido.",
       "done_other": "{{count}} documentos subidos.",
       "failed_one": "«{{name}}» no se subió: {{reason}}",
-      "failed_other": "{{count}} documentos no se subieron: {{reason}}"
+      "failed_other": "{{count}} documentos no se subieron ({{names}}): {{reason}}"
     },
     "fm": {
       "crashed": "El explorador de documentos se detuvo. Podés reintentar.",
