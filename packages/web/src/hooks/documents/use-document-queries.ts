@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/lib/toast';
-import type { CreateProjectDocumentInput, UpdateProjectDocumentInput } from '@luma/shared';
+import type { UpdateProjectDocumentInput } from '@luma/shared';
 import { documentsApi } from '@/api/documents';
 import { errorMessage } from '@/lib/error-message';
 import { QueryKeys } from '@/lib/query-keys';
@@ -42,22 +42,7 @@ export function useProjectDocumentFile(projectId: string, documentId: string | u
   });
 }
 
-export function useCreateProjectDocument(projectId: string) {
-  const queryClient = useQueryClient();
-  const { t } = useTranslation();
-
-  return useMutation({
-    mutationFn: ({ file, ...payload }: CreateProjectDocumentInput & { file: File }) =>
-      documentsApi.create(projectId, payload, file),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: [QueryKeys.projectDocuments, projectId] });
-      toast.success(t('document.created'));
-    },
-      // Sin `onError`: esta mutación se envía desde un formulario y el banner
-      // de `FormShell` muestra la falla ahí mismo. Un toast sería el mismo
-      // mensaje dos veces, en dos lugares distintos de la pantalla.
-  });
-}
+// Subir: `useDocumentUploads` (`use-document-uploads.ts`), en fila y por tanda.
 
 export function useUpdateProjectDocument(projectId: string) {
   const queryClient = useQueryClient();
