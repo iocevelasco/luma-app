@@ -23,6 +23,8 @@ interface PlanCardProps {
   onPress?: () => void;
   disabled?: boolean;
   primary?: boolean;
+  /** En la app el cobro no se ofrece: la tarjeta queda sin botón de pago. */
+  hideAction?: boolean;
 }
 
 function PlanCard({
@@ -38,6 +40,7 @@ function PlanCard({
   onPress,
   disabled,
   primary,
+  hideAction,
 }: PlanCardProps) {
   return (
     <div className="relative flex flex-col pt-8">
@@ -58,16 +61,18 @@ function PlanCard({
           <span className="whitespace-nowrap text-sm text-muted-foreground">{period}</span>
         </div>
 
-        <Button
-          className="mt-4 w-full"
-          variant={primary ? 'default' : 'secondary'}
-          onClick={onPress}
-          disabled={disabled}
-          data-testid={`plan-cta-${id}`}
-        >
-          {cta}
-          {!disabled && <ArrowUpRight className="size-4" />}
-        </Button>
+        {!hideAction && (
+          <Button
+            className="mt-4 w-full"
+            variant={primary ? 'default' : 'secondary'}
+            onClick={onPress}
+            disabled={disabled}
+            data-testid={`plan-cta-${id}`}
+          >
+            {cta}
+            {!disabled && <ArrowUpRight className="size-4" />}
+          </Button>
+        )}
 
         <ul className="mt-5 flex flex-col gap-2.5 text-sm text-foreground">
           {features.map((feature) => (
@@ -93,6 +98,7 @@ export function PlanCards({
   onChoose,
   onManageCard,
   managePending,
+  payable = true,
 }: {
   subscription: SubscriptionOverview;
   /** En el plan Gratis y sin un pago ya mandado. */
@@ -101,6 +107,8 @@ export function PlanCards({
   onChoose: (plan: PlanCode) => void;
   onManageCard: () => void;
   managePending: boolean;
+  /** En la app se ven los planes, sin el botón que abre el cobro. */
+  payable?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const { offer } = subscription;
@@ -153,6 +161,7 @@ export function PlanCards({
         ]}
         cta={t('subscription.plans.current')}
         disabled
+        hideAction={!payable}
       />,
     );
   }
@@ -176,6 +185,7 @@ export function PlanCards({
         ),
       ]}
       {...paidCard('pro')}
+      hideAction={!payable}
     />,
   );
 
@@ -196,6 +206,7 @@ export function PlanCards({
           t('subscription.plans.unlimited.fixed'),
         ]}
         {...paidCard('unlimited')}
+        hideAction={!payable}
       />,
     );
   }

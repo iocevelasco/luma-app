@@ -7,7 +7,7 @@
 // máxima de la sesión: al vencer, el usuario era pateado a /login sin aviso.
 
 import { getApiBaseUrl } from '@luma/shared';
-import { notifyNativeSessionEnded } from './native-bridge';
+import { notifyNativeSessionEnded, notifyNativeSessionRefreshed } from './native-bridge';
 import { ROUTES } from './routes';
 import { safeStorage } from './safe-storage';
 
@@ -245,6 +245,7 @@ class ApiClient {
 
         safeStorage.setItem(TOKEN_KEY, accessToken);
         this.tokenRefreshedHandler?.(accessToken);
+        notifyNativeSessionRefreshed(accessToken);
         return accessToken;
       } catch {
         return null;

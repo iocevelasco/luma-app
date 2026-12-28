@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import app from '../../../app.json';
+import release from '../../../version.json';
 import { copy } from '../../copy/es';
 import type { WebTarget } from '../../lib/urls';
 import { colors, font, spacing } from '../../theme';
@@ -38,7 +39,7 @@ export function AuthLayout({
       <View style={styles.spacer} />
       {/* `runtimeVersion` sigue a `version`: un update OTA sólo llega al binario
           de la misma versión, así que ésta es la instalada. */}
-      <LegalFooter target={target} version={showVersion ? app.expo.version : undefined} />
+      <LegalFooter target={target} version={showVersion ? release.version : app.expo.version} />
     </Screen>
   );
 }

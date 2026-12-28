@@ -35,6 +35,20 @@ export const authApi = {
       }),
     ),
 
+  /**
+   * Renueva el par cuando el access ya venció. El refresh va en el cuerpo:
+   * el fetch nativo no tiene la cookie httpOnly del WebView.
+   * `sessionStart` se conserva: renovar no reinicia el tope de 30 días.
+   */
+  refresh: async (api: ApiContext, refreshToken: string, sessionStart: string) => {
+    const session = toSession(
+      await request<SessionPayload>(api, '/auth/refresh', {
+        body: { refreshToken },
+      }),
+    );
+    return { ...session, sessionStart };
+  },
+
   register: (
     api: ApiContext,
     values: { name: string; email: string; password: string },

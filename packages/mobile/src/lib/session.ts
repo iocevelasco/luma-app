@@ -77,10 +77,4 @@ export function sessionClearScript(): string {
   true;`;
 }
 
-export function isSessionEndedMessage(data: string): boolean {
-  try {
-    return (JSON.parse(data) as { type?: string }).type === 'session-ended';
-  } catch {
-    return false;
-  }
-}
+export { readSessionMessage, type NativeSessionMessage } from './session-message';
