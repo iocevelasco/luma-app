@@ -101,7 +101,7 @@ export const PERSONAL_FIELDS: Record<string, Record<string, 'purged' | 'third-pa
   // pidió. Al purgar la cuenta con ese correo, el pedido se borra con ellos.
   ServiceCancellation: { email: 'purged', phone: 'purged' },
   SubscriptionPayment: { bank: 'purged', reference: 'purged', payerId: 'purged' },
-  User: { email: 'purged', picture: 'purged', googleEmail: 'purged' },
+  User: { email: 'purged', picture: 'purged', googleEmail: 'purged', closureNote: 'purged' },
 };
 
 export interface AccountPurgeRun {
@@ -296,6 +296,9 @@ export async function purgeAccount(
         googleEmail: '',
         calendarFeedTokenHash: '',
         calendarFeedCreatedAt: '',
+        closureNote: '',
+        reactivationTokenHash: '',
+        reactivationTokenExpiresAt: '',
       },
     },
   );

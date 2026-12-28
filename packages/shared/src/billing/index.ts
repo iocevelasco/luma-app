@@ -171,6 +171,11 @@ export interface SubscriptionFacts {
    * no un estado: si está, no vence, no se cobra y no tiene tope de obras.
    */
   unlimited?: boolean;
+  /**
+   * Cuándo el dueño aceptó la oferta de retención (`RETENTION_PROMO`) en vez de
+   * darse de baja. Hecho guardado: una sola vez por Empresa.
+   */
+  retentionAcceptedAt?: Date | null;
 }
 
 /** Fin efectivo de la prueba: el original, o antes si se cortó por la regla 4. */
@@ -902,4 +907,46 @@ export function extendTrial(facts: SubscriptionFacts, days: number, now: Date): 
     previousEnd: trialEnd,
     wasExpired: trialEnd <= now,
   };
+}
+
+// ─────────────────────────── Oferta de retención ───────────────────────────
+
+/**
+ * Antes de darse de baja, al dueño que paga en Bs o USDT se le ofrece 20% en
+ * sus próximos 3 meses. **Tomarla es aceptarla**: queda el hecho
+ * `retentionAcceptedAt` y el descuento corre desde el primer período pagado
+ * después. Una sola vez por Empresa.
+ */
+export const RETENTION_PROMO = {
+  code: 'retencion-baja',
+  percentOff: 20,
+  months: 3,
+} as const;
+
+function retentionDiscountFor(facts: SubscriptionFacts, periodStart: Date): PromoDiscount | null {
+  if (!facts.retentionAcceptedAt || facts.unlimited || hasLiveCard(facts)) return null;
+  const first = facts.periods
+    .filter((p) => p.promoCode === RETENTION_PROMO.code && p.status !== 'rechazado')
+    .reduce<PaidPeriodFact | null>((best, p) => (!best || p.start < best.start ? p : best), null);
+  if (first && periodStart >= addMonths(first.start, RETENTION_PROMO.months)) return null;
+  return { code: RETENTION_PROMO.code, percentOff: RETENTION_PROMO.percentOff };
+}
+
+/**
+ * El descuento que lleva el período: el de lanzamiento si rige, si no el de
+ * retención. No se suman.
+ */
+export function bestDiscountFor(facts: SubscriptionFacts, periodStart: Date, now: Date): PromoDiscount | null {
+  return promoDiscountFor(facts, periodStart, now) ?? retentionDiscountFor(facts, periodStart);
+}
+
+/**
+ * ¿Se le ofrece la retención a este dueño antes de la baja? Sólo si paga (tiene
+ * un período aprobado), no con tarjeta viva (Stripe no aplica el descuento), sin
+ * ilimitado, sin haberla tomado antes y sin otro descuento que ya le rija.
+ */
+export function retentionOfferEligible(facts: SubscriptionFacts, now: Date): boolean {
+  if (facts.unlimited || hasLiveCard(facts) || facts.retentionAcceptedAt) return false;
+  if (!facts.periods.some((p) => p.status === 'aprobado')) return false;
+  return promoDiscountFor(facts, now, now) === null;
 }

@@ -176,3 +176,11 @@ export const googleNotAllowed = () =>
 export function isDuplicateKeyError(error: unknown): boolean {
   return (error as { code?: unknown })?.code === 11000;
 }
+
+/** La cuenta se dio de baja ella misma: el login ofrece reactivarla. */
+export const accountDeactivated = (details: { reactivationToken: string; purgeAt: string }) =>
+  new AppError(
+    'ACCOUNT_DEACTIVATED',
+    'Diste de baja esta cuenta. Puedes reactivarla antes de que se borren tus datos.',
+    details,
+  );

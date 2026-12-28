@@ -3,7 +3,7 @@ import {
   addMonths,
   nextPeriodStart,
   pricingFor,
-  promoDiscountFor,
+  bestDiscountFor,
   quoteCharge,
   subscriptionState,
   usdToBolivares,
@@ -105,7 +105,7 @@ export async function chargeFor(
         config: pricing.config,
         plan: pricing.plan,
         previousPeriod: null,
-        discount: promoDiscountFor(facts, now, now),
+        discount: bestDiscountFor(facts, now, now),
       }),
     };
   }

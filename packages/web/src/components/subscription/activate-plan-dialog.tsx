@@ -55,7 +55,7 @@ export function ActivatePlanDialog({
       >
         <div className="flex flex-col gap-4">
           <p className="rounded-2xl border border-border bg-background px-4 py-3 text-sm">
-            {t('subscription.activate.total', { amount: offer.proWithNextProjectUsd })}
+            {t('subscription.activate.total', { amount: usd(offer.proWithNextProjectUsd) })}
           </p>
           {nativeApp ? (
             <p className="text-sm text-muted-foreground">{t('subscription.pay.onWeb')}</p>

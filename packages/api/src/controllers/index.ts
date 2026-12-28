@@ -35,3 +35,4 @@ export * from './campaign.controller.js';
 export * from './chat.controller.js';
 export * from './feedback.controller.js';
 export * from './service-cancellation.controller.js';
+export * from './account-closure.controller.js';

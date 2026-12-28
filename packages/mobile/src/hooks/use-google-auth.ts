@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { authApi } from '../api/auth';
 import type { ApiContext } from '../api/client';
 import { copy } from '../copy/es';
+import { offerReactivation } from '../lib/reactivation';
 import { isApiError, messageOf } from '../lib/errors';
 import { isGoogleSignInAvailable, requestGoogleIdToken } from '../lib/google-signin';
 import type { Session } from '../lib/session';
@@ -66,6 +67,7 @@ export function useGoogleAuth(
 
   const handleError = useCallback(
     (cause: unknown, credential: string) => {
+      if (offerReactivation(api, cause, onSession)) return;
       const email = signupEmail(cause);
       if (email) {
         setSignup({ email, credential });
@@ -75,7 +77,7 @@ export function useGoogleAuth(
       if (reason === 'password') onLinkRequired?.(credential);
       setError(reason ? LINK_MESSAGE[reason] : messageOf(cause, copy.google.failed));
     },
-    [onLinkRequired],
+    [api, onLinkRequired, onSession],
   );
 
   const start = useCallback(async () => {
