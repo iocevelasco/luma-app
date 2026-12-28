@@ -6,6 +6,7 @@ import { GoogleSignInButton } from '@/components/auth/google-sign-in-button';
 import { TermsDialog } from '@/components/legal/terms-dialog';
 import { Separator } from '@/components/ui/separator';
 import { useGoogleAuth } from '@/hooks/auth/use-auth-queries';
+import { ReactivateAccountDialog, deactivatedDetails } from '@/components/auth/reactivate-account-dialog';
 import { usePublicConfig } from '@/hooks/public-config/use-public-config';
 import { isApiError } from '@/lib/api-client';
 import { errorMessage } from '@/lib/error-message';
@@ -122,6 +123,7 @@ export function GoogleAuthSection({
           <Separator className="flex-1" />
         </div>
       )}
+      <ReactivateAccountDialog error={google.error} onClose={() => google.reset()} />
       <GoogleSignInButton
         clientId={clientId}
         text={text}
@@ -130,7 +132,7 @@ export function GoogleAuthSection({
       />
 
       {/* Su propio aviso, separado del banner del formulario de contraseña. */}
-      {google.isError && !signup && (
+      {google.isError && !signup && !deactivatedDetails(google.error) && (
         <div role="alert" className="mt-3 flex flex-col gap-1">
           <p className="text-sm text-destructive">
             {reason ? t(LINK_REASON_KEY[reason]) : errorMessage(google.error, t)}

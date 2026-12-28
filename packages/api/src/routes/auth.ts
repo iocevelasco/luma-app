@@ -2,7 +2,12 @@ import cookieParser from 'cookie-parser';
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import rateLimit from 'express-rate-limit';
 import { isAuthenticated } from '../middleware/auth.middleware.js';
+import { wrapAsync } from '../utils/errors.js';
 import {
+  acceptClosureRetention,
+  closeOwnAccount,
+  getClosurePreview,
+  reactivateOwnAccount,
   acceptTerms,
   changeEmail,
   changePassword,
@@ -59,7 +64,7 @@ const googleLinkLimiter =
 
 authRouter.use(cookieParser());
 
-authRouter.post('/login', authLimiter, login);
+authRouter.post('/login', authLimiter, wrapAsync(login));
 authRouter.post('/register', authLimiter, register);
 // Sin reCAPTCHA: la credencial de Google ya prueba que hay una persona del otro lado.
 authRouter.post('/google', authLimiter, googleAuth);
@@ -69,6 +74,12 @@ authRouter.post('/refresh', authLimiter, refreshToken);
 authRouter.post('/logout', isAuthenticated, logout);
 authRouter.get('/me', isAuthenticated, getCurrentUser);
 authRouter.post('/accept-terms', isAuthenticated, acceptTerms);
+
+// Baja autoservicio. Confirmar pide la contraseña o Google: mismo tope que conectar Google.
+authRouter.get('/closure', isAuthenticated, wrapAsync(getClosurePreview));
+authRouter.post('/closure/retention', isAuthenticated, wrapAsync(acceptClosureRetention));
+authRouter.post('/closure', isAuthenticated, googleLinkLimiter, wrapAsync(closeOwnAccount));
+authRouter.post('/reactivate', authLimiter, wrapAsync(reactivateOwnAccount));
 
 authRouter.post('/forgot-password', authLimiter, forgotPassword);
 authRouter.post('/reset-password', authLimiter, resetPassword);

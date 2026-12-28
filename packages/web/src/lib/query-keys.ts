@@ -6,6 +6,7 @@
  */
 export enum QueryKeys {
   currentUser = 'current-user',
+  accountClosure = 'account-closure',
   calendarFeed = 'calendar-feed',
   emailVerification = 'email-verification',
   projects = 'projects',

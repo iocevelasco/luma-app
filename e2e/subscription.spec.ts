@@ -18,6 +18,21 @@ import { requiresApi } from './helpers/api';
 test.use({ storageState: { cookies: [], origins: [] } });
 
 const RUN_ID = Date.now();
+
+/**
+ * El precio de hoy: dentro de la ventana de lanzamiento lleva su descuento.
+ * Copia de `LAUNCH_PROMO` (`@luma/shared/billing`): e2e no importa los paquetes.
+ * Así el spec no se pone en rojo cuando la ventana abre o cierra.
+ */
+const LAUNCH_PROMO = {
+  startsAt: new Date('2026-12-19T04:00:00.000Z'),
+  endsAt: new Date('2027-03-01T04:00:00.000Z'),
+  percentOff: 50,
+};
+const now = new Date();
+const promoOn = now >= LAUNCH_PROMO.startsAt && now < LAUNCH_PROMO.endsAt;
+const today = (full: number) => (promoOn ? (full * (100 - LAUNCH_PROMO.percentOff)) / 100 : full);
+const usd = (n: number) => n.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const PASSWORD = 'E2eProyecto1234!';
 
 async function createProject(page: Page, name: string) {
@@ -42,16 +57,16 @@ test.describe('suscripción', () => {
     await registerWith(page, `Suscripción E2E ${RUN_ID}`, email, PASSWORD);
     await loginWith(page, email, PASSWORD);
 
-    // Mes gratis, desde el menú de usuario.
+    // Mes gratis, desde el avatar: lleva a la cuenta y la pestaña Suscripción.
     await page.goto(appUrl('/admin'));
-    await page.getByRole('button').filter({ has: page.locator('[data-slot="avatar"]') }).click();
-    await page.getByTestId('user-menu-subscription').click();
+    await page.getByTestId('user-menu').click();
+    await page.getByRole('tab', { name: 'Suscripción' }).click();
     await expect(page).toHaveURL(/\/admin\/settings\/subscription$/);
     await expect(page.getByText('Gratis', { exact: true }).first()).toBeVisible();
     await expect(page.getByText(/Plan Gratis: te quedan 30 días/)).toBeVisible();
     // Pasar a Pro no espera a la cuarta obra: está desde el primer día.
     await page.getByTestId('plan-cta-pro').click();
-    await expect(page.getByText('Hoy pagás US$ 39,00 por el primer mes.')).toBeVisible();
+    await expect(page.getByText(`Hoy pagás US$ ${usd(today(39))} por el primer mes.`)).toBeVisible();
     await page.keyboard.press('Escape');
 
     for (const n of [1, 2, 3]) await createProject(page, `Obra ${n} suscripción ${RUN_ID}`);
@@ -61,7 +76,7 @@ test.describe('suscripción', () => {
     await page.getByRole('button', { name: /nueva obra/i }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByText('Pasá a Pro para crear tu cuarta obra')).toBeVisible();
-    await expect(dialog.getByText('Hoy pagás 47 USD por el primer mes.')).toBeVisible();
+    await expect(dialog.getByText(`Hoy pagás US$ ${usd(today(47))} por el primer mes.`)).toBeVisible();
     await expect(dialog.getByText(/se pierden/)).toBeVisible();
     await expect(page).toHaveURL(/\/admin$/);
   });

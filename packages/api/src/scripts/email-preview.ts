@@ -96,6 +96,7 @@ await EmailService.sendTrialExtended('ana@ejemplo.com', 'Ana', 20, inDays(20), t
 await EmailService.sendPaidPlanEnding('ana@ejemplo.com', 'Ana', 2, inDays(2));
 await EmailService.sendPaidPlanEnding('ana@ejemplo.com', 'Ana', 0, inDays(0));
 await EmailService.sendPaidSubscriptionLapsed('ana@ejemplo.com', 'Ana');
+await EmailService.sendAccountClosed('ana@ejemplo.com', 'Ana', inDays(90));
 await EmailService.sendSubscriptionExpired('ana@ejemplo.com', 'Ana');
 await EmailService.sendCardPaymentFailed('ana@ejemplo.com', 'Ana');
 

@@ -9,6 +9,7 @@ import type { z } from 'zod';
 import { AuthHeader, AuthSplitLayout } from '@/components/auth/auth-split-layout';
 import { GoogleAuthSection } from '@/components/auth/google-auth-section';
 import { PasswordInput } from '@/components/auth/password-input';
+import { ReactivateAccountDialog, deactivatedDetails } from '@/components/auth/reactivate-account-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -119,7 +120,9 @@ export function LoginPage() {
           </Link>
         </div>
 
-        {login.isError && (
+        <ReactivateAccountDialog error={login.error} onClose={() => login.reset()} />
+
+        {login.isError && !deactivatedDetails(login.error) && (
           <div role="alert" className="flex flex-col gap-1">
             <p className="text-sm text-destructive">{errorMessage(login.error, t)}</p>
             {/*

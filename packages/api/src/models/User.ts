@@ -109,6 +109,16 @@ export interface IUser extends Document {
   calendarFeedTokenHash?: string;
   calendarFeedCreatedAt?: Date;
 
+  /** Baja autoservicio: el motivo elegido y una nota opcional. La nota se borra al purgar. */
+  closureReason?: string;
+  closureNote?: string;
+  /**
+   * SHA-256 del token de un solo uso para reactivar la cuenta dada de baja
+   * (sale en el error `ACCOUNT_DEACTIVATED` del login). Vence en minutos.
+   */
+  reactivationTokenHash?: string;
+  reactivationTokenExpiresAt?: Date;
+
   createdAt: Date;
   updatedAt: Date;
 }
@@ -168,6 +178,10 @@ const userSchema = new Schema<IUser>(
     passwordProvenAt: { type: Date },
     calendarFeedTokenHash: { type: String, select: false, unique: true, sparse: true },
     calendarFeedCreatedAt: { type: Date },
+    closureReason: { type: String },
+    closureNote: { type: String, maxlength: 1000 },
+    reactivationTokenHash: { type: String, select: false },
+    reactivationTokenExpiresAt: { type: Date, select: false },
   },
   { timestamps: true },
 );

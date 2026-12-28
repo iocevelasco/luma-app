@@ -49,7 +49,7 @@ export function DashboardLayout() {
   const insideProject = Boolean(projectId);
   const { pathname } = useLocation();
   // Mi cuenta: un formulario, más angosto que un listado.
-  const narrow = pathname === ROUTES.ACCOUNT_SETTINGS;
+  const narrow = pathname === ROUTES.ACCOUNT_SETTINGS || pathname === ROUTES.ACCOUNT_PREFERENCES || pathname === ROUTES.ACCOUNT_FEEDBACK;
   // El resto va a todo el ancho y cada pantalla angosta su contenido por
   // dentro (ver `PageLayout`): así la barra de acciones queda en el mismo
   // lugar en todas, y el pie del alta de obra va de borde a borde.

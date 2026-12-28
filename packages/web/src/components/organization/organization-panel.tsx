@@ -282,8 +282,9 @@ export function OrganizationProfile() {
   if (!data) return <div className="h-32" />;
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-lg border border-border bg-card shadow-surface">
-      <div className="p-4 pb-0">
+    // En el teléfono, sin caja: va sobre el fondo como el resto de la cuenta (ver `ACCOUNT_PAGE`).
+    <div className="flex flex-col overflow-hidden border-b border-border md:rounded-lg md:border md:bg-card md:shadow-surface">
+      <div className="py-4 pb-0 md:px-4">
         <h3 className="text-sm font-medium">{t('company.profileTitle')}</h3>
         <p className="text-2xs text-muted-foreground">{t('company.profileHint')}</p>
       </div>
@@ -296,7 +297,7 @@ export function OrganizationProfile() {
         isDirty={isDirty}
         error={update.error}
       >
-        <div className="flex flex-col gap-4 p-4">
+        <div className="flex flex-col gap-4 py-4 md:px-4">
           <div className="flex flex-col gap-2">
             <Label htmlFor="org-name">{t('company.name')}</Label>
             <Input aria-invalid={Boolean(errors.name)} id="org-name" {...register('name')} />

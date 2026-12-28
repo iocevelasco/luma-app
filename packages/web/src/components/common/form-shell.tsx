@@ -124,6 +124,7 @@ export function FormShell({
         campos.
       */}
       <div
+        data-slot="form-shell-footer"
         className={cn(
           'z-10 flex flex-col gap-3 border-t border-border',
           variant === 'page' ? 'sticky bottom-0' : 'relative',

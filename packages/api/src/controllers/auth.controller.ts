@@ -18,7 +18,8 @@ import { forgetTokenVersion, tokenVersionOf } from '../services/session.service.
 import { EmailService } from '../services/email.service.js';
 import { JWTService } from '../services/jwt.service.js';
 import { termsAcceptanceFields } from '../services/terms.service.js';
-import { notFound, passwordNotSet, termsRequired, wrongPassword } from '../utils/errors.js';
+import { isAppError, notFound, passwordNotSet, termsRequired, wrongPassword } from '../utils/errors.js';
+import { isReactivable, reactivationError } from '../services/account-closure.service.js';
 import { verifyRecaptchaFromRequest } from '../services/recaptcha.service.js';
 import { isMobileClient } from '../utils/mobile-client.js';
 import { isAccountActivated } from '../services/activation.service.js';
@@ -69,6 +70,7 @@ export async function login(req: Request, res: Response) {
         .json({ success: false, error: 'Email o contraseña incorrectos', code: 'INVALID_CREDENTIALS' });
     }
 
+    if (isReactivable(user)) throw await reactivationError(user);
     if (!user.enabled || user.account_status === 'inactive') {
       return res.status(403).json({ success: false, error: 'La cuenta está deshabilitada' });
     }
@@ -78,6 +80,7 @@ export async function login(req: Request, res: Response) {
       data: issueSession(res, user, mobile ? { exposeRefreshToken: true } : undefined),
     });
   } catch (error) {
+    if (isAppError(error)) throw error;
     console.error('❌ [AUTH] login:', error);
     return res.status(500).json({ success: false, error: errMsg(error) });
   }

@@ -1874,7 +1874,8 @@
     "googleAlreadyLinked": "Essa conta Google já está conectada a outra conta do Luma.",
     "googleUnlinkNeedsPassword": "Sua conta não tem senha: se desconectar o Google, você não conseguiria entrar. Crie uma senha primeiro.",
     "googleNotAllowed": "Esta conta não pode entrar com o Google.",
-    "googleLinkOtherGoogle": "Sua conta do Luma já tem outra conta Google conectada. Entre com ela ou com sua senha."
+    "googleLinkOtherGoogle": "Sua conta do Luma já tem outra conta Google conectada. Entre com ela ou com sua senha.",
+    "accountDeactivated": "Você encerrou esta conta. Pode reativá-la."
   },
   "directory": {
     "providersEmpty": "Ainda não há fornecedores na sua Empresa.",
@@ -2101,7 +2102,7 @@
     "activate": {
       "title": "Mude para o Pro para criar sua quarta obra",
       "body": "O plano Grátis vai até {{included}} obras ativas. No Pro você paga {{base}} por mês com {{included}} incluídas, e cada obra extra soma {{price}} ou menos conforme quantas você tiver. O Pro começa hoje e os dias grátis restantes são perdidos.",
-      "total": "Hoje você paga {{amount}} USD pelo primeiro mês.",
+      "total": "Hoje você paga {{amount}} pelo primeiro mês.",
       "binance": "Pagar com Binance",
       "card": "Pagar com cartão",
       "bolivares": "Pagar em bolívares",
@@ -3093,5 +3094,63 @@
     "reject": "Recusar",
     "policy": "Política de Privacidade",
     "label": "Aviso de cookies"
+  },
+  "account": {
+    "closure": {
+      "cardTitle": "Encerrar a conta",
+      "cardBody": "Encerre sua conta e suas sessões. Você pode reativá-la por 90 dias; depois apagamos seus dados pessoais.",
+      "start": "Encerrar minha conta",
+      "offerTitle": "Antes de ir",
+      "offerBody": "Fique e damos {{percent}}% de desconto nos seus próximos {{months}} meses de assinatura.",
+      "offerAccept": "Ficar com {{percent}}% de desconto",
+      "offerDecline": "Não, obrigado: continuar com o encerramento",
+      "retentionAccepted": "Pronto: você terá {{percent}}% de desconto durante {{months}} meses.",
+      "confirmTitle": "Confirmar o encerramento",
+      "consequenceSessions": "Suas sessões são encerradas em todos os dispositivos.",
+      "consequenceProjects_one": "Sua obra vai para a lixeira e a equipe deixa de vê-la.",
+      "consequenceProjects_other": "Suas {{count}} obras vão para a lixeira e as equipes deixam de vê-las.",
+      "consequenceBilling": "A cobrança no cartão é cancelada, se houver.",
+      "consequenceReactivate": "Você pode reativá-la entrando durante {{days}} dias.",
+      "reasonLabel": "Por que você está saindo? (opcional)",
+      "reasons": {
+        "noLongerUse": "Não uso mais",
+        "tooExpensive": "É caro",
+        "missingFeatures": "Faltam funções",
+        "privacy": "Privacidade",
+        "other": "Outro motivo"
+      },
+      "noteLabel": "Quer nos contar mais alguma coisa? (opcional)",
+      "confirmWord": "ENCERRAR",
+      "wordLabel": "Digite {{word}} para confirmar",
+      "wordMismatch": "Digite {{word}} exatamente para continuar.",
+      "passwordLabel": "Sua senha",
+      "googleHint": "Confirme com a conta Google conectada.",
+      "submit": "Encerrar",
+      "closed": "Sua conta foi encerrada. Enviamos um e-mail.",
+      "noMethod": "Sua conta não tem senha e o Google não está disponível aqui. Crie uma senha em «Esqueceu sua senha?» para confirmar o encerramento."
+    },
+    "reactivate": {
+      "title": "Sua conta está encerrada",
+      "body": "Você pode reativá-la com suas obras como estavam até {{date}}.",
+      "confirm": "Reativar minha conta",
+      "done": "Sua conta está ativa novamente."
+    },
+    "hub": {
+      "tabs": {
+        "account": "Minha conta",
+        "settings": "Configurações",
+        "subscription": "Assinatura",
+        "feedback": "Conte como está indo"
+      },
+      "feedbackBody": "Três perguntas rápidas sobre como o Luma te ajuda. Isso nos ajuda a decidir o que melhorar.",
+      "feedbackStart": "Responder",
+      "avatarLabel": "Ir para minha conta",
+      "tabsShort": {
+        "account": "Conta",
+        "settings": "Ajustes",
+        "subscription": "Plano",
+        "feedback": "Opinião"
+      }
+    }
   }
 }

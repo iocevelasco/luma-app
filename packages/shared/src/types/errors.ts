@@ -30,6 +30,12 @@ export type ApiErrorCode =
   | 'WRONG_PASSWORD'
   /** Hay sesión, pero este rol no puede. */
   | 'FORBIDDEN'
+  /**
+   * La cuenta se dio de baja ella misma y todavía no se purgó: se puede
+   * reactivar. Trae `details: AccountDeactivatedDetails` con el token de un
+   * solo uso para `POST /api/auth/reactivate`.
+   */
+  | 'ACCOUNT_DEACTIVATED'
   /** No existe, o existe y no es de quien pregunta — ver abajo. */
   | 'NOT_FOUND'
   /** Choca con algo que ya está: un email repetido, una cuota con cobros. */
@@ -128,6 +134,7 @@ export const STATUS_BY_ERROR_CODE: Record<ApiErrorCode, number> = {
   // mal escrita en "Mi cuenta" no puede desloguear a nadie.
   // Va después de FORBIDDEN: `errorCodeForStatus(403)` devuelve el primero.
   WRONG_PASSWORD: 403,
+  ACCOUNT_DEACTIVATED: 403,
   // Ninguno de Google sale con 401: el popup de Google pasa también con sesión
   // abierta (conectar desde la cuenta), y un 401 la cerraría. Todos van después
   // del genérico de su status, así `errorCodeForStatus` no cambia.

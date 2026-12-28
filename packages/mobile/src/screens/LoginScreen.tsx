@@ -6,6 +6,7 @@ import { AuthLayout, GoogleAuthSection } from '../components';
 import { copy } from '../copy/es';
 import { useGoogleAuth } from '../hooks/use-google-auth';
 import { isApiError, messageOf } from '../lib/errors';
+import { offerReactivation } from '../lib/reactivation';
 import { clearRememberedEmail, loadRememberedEmail, saveRememberedEmail } from '../lib/remembered-user';
 import type { Session } from '../lib/session';
 import type { WebTarget } from '../lib/urls';
@@ -105,7 +106,7 @@ export function LoginScreen({
       }
       await onSession(session);
     } catch (cause) {
-      setError(cause);
+      if (!offerReactivation(api, cause, onSession)) setError(cause);
     } finally {
       setPending(false);
     }
