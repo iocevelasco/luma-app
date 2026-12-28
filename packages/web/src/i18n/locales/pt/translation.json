@@ -3126,7 +3126,8 @@
       "passwordLabel": "Sua senha",
       "googleHint": "Confirme com a conta Google conectada.",
       "submit": "Encerrar",
-      "closed": "Sua conta foi encerrada. Enviamos um e-mail."
+      "closed": "Sua conta foi encerrada. Enviamos um e-mail.",
+      "noMethod": "Sua conta não tem senha e o Google não está disponível aqui. Crie uma senha em «Esqueceu sua senha?» para confirmar o encerramento."
     },
     "reactivate": {
       "title": "Sua conta está encerrada",

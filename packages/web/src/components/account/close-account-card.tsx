@@ -1,6 +1,6 @@
 import { ACCOUNT_CLOSURE_REASONS, type AccountClosureReason } from '@luma/shared';
 import { BadgePercent, UserX } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PasswordInput } from '@/components/auth/password-input';
 import { GoogleSignInButton } from '@/components/auth/google-sign-in-button';
@@ -13,7 +13,11 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
-import { useAcceptRetention, useCloseAccount, useClosurePreview } from '@/hooks/auth/use-account-closure';
+import {
+  useAcceptRetention,
+  useCloseAccount,
+  useClosurePreview,
+} from '@/hooks/auth/use-account-closure';
 import { usePublicConfig } from '@/hooks/public-config/use-public-config';
 import { errorMessage } from '@/lib/error-message';
 import { toast } from '@/lib/toast';
@@ -90,7 +94,9 @@ function CloseAccountDialog({ onClose }: { onClose: () => void }) {
     <ResponsiveDialog
       open
       onOpenChange={(next) => !next && onClose()}
-      title={current === 'offer' ? t('account.closure.offerTitle') : t('account.closure.confirmTitle')}
+      title={
+        current === 'offer' ? t('account.closure.offerTitle') : t('account.closure.confirmTitle')
+      }
       description={
         current === 'offer' && data?.retentionOffer
           ? t('account.closure.offerBody', {
@@ -125,12 +131,10 @@ function CloseAccountDialog({ onClose }: { onClose: () => void }) {
       )}
 
       {data && current === 'confirm' && (
-        <FormShell
-          variant="embedded"
+        <ConfirmShell
+          withPassword={data.hasPassword}
           onSubmit={onSubmit}
-          submitLabel={data.hasPassword ? t('account.closure.submit') : undefined}
           onCancel={onClose}
-          cancelLabel={t('common.cancel')}
           isSubmitting={close.isPending}
           error={close.error}
         >
@@ -166,7 +170,9 @@ function CloseAccountDialog({ onClose }: { onClose: () => void }) {
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="closure-word">{t('account.closure.wordLabel', { word: confirmWord })}</Label>
+            <Label htmlFor="closure-word">
+              {t('account.closure.wordLabel', { word: confirmWord })}
+            </Label>
             <Input
               id="closure-word"
               className="text-base md:text-sm"
@@ -188,25 +194,83 @@ function CloseAccountDialog({ onClose }: { onClose: () => void }) {
                 onChange={(event) => setPassword(event.target.value)}
               />
             </div>
+          ) : !data.hasGoogle || !clientId ? (
+            // Sin contraseña ni Google configurado no hay cómo probar quién es.
+            <p role="alert" className="text-sm text-destructive">
+              {t('account.closure.noMethod')}
+            </p>
           ) : (
-            data.hasGoogle &&
-            clientId && (
-              <div className="flex flex-col gap-2">
-                <p className="text-sm text-muted-foreground">{t('account.closure.googleHint')}</p>
-                <GoogleSignInButton
-                  clientId={clientId}
-                  text="continue_with"
-                  disabled={!wordOk || close.isPending}
-                  onCredential={(googleCredential) => wordOk && submit({ googleCredential })}
-                />
-              </div>
-            )
+            <div className="flex flex-col gap-2">
+              <p className="text-sm text-muted-foreground">{t('account.closure.googleHint')}</p>
+              <GoogleSignInButton
+                clientId={clientId}
+                text="continue_with"
+                disabled={!wordOk || close.isPending}
+                onCredential={(googleCredential) => wordOk && submit({ googleCredential })}
+              />
+            </div>
           )}
           {!wordOk && word.length > 0 && (
-            <p className="text-xs text-muted-foreground">{t('account.closure.wordMismatch', { word: confirmWord })}</p>
+            <p className="text-xs text-muted-foreground">
+              {t('account.closure.wordMismatch', { word: confirmWord })}
+            </p>
           )}
-        </FormShell>
+        </ConfirmShell>
       )}
     </ResponsiveDialog>
+  );
+}
+
+/**
+ * Con contraseña, el formulario de siempre con su botón de enviar. Sin
+ * contraseña la confirmación es el botón de Google: no hay submit que no haga
+ * nada, sólo cancelar y el aviso de la falla en el mismo lugar.
+ */
+function ConfirmShell({
+  withPassword,
+  onSubmit,
+  onCancel,
+  isSubmitting,
+  error,
+  children,
+}: {
+  withPassword: boolean;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  onCancel: () => void;
+  isSubmitting: boolean;
+  error: unknown;
+  children: ReactNode;
+}) {
+  const { t } = useTranslation();
+  if (withPassword) {
+    return (
+      <FormShell
+        variant="embedded"
+        onSubmit={onSubmit}
+        submitLabel={t('account.closure.submit')}
+        onCancel={onCancel}
+        cancelLabel={t('common.cancel')}
+        isSubmitting={isSubmitting}
+        error={error}
+      >
+        {children}
+      </FormShell>
+    );
+  }
+  const message = error ? errorMessage(error, t) : null;
+  return (
+    <div className="flex flex-col gap-4">
+      {children}
+      {message && (
+        <p role="alert" className="text-sm text-destructive">
+          {message}
+        </p>
+      )}
+      <div className="flex justify-end">
+        <Button type="button" variant="ghost" onClick={onCancel}>
+          {t('common.cancel')}
+        </Button>
+      </div>
+    </div>
   );
 }

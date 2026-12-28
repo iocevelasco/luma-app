@@ -3126,7 +3126,8 @@
       "passwordLabel": "Tu contraseña",
       "googleHint": "Confirma con la cuenta de Google conectada.",
       "submit": "Dar de baja",
-      "closed": "Tu cuenta quedó dada de baja. Te enviamos un correo."
+      "closed": "Tu cuenta quedó dada de baja. Te enviamos un correo.",
+      "noMethod": "Tu cuenta no tiene contraseña y Google no está disponible aquí. Crea una contraseña con «¿Olvidaste tu contraseña?» para poder confirmar la baja."
     },
     "reactivate": {
       "title": "Tu cuenta está dada de baja",
