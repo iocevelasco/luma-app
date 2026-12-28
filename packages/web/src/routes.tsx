@@ -13,6 +13,7 @@ import { ROUTES } from './lib/routes';
 
 // Todas las páginas en lazy: la pantalla de login no tiene por qué bajar el
 // bundle del panel, ni al revés.
+import { AccountHubLayout } from './components/account/account-hub-layout';
 const LoginPage = lazy(() => import('./pages/login').then((m) => ({ default: m.LoginPage })));
 const RegisterPage = lazy(() =>
   import('./pages/register').then((m) => ({ default: m.RegisterPage })),
@@ -122,6 +123,12 @@ const ProjectBudgetPage = lazy(() =>
 const ProjectAdvisorPage = lazy(() =>
   import('./pages/projects/project-advisor').then((m) => ({ default: m.ProjectAdvisorPage })),
 );
+const AccountPreferencesPage = lazy(() =>
+  import('./pages/account-preferences').then((m) => ({ default: m.AccountPreferencesPage })),
+);
+const AccountFeedbackPage = lazy(() =>
+  import('./pages/account-feedback').then((m) => ({ default: m.AccountFeedbackPage })),
+);
 const SubscriptionPage = lazy(() =>
   import('./pages/subscription').then((m) => ({ default: m.SubscriptionPage })),
 );
@@ -195,10 +202,25 @@ export function AppRoutes() {
       <Route element={<AuthenticatedLayout />}>
         <Route element={<DashboardLayout />}>
           <Route path={ROUTES.ADMIN} element={<LazyRoute><AdminHomePage /></LazyRoute>} />
-          <Route
-            path={ROUTES.ACCOUNT_SETTINGS}
-            element={<LazyRoute><AccountSettingsPage /></LazyRoute>}
-          />
+          {/* Mi cuenta, Configuración, Suscripción y Cuéntanos: una pantalla con pestañas. */}
+          <Route element={<AccountHubLayout />}>
+            <Route
+              path={ROUTES.ACCOUNT_SETTINGS}
+              element={<LazyRoute><AccountSettingsPage /></LazyRoute>}
+            />
+            <Route
+              path={ROUTES.ACCOUNT_PREFERENCES}
+              element={<LazyRoute><AccountPreferencesPage /></LazyRoute>}
+            />
+            <Route
+              path={ROUTES.SUBSCRIPTION}
+              element={<LazyRoute><SubscriptionPage /></LazyRoute>}
+            />
+            <Route
+              path={ROUTES.ACCOUNT_FEEDBACK}
+              element={<LazyRoute><AccountFeedbackPage /></LazyRoute>}
+            />
+          </Route>
           {/* Empresa se unificó con Empleados; los datos de la Empresa están en la cuenta. */}
           <Route path={ROUTES.COMPANY} element={<Navigate to={ROUTES.CREW} replace />} />
           <Route path={ROUTES.DEPOSIT} element={<LazyRoute><DepositPage /></LazyRoute>} />
@@ -211,10 +233,6 @@ export function AppRoutes() {
             element={<LazyRoute><ChatPrototypePage /></LazyRoute>}
           />
           <Route path={ROUTES.CREW} element={<LazyRoute><EmployeesPage /></LazyRoute>} />
-          <Route
-            path={ROUTES.SUBSCRIPTION}
-            element={<LazyRoute><SubscriptionPage /></LazyRoute>}
-          />
           {/* La cola de pagos vivía acá: quien tenga el enlace viejo guardado llega igual. */}
           <Route
             path={ROUTES.LEGACY_PLATFORM_BILLING}

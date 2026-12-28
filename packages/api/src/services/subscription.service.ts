@@ -6,7 +6,7 @@ import {
   effectiveTrialEnd,
   nextPeriodStart,
   pricingFor,
-  promoDiscountFor,
+  bestDiscountFor,
   promoSummary,
   quoteCharge,
   startTrial,
@@ -90,6 +90,7 @@ function toFacts(
           }
         : null,
     unlimited: subscription.unlimited === true,
+    retentionAcceptedAt: subscription.retentionAcceptedAt ?? null,
   };
 }
 
@@ -278,7 +279,7 @@ export async function quoteNextPeriod(
         ...previous,
         config: await configForVersion(previous.planVersion),
       },
-      discount: promoDiscountFor(facts, periodStart, now),
+      discount: bestDiscountFor(facts, periodStart, now),
     }),
   };
 }
@@ -326,7 +327,7 @@ export async function summaryFor(
   ]);
   // La promo del período que se cobraría: en la prueba se puede activar hoy; si no,
   // el próximo período arranca cuando termina lo cubierto (igual que `quoteNextPeriod`).
-  const discount = promoDiscountFor(
+  const discount = bestDiscountFor(
     facts,
     state.status === 'prueba' ? now : nextPeriodStart(facts, now),
     now,

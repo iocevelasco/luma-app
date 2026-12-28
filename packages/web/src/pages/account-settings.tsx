@@ -1,9 +1,8 @@
+import { ACCOUNT_PAGE } from '@/components/account/account-hub-layout';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CalendarFeedCard } from '@/components/account/calendar-feed-card';
 import { GoogleAccountCard } from '@/components/account/google-account-card';
 import { FormShell } from '@/components/common/form-shell';
-import { LanguageSelector } from '@/components/language-selector';
 import { OrganizationProfile } from '@/components/organization/organization-panel';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -35,18 +34,10 @@ export function AccountSettingsPage() {
   const [emailPassword, setEmailPassword] = useState('');
 
   return (
-    <div className="flex w-full flex-col gap-4 p-3 md:p-4">
+    <div className={ACCOUNT_PAGE}>
       {/* Nombre y contacto de la Empresa: se tocan una vez, no es una pantalla de uso diario. */}
       <OrganizationProfile />
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">{t('common.language')}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <LanguageSelector variant="form" />
-        </CardContent>
-      </Card>
 
       <Card>
         <CardHeader>
@@ -185,8 +176,6 @@ export function AccountSettingsPage() {
       </Card>
 
       {user && <GoogleAccountCard user={user} />}
-
-      <CalendarFeedCard />
     </div>
   );
 }

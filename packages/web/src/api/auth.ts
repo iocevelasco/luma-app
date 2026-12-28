@@ -1,4 +1,7 @@
 import type {
+  AccountClosureInput,
+  AccountClosurePreview,
+  RetentionAccepted,
   ApiResponse,
   AuthResponse,
   AuthUser,
@@ -68,6 +71,19 @@ export const authApi = {
     unwrap<{ user: AuthUser }>(apiClient.delete('/api/auth/google/link', { body: JSON.stringify(payload) })),
 
   logout: () => unwrapMessage(apiClient.post('/api/auth/logout', {})),
+
+  /** Baja autoservicio: qué pasa si se da de baja y si hay oferta de retención. */
+  closurePreview: () => unwrap<AccountClosurePreview>(apiClient.get('/api/auth/closure')),
+
+  acceptRetention: () =>
+    unwrap<RetentionAccepted>(apiClient.post('/api/auth/closure/retention', {})),
+
+  closeAccount: (payload: AccountClosureInput) =>
+    unwrap<{ closed: true }>(apiClient.post('/api/auth/closure', payload)),
+
+  /** Público: con el token del error `ACCOUNT_DEACTIVATED`. */
+  reactivate: (token: string) =>
+    unwrap<AuthResponse>(apiClient.post('/api/auth/reactivate', { token }, { skipAuth: true })),
 
   me: () => unwrap<{ user: AuthUser }>(apiClient.get('/api/auth/me')),
 

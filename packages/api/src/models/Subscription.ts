@@ -38,6 +38,8 @@ export interface ISubscription extends Document {
    * el vencimiento.
    */
   unlimited: boolean;
+  /** Cuándo el dueño aceptó la oferta de retención en vez de darse de baja (`RETENTION_PROMO`). */
+  retentionAcceptedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -61,6 +63,7 @@ const subscriptionSchema = new Schema<ISubscription>(
     stripeCurrentPeriodEnd: { type: Date, default: null },
     remindersSent: { type: [String], default: [] },
     unlimited: { type: Boolean, default: false },
+    retentionAcceptedAt: { type: Date, default: null },
   },
   { timestamps: true },
 );

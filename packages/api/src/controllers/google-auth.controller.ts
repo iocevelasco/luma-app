@@ -13,6 +13,7 @@ import {
   verifyGoogleCredential,
   type GoogleIdentity,
 } from '../services/google-identity.service.js';
+import { isReactivable, reactivationError } from '../services/account-closure.service.js';
 import { AUTH_USER_FIELDS, issueSession, toAuthUser } from '../services/session-issue.service.js';
 import { forgetTokenVersion } from '../services/session.service.js';
 import { createAccount } from '../services/signup.service.js';
@@ -232,6 +233,7 @@ export async function googleAuth(req: Request, res: Response, next: NextFunction
     // 1. Ya conectada: la identidad es el `sub`, el correo puede haber cambiado.
     const linked = await User.findOne({ googleSub: identity.sub }).select(AUTH_USER_FIELDS);
     if (linked) {
+      if (isReactivable(linked)) throw await reactivationError(linked);
       assertCanUseGoogle(linked);
       return res.json({ success: true, data: issueSession(res, linked, sessionOptionsFor(req)) });
     }

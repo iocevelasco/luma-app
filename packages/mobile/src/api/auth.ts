@@ -63,6 +63,10 @@ export const authApi = {
       accessToken,
     }),
 
+  /** Con el token del error `ACCOUNT_DEACTIVATED`: reactiva y abre sesión. */
+  reactivate: async (api: ApiContext, token: string) =>
+    toSession(await request<SessionPayload>(api, '/auth/reactivate', { body: { token } })),
+
   forgotPassword: (api: ApiContext, email: string) =>
     request<unknown>(api, '/auth/forgot-password', { body: { email: email.trim() } }),
 

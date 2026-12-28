@@ -1874,7 +1874,8 @@
     "googleAlreadyLinked": "Esa cuenta de Google ya está conectada a otra cuenta de Luma.",
     "googleUnlinkNeedsPassword": "Tu cuenta no tiene contraseña: si desconectás Google no podrías entrar. Creá una contraseña primero.",
     "googleNotAllowed": "Esta cuenta no puede entrar con Google.",
-    "googleLinkOtherGoogle": "Tu cuenta de Luma ya tiene otra cuenta de Google conectada. Entrá con esa, o con tu contraseña."
+    "googleLinkOtherGoogle": "Tu cuenta de Luma ya tiene otra cuenta de Google conectada. Entrá con esa, o con tu contraseña.",
+    "accountDeactivated": "Diste de baja esta cuenta. Podés reactivarla."
   },
   "directory": {
     "providersEmpty": "Todavía no hay proveedores en tu Empresa.",
@@ -2101,7 +2102,7 @@
     "activate": {
       "title": "Pasá a Pro para crear tu cuarta obra",
       "body": "El plan Gratis llega hasta {{included}} obras activas. Con Pro pagás {{base}} por mes con {{included}} incluidas, y cada obra extra suma {{price}} o menos según cuántas tengas. Pro arranca hoy y los días gratis que te quedan se pierden.",
-      "total": "Hoy pagás {{amount}} USD por el primer mes.",
+      "total": "Hoy pagás {{amount}} por el primer mes.",
       "binance": "Pagar con Binance",
       "card": "Pagar con tarjeta",
       "bolivares": "Pagar en bolívares",
@@ -3093,5 +3094,62 @@
     "reject": "Rechazar",
     "policy": "Política de Privacidad",
     "label": "Aviso de cookies"
+  },
+  "account": {
+    "closure": {
+      "cardTitle": "Dar de baja la cuenta",
+      "cardBody": "Cerrá tu cuenta y tus sesiones. Podés reactivarla durante 90 días; después borramos tus datos personales.",
+      "start": "Dar de baja mi cuenta",
+      "offerTitle": "Antes de irte",
+      "offerBody": "Quedate y te descontamos un {{percent}}% en tus próximos {{months}} meses de suscripción.",
+      "offerAccept": "Quedarme con el {{percent}}% de descuento",
+      "offerDecline": "No, gracias: seguir con la baja",
+      "retentionAccepted": "Listo: vas a tener un {{percent}}% de descuento durante {{months}} meses.",
+      "confirmTitle": "Confirmar la baja",
+      "consequenceSessions": "Se cierran tus sesiones en todos los dispositivos.",
+      "consequenceProjects_one": "Tu obra pasa a la papelera y su equipo deja de verla.",
+      "consequenceProjects_other": "Tus {{count}} obras pasan a la papelera y sus equipos dejan de verlas.",
+      "consequenceBilling": "Se cancela el cobro con tarjeta, si lo tenés.",
+      "consequenceReactivate": "Podés reactivarla iniciando sesión durante {{days}} días.",
+      "reasonLabel": "¿Por qué te vas? (opcional)",
+      "reasons": {
+        "noLongerUse": "Ya no lo uso",
+        "tooExpensive": "Es caro",
+        "missingFeatures": "Le faltan funciones",
+        "privacy": "Privacidad",
+        "other": "Otro motivo"
+      },
+      "noteLabel": "¿Algo más que quieras contarnos? (opcional)",
+      "confirmWord": "BAJA",
+      "wordLabel": "Escribí {{word}} para confirmar",
+      "wordMismatch": "Escribí {{word}} tal cual para seguir.",
+      "passwordLabel": "Tu contraseña",
+      "googleHint": "Confirmá con la cuenta de Google conectada.",
+      "submit": "Dar de baja",
+      "closed": "Tu cuenta quedó dada de baja. Te mandamos un correo."
+    },
+    "reactivate": {
+      "title": "Tu cuenta está dada de baja",
+      "body": "Podés reactivarla con tus obras como estaban hasta el {{date}}.",
+      "confirm": "Reactivar mi cuenta",
+      "done": "Tu cuenta vuelve a estar activa."
+    },
+    "hub": {
+      "tabs": {
+        "account": "Mi cuenta",
+        "settings": "Configuración",
+        "subscription": "Suscripción",
+        "feedback": "Contanos cómo te va"
+      },
+      "feedbackBody": "Tres preguntas rápidas sobre cómo te ayuda Luma. Nos sirve para decidir qué mejorar.",
+      "feedbackStart": "Responder",
+      "avatarLabel": "Ir a mi cuenta",
+      "tabsShort": {
+        "account": "Cuenta",
+        "settings": "Ajustes",
+        "subscription": "Plan",
+        "feedback": "Opinión"
+      }
+    }
   }
 }

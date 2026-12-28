@@ -1,3 +1,4 @@
+import { ACCOUNT_PATHS } from '@/components/account/account-hub-layout';
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
@@ -45,8 +46,8 @@ function usePageTitle(): { title: string | null; crumbs: Crumb[] } {
     if (destination) title = t(`layout.${destination.labelKey}`);
     else if (pathname === ROUTES.PROJECT_NEW) title = t('project.new.title');
     else if (pathname === ROUTES.PROJECTS_TRASH) title = t('project.trash.title');
-    else if (pathname === ROUTES.ACCOUNT_SETTINGS) title = t('auth.account.title');
-    else if (pathname === ROUTES.SUBSCRIPTION) title = t('subscription.title');
+    // Las pestañas de la cuenta comparten el título: son una sola pantalla.
+    else if (ACCOUNT_PATHS.includes(pathname)) title = t('auth.account.title');
 
     // Nueva obra y la papelera cuelgan de Obras; el resto es de primer nivel.
     const crumbs: Crumb[] =

@@ -23,6 +23,7 @@ const KEY_BY_CODE: Record<ApiErrorCode, string> = {
   INVALID_CREDENTIALS: 'errors.invalidCredentials',
   WRONG_PASSWORD: 'errors.wrongPassword',
   FORBIDDEN: 'errors.forbidden',
+  ACCOUNT_DEACTIVATED: 'errors.accountDeactivated',
   NOT_FOUND: 'errors.notFound',
   CONFLICT: 'errors.conflict',
   MATERIAL_LOCKED: 'errors.materialLocked',

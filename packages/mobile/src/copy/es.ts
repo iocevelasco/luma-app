@@ -37,6 +37,13 @@ export const copy = {
     retry: 'Reintentar',
     loading: 'Cargando…',
   },
+  reactivate: {
+    title: 'Tu cuenta está dada de baja',
+    body: (date: string) => `Puedes reactivarla con tus obras como estaban hasta el ${date}.`,
+    confirm: 'Reactivar mi cuenta',
+    cancel: 'Ahora no',
+    failed: 'No pudimos reactivar la cuenta. Vuelve a iniciar sesión.',
+  },
   login: {
     title: 'Inicia sesión',
     orEmail: 'o con tu correo y contraseña',

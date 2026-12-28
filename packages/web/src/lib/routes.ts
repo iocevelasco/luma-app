@@ -21,7 +21,10 @@ export const ROUTES = {
   /** Prototipo del chat seguro, con datos simulados. */
   CHAT_PROTOTYPE: '/admin/chat-prototipo',
   CREW: '/admin/empleados',
+  /** Mi cuenta, Configuración, Suscripción y Cuéntanos: pestañas de una misma pantalla. */
   ACCOUNT_SETTINGS: '/admin/settings/account',
+  ACCOUNT_PREFERENCES: '/admin/settings/preferences',
+  ACCOUNT_FEEDBACK: '/admin/settings/feedback',
   /** La API arma las vueltas desde Stripe con este mismo path: ver `stripe.service.ts`. */
   SUBSCRIPTION: '/admin/settings/subscription',
   /**

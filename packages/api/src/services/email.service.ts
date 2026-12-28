@@ -814,6 +814,39 @@ export class EmailService {
     );
   }
 
+  /** Confirmación de la baja autoservicio: hasta cuándo puede volver. */
+  static async sendAccountClosed(to: string, name: string, purgeAt: Date): Promise<boolean> {
+    const until = purgeAt.toLocaleDateString('es-VE', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'America/Caracas',
+    });
+    const url = appUrl('/login');
+    return send(
+      {
+        from: FROM_EMAIL,
+        to,
+        subject: `Diste de baja tu cuenta de ${APP_NAME}`,
+        html: layout({
+          heading: 'Tu cuenta quedó dada de baja',
+          preheader: `Puedes reactivarla hasta el ${until}.`,
+          bodyHtml: `
+            <p>Hola ${escapeHtml(name)},</p>
+            <p>Diste de baja tu cuenta. Cerramos tus sesiones, tus obras pasaron a la
+               papelera y cancelamos el cobro con tarjeta, si lo tenías.</p>
+            <p>Si cambias de opinión, inicia sesión antes del <strong>${escapeHtml(until)}</strong>
+               y te ofreceremos reactivarla con todo como estaba. Después de esa fecha
+               borramos tus datos personales.</p>
+            <p>Si no fuiste tú, inicia sesión cuanto antes y cambia tu contraseña.</p>`,
+          cta: { label: 'Reactivar mi cuenta', url },
+        }),
+        text: `Diste de baja tu cuenta de ${APP_NAME}\n\nHola ${name},\n\nTu cuenta quedó dada de baja. Puedes reactivarla iniciando sesión antes del ${until}:\n${url}`,
+      },
+      'confirmación de baja de cuenta',
+    );
+  }
+
   /** Venció: sus obras quedan en sólo lectura. */
   static async sendSubscriptionExpired(to: string, name: string, cardEnabled = false): Promise<boolean> {
     const url = subscriptionUrl();

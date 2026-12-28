@@ -134,3 +134,4 @@ export * from './platform.js';
 export * from './campaign.js';
 export * from './inventory.js';
 export * from './public-config.js';
+export * from './account-closure.js';
